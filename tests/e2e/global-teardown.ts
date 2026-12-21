@@ -1,13 +1,17 @@
 import { promises as fs } from "node:fs";
-import path from "node:path";
+import { E2E_TMPDIR_ENV, E2E_TMPDIR_OWNER_ENV, isOwnedTmpDir } from "../support/e2e-tmp";
 
-/** Removes the temp newsletter store (and any leftover atomic-write temp files). */
+/**
+ * Removes the temp dir created by playwright.config.ts for this run (newsletter
+ * store + any atomic-write leftovers). Only a dir this runner process created
+ * itself — under os.tmpdir(), named `fud-e2e-*` — is ever deleted.
+ */
 export default async function globalTeardown() {
-  const file = process.env.E2E_NEWSLETTER_STORAGE_PATH;
-  if (!file) return;
-  await fs.rm(file, { force: true });
-  const dir = path.dirname(file);
-  const prefix = `.${path.basename(file)}.`;
-  const leftovers = (await fs.readdir(dir).catch(() => [] as string[])).filter((f) => f.startsWith(prefix));
-  await Promise.all(leftovers.map((f) => fs.rm(path.join(dir, f), { force: true })));
+  const dir = process.env[E2E_TMPDIR_ENV];
+  if (!dir) return;
+  if (process.env[E2E_TMPDIR_OWNER_ENV] !== String(process.pid) || !isOwnedTmpDir(dir)) {
+    console.warn(`[e2e teardown] refusing to remove non-owned dir: ${dir}`);
+    return;
+  }
+  await fs.rm(dir, { recursive: true, force: true });
 }

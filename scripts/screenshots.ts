@@ -4,11 +4,14 @@
  *   npm run build && npm run screenshots
  *
  * If `BASE_URL` is set, that server is used as-is. Otherwise a temporary
- * `next start -H 127.0.0.1 -p 3215` is spawned (requires a prior `npm run build`)
- * with newsletter storage pointed at a temp file, and is always shut down in `finally`.
+ * `next start -H 127.0.0.1 -p <free ephemeral port>` is spawned (requires a prior
+ * `npm run build`) with newsletter storage pointed at a temp dir. Either way the
+ * script waits for `GET /zh-Hant` to return HTTP 200 before capturing. The server
+ * and temp dir are cleaned up on success, failure, and SIGINT/SIGTERM.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { chromium, type Browser, type BrowserContextOptions } from "@playwright/test";
@@ -16,8 +19,8 @@ import { resolveChromePath } from "../tests/support/chrome";
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "screenshots-review");
-const PORT = 3215;
 const READY_TIMEOUT_MS = 60_000;
+const FETCH_TIMEOUT_MS = 5_000;
 
 const DESKTOP: BrowserContextOptions = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 };
 const MOBILE: BrowserContextOptions = {
@@ -34,47 +37,85 @@ const SHOTS: { file: string; path: string; context: BrowserContextOptions; fullP
   { file: "04-mobile-directory-zh.png", path: "/zh-Hant", context: MOBILE, fullPage: false },
 ];
 
-async function waitForServer(url: string, child: ChildProcess | null): Promise<void> {
+/** Asks the OS for a free ephemeral port on 127.0.0.1. */
+function getFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const address = srv.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      srv.close((err) => (err ? reject(err) : port ? resolve(port) : reject(new Error("Could not allocate a port"))));
+    });
+  });
+}
+
+type Server = { child: ChildProcess; failure: () => Error | null };
+
+/** Polls until `url` answers HTTP 200 (each probe bounded by FETCH_TIMEOUT_MS). */
+async function waitForServer(url: string, server: Server | null): Promise<void> {
   const deadline = Date.now() + READY_TIMEOUT_MS;
+  let last = "no response";
   while (Date.now() < deadline) {
-    if (child && child.exitCode !== null) throw new Error(`next start exited early with code ${child.exitCode}`);
+    const failure = server?.failure();
+    if (failure) throw failure;
     try {
-      const res = await fetch(url, { redirect: "manual" });
-      if (res.status < 500) return;
-    } catch {
-      // not up yet
+      const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      await res.body?.cancel().catch(() => undefined);
+      if (res.status === 200) return;
+      last = `HTTP ${res.status}`;
+      // An external server that answers non-200 is not going to fix itself.
+      if (!server && res.status >= 400) break;
+    } catch (err) {
+      last = err instanceof Error ? err.message : String(err);
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error(`Server at ${url} not ready after ${READY_TIMEOUT_MS / 1000}s`);
+  throw new Error(`Server at ${url} did not return HTTP 200 within ${READY_TIMEOUT_MS / 1000}s (last: ${last})`);
 }
 
-function startServer(storagePath: string): ChildProcess {
+function startServer(storagePath: string, port: number): Server {
   if (!fs.existsSync(path.join(ROOT, ".next", "BUILD_ID"))) {
     throw new Error("No production build found. Run `npm run build` first (or set BASE_URL).");
   }
   const nextBin = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
-  const child = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", String(PORT)], {
+  const child = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)], {
     cwd: ROOT,
     env: { ...process.env, NEWSLETTER_STORAGE_PATH: storagePath, NEXT_TELEMETRY_DISABLED: "1" },
     stdio: ["ignore", "ignore", "pipe"],
   });
-  child.stderr?.on("data", (chunk: Buffer) => {
-    const text = chunk.toString();
-    // Ignore Next's noisy 404 trace for /favicon.ico under dynamicParams=false.
-    if (!text.includes("NoFallbackError") && !text.includes("responseGenerator")) process.stderr.write(`[next] ${text}`);
+  let failure: Error | null = null;
+  child.on("error", (err) => {
+    failure ??= new Error(`Failed to run next start: ${err.message}`);
   });
-  return child;
+  child.once("exit", (code, signal) => {
+    failure ??= new Error(`next start exited early (${signal ?? `code ${code}`})`);
+  });
+  child.stderr?.on("data", (chunk: Buffer) => process.stderr.write(`[next] ${chunk.toString()}`));
+  return { child, failure: () => failure };
+}
+
+function hasExited(child: ChildProcess) {
+  return child.exitCode !== null || child.signalCode !== null;
 }
 
 async function stopServer(child: ChildProcess): Promise<void> {
-  if (child.exitCode !== null || child.signalCode !== null) return;
+  // A child that failed to spawn has no pid and will never emit "exit".
+  if (child.pid === undefined || hasExited(child)) return;
   const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
   child.kill("SIGTERM");
-  const timeout = new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 5_000));
-  if ((await Promise.race([exited, timeout])) === "timeout") {
-    child.kill("SIGKILL");
-    await exited;
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<"timeout">((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), 5_000);
+  });
+  try {
+    if ((await Promise.race([exited, timeout])) === "timeout" && !hasExited(child)) {
+      child.kill("SIGKILL");
+      await exited;
+    }
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -104,33 +145,49 @@ async function capture(browser: Browser, baseUrl: string) {
 
 async function main() {
   const external = process.env.BASE_URL?.trim();
-  const baseUrl = external || `http://127.0.0.1:${PORT}`;
   const tmpDir = external ? null : fs.mkdtempSync(path.join(os.tmpdir(), "first-users-screens-"));
-  let server: ChildProcess | null = null;
+  let server: Server | null = null;
   let browser: Browser | null = null;
 
-  const onSignal = () => {
-    server?.kill("SIGTERM");
-    process.exit(130);
+  // Idempotent: shared by the normal `finally` path and the signal handler.
+  let cleanupPromise: Promise<void> | null = null;
+  const cleanup = () =>
+    (cleanupPromise ??= (async () => {
+      await browser?.close().catch(() => undefined);
+      if (server) await stopServer(server.child).catch(() => undefined);
+      if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
+    })());
+
+  const onSignal = (signal: NodeJS.Signals) => {
+    console.error(`\nReceived ${signal}, cleaning up …`);
+    void cleanup().finally(() => process.exit(signal === "SIGINT" ? 130 : 143));
   };
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);
 
   try {
-    if (tmpDir) {
-      server = startServer(path.join(tmpDir, "subscribers.json"));
+    let baseUrl = external;
+    if (!baseUrl) {
+      const port = await getFreePort();
+      baseUrl = `http://127.0.0.1:${port}`;
+      server = startServer(path.join(tmpDir!, "subscribers.json"), port);
       console.log(`Starting temporary server at ${baseUrl} …`);
     }
     await waitForServer(new URL("/zh-Hant", baseUrl).toString(), server);
 
     const executablePath = resolveChromePath();
-    browser = await chromium.launch(executablePath ? { executablePath } : {});
+    browser = await chromium.launch({
+      ...(executablePath ? { executablePath } : {}),
+      // Playwright's own signal handlers would kill the browser and exit the process
+      // before our awaited cleanup stops the server; let `onSignal` own shutdown.
+      handleSIGINT: false,
+      handleSIGTERM: false,
+      handleSIGHUP: false,
+    });
     await capture(browser, baseUrl);
     console.log(`Saved ${SHOTS.length} screenshots to ${path.relative(ROOT, OUT_DIR)}/`);
   } finally {
-    await browser?.close().catch(() => undefined);
-    if (server) await stopServer(server);
-    if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
+    await cleanup();
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
   }

@@ -1,0 +1,73 @@
+# DEVLOG — First-Users Distribution Directory MVP
+
+Development workflow followed ice big's standing CLI split:
+- **Backend / Data / i18n / SEO & AEO / Newsletter API**: Written by **Claude Code**, reviewed by **Codex**, fixed by **Claude Code**.
+- **Frontend / UI / Filter UX / Detail Page / Newsletter Form**: Written by **Codex**, reviewed by **Claude Code**, fixed by **Codex**.
+- **Tests (Vitest + Playwright E2E) & Screenshot Script**: Written by **Claude Code**, reviewed by **Codex**, fixed by **Claude Code**.
+
+---
+
+## Phase 0 — Project Scaffold
+- **Commit**: `1eddd16`
+- **Stack**: Next.js 15.5.29 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Zod 4, Vitest 5, Playwright 1.66, tsx.
+
+## Phase 1 — Backend, Schema, 27 Real Channels Import, i18n, SEO/AEO, Newsletter API
+- **Author**: Claude Code (`.prompts/01-backend-claude.md`, `.prompts/01b-import-real-data-claude.md`)
+- **Reviewer**: Codex (`.prompts/02-backend-review-codex.md`)
+- **Fix Author**: Claude Code (`.prompts/03-backend-fixes-claude.md`)
+- **Commits**: `b2ecbd8`, `(real data import)`, `6c4033a`
+- **What was built**:
+  - Strict Zod schema (`src/lib/schema.ts`) + Draft 2020-12 JSON Schema (`data/channels.schema.json`).
+  - Idempotent batch importer (`scripts/import-channels.ts`, `npm run import:data`) converting `channels.json` (27 real verified channels: 18 global EN + 9 zh-Hant/TW) into `data/channels/<slug>.json` with `sampleData: false` and `isExample: false`, extending enums cleanly with `content-creator`, `community`, `media`, `social`.
+  - Data validator (`scripts/validate-data.ts`, `npm run validate:data`) and `data/README.md`.
+  - Bilingual i18n (`zh-Hant` default + `en`), pure client-safe filter engine (`src/lib/channel-filters.ts`), SEO/AEO helpers (`src/lib/seo.ts`: canonical, hreflang, JSON-LD with XSS escaping, `/sitemap.xml`, `/robots.txt`, `/llms.txt`).
+  - Pluggable `NewsletterProvider` interface (`src/lib/newsletter.ts`) with local JSON fallback + `POST /api/newsletter/subscribe`.
+- **Key Codex Review Findings Caught & Fixed**:
+  1. **Empty import wipe risk (H1)**: Added `.min(1)` on `channels` in `import-channels.ts` so an empty export can never delete existing channel files.
+  2. **Unsafe `CHANNELS_DIR` pruning (H2)**: Guarded against blank paths, repo root, parent dirs, and filesystem root; restricted cleanup to regular `*.json` files inside the verified directory + temp-file cleanup in `try/finally` (M4).
+  3. **Late 4 KB body cap (H3)**: Enforced early `Content-Length` check (413 / 400 on malformed) and streaming chunk-by-chunk 4096-byte cap before buffering.
+  4. **Loose `Content-Type` check (M1)**: Required exact `application/json` media type (rejecting missing header, `application/jsonp`, etc. with 415).
+  5. **Silent overwrite on corrupt newsletter store (M3)**: Validated store with Zod and fail-closed on corruption instead of resetting to empty list.
+  6. **`NEXT_PUBLIC_SITE_URL` & social metadata inheritance (M6, M7)**: Validated origin strictly and built complete per-page OpenGraph + Twitter metadata objects.
+
+## Phase 2 — Frontend UI & UX
+- **Author**: Codex (`.prompts/04-frontend-codex.md`)
+- **Reviewer**: Claude Code (`.prompts/05-frontend-review-claude.md`)
+- **Fix Author**: Codex (`.prompts/06-frontend-fixes-codex.md`)
+- **Commits**: `(frontend)`, `98d102b`
+- **What was built**:
+  - Sticky `SiteHeader` with route- and query-preserving `繁中 / EN` switcher and smooth-scroll Newsletter CTA.
+  - `DirectoryClient` with keyword search, prominent audience pills (`real-customers` / `mixed` / `builders`), 5 multi-select facet dropdowns, removable active filter chips, URL query sync, and empty state.
+  - Channel detail page (`/[locale]/channels/[slug]`) with external link, semantic badges, target audience, product types, promo rules, anti-removal tips, real case studies, verified date + freshness indicator, and related channels.
+  - Accessible `NewsletterForm` and `SiteFooter` with `/llms.txt` and `/sitemap.xml` links.
+  - Conditional sample-data notice (hidden when all channels have `sampleData: false`) and conditional example badge on case studies (hidden when `isExample: false`).
+- **Key Claude Code Review Findings Caught & Fixed**:
+  1. **Build-time frozen freshness badge (H1)**: Moved 90-day freshness calculation into a client `FreshnessBadge` component computed in `useEffect` (zero SSR hydration mismatch).
+  2. **Keystroke RSC round-trips & double-space input reset (H2, M1)**: Normalized whitespace identically in `serializeFilterParams`, switched URL updates to `window.history.replaceState` with 250ms debounce for `q` and immediate updates for facet toggles, keeping local state authoritative while typing.
+  3. **Missing SSR language switcher & filter layout shift (M2, M3)**: Added `usePathname()` SSR fallback for the language switcher and a static filter bar placeholder in the directory `<Suspense>` fallback.
+  4. **Newsletter form duplicate IDs & live-region role switching (M4, M5)**: Switched to `useId()`, fixed `role="status"` + separate conditional `role="alert"`, and converted header CTA to `<a href="#newsletter-signup">`.
+  5. **Word-breaking & accessibility polish (M6, L1–L6)**: Changed `body` to `overflow-wrap: break-word`, added `role="group"` and localized `aria-label` on filter chips, facet selected counts, Safari disclosure marker hide, and `headingLevel="h3"` for Related channels.
+
+## Phase 3 — Unit Tests, Playwright E2E, Favicon & Review Screenshots
+- **Author**: Claude Code (`.prompts/07-tests-claude.md`)
+- **Reviewer**: Codex (`.prompts/08-tests-review-codex.md`)
+- **Fix Author**: Claude Code (`.prompts/09-tests-fixes-claude.md`)
+- **What was built**:
+  - 210 Vitest unit tests across 5 files (`schema`, `channel-filters`, `i18n`, `seo`, `newsletter`).
+  - 40 Playwright E2E tests (20 desktop 1280×800 + 20 mobile 390×844) covering redirect, multi-facet filtering, query/slug-preserving language switching, channel detail fields & JSON-LD/canonical/hreflang, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, 404s, and newsletter validation/subscription.
+  - `scripts/screenshots.ts` capturing 4 review screenshots into `screenshots-review/`.
+  - Added `src/app/icon.svg` so `/favicon.ico` requests no longer trigger `[locale]` 404 logs.
+- **Key Codex Review Findings Caught & Fixed**:
+  1. **Stale build in E2E (H1)**: Chained `npm run build && npx next start` by default (only skipped with explicit `E2E_SKIP_BUILD=1`).
+  2. **Unsafe E2E teardown path (H2)**: Restricted teardown strictly to the per-run `mkdtempSync` directory owned by the current PID.
+  3. **Screenshot server port collision & signal cleanup (M1, M2)**: Switched to a free ephemeral port, required HTTP 200 readiness with timeout, disabled Playwright's premature signal exit, and routed SIGINT/SIGTERM through awaited cleanup.
+  4. **Independent E2E assertions & expanded coverage (M3–M6)**: Added independent card assertions, hydrated switcher waits, POST request monitoring on invalid email, card-to-detail click flow, empty-state reset, 404 checks, directory JSON-LD checks, and boundary unit tests for `Content-Length` and schema whitespace/duplicates.
+
+## Final Verification Results
+- `npm run validate:data`: **PASS** (27/27 real channel JSON files valid, 27 unique slugs)
+- `npm run typecheck`: **PASS**
+- `npm run lint`: **PASS**
+- `npm test`: **PASS** (210/210 unit tests across 5 files)
+- `npm run build`: **PASS** (static generation clean, including `/icon.svg`)
+- `E2E_SKIP_BUILD=1 npm run test:e2e`: **PASS** (40/40 Playwright E2E tests across desktop & mobile)
+- `npm run screenshots`: **PASS** (4 PNGs captured and visually inspected)
