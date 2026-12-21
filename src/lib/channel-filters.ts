@@ -51,6 +51,10 @@ export const FILTER_QUERY_KEYS = {
 
 export const MAX_QUERY_LENGTH = 100;
 
+function normalizeQuery(q: string) {
+  return q.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
+}
+
 export type SearchParamsInput =
   | URLSearchParams
   | Record<string, string | string[] | undefined>
@@ -83,7 +87,7 @@ function pickAllowed<T extends string>(values: string[], allowed: readonly T[]):
 /** Parses URL search params into normalized, validated filter params. Unknown values are dropped. */
 export function parseFilterParams(input: SearchParamsInput): ChannelFilterParams {
   const params = emptyFilterParams();
-  params.q = (readAll(input, "q").join(" ") || "").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
+  params.q = normalizeQuery(readAll(input, "q").join(" "));
   for (const key of LIST_KEYS) {
     const { param, values } = LIST_FIELDS[key];
     (params[key] as string[]) = pickAllowed(readAll(input, param), values as readonly string[]);
@@ -94,7 +98,7 @@ export function parseFilterParams(input: SearchParamsInput): ChannelFilterParams
 /** Serializes filter params to a canonical query string (without leading `?`). */
 export function serializeFilterParams(params: Partial<ChannelFilterParams>): string {
   const sp = new URLSearchParams();
-  const q = params.q?.trim();
+  const q = normalizeQuery(params.q ?? "");
   if (q) sp.set("q", q);
   for (const key of LIST_KEYS) {
     const { param, values } = LIST_FIELDS[key];

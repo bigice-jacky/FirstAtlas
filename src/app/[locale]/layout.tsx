@@ -50,7 +50,7 @@ export default async function LocaleLayout({
   return (
     <html lang={LOCALE_META[locale].htmlLang}>
       <body className="min-h-screen bg-stone-50 text-zinc-900 antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-zinc-950 focus:px-4 focus:py-3 focus:font-semibold focus:text-white focus:shadow-lg">
           {dict.nav.skipToContent}
         </a>
         <SiteHeader locale={locale} />

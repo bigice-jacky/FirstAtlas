@@ -1,3 +1,4 @@
+import FreshnessBadge from "@/components/FreshnessBadge";
 import ChannelCard, { Badges, Products } from "@/components/ChannelCard";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,6 @@ import { notFound } from "next/navigation";
 import { getAllChannels, getChannelBySlug, getRelatedChannels } from "@/lib/channels";
 import {
   SUPPORTED_LOCALES,
-  formatVerifiedDate,
   getDictionary,
   isValidLocale,
   pickLocalized,
@@ -57,7 +57,6 @@ export default async function ChannelPage({ params }: Props) {
 
   const dict = getDictionary(locale);
   const related = getRelatedChannels(channel, 3);
-  const fresh = Date.now() - Date.parse(channel.lastVerifiedAt) <= 90 * 86400000;
   const en = locale === "en";
   const e = dict.enums;
   const { guidance, dos, donts } = channel.antiRemovalTips;
@@ -98,14 +97,7 @@ export default async function ChannelPage({ params }: Props) {
           <p className="text-sm text-zinc-600">{e.audienceType[channel.audienceType].description}</p>
           <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4 text-sm">
             {dict.channel.lastVerified}
-            <time dateTime={channel.lastVerifiedAt}>{formatVerifiedDate(channel.lastVerifiedAt, locale)}</time>
-            <span
-              className={
-                "badge " + (fresh ? "border-emerald-200 text-emerald-800" : "border-amber-200 text-amber-800")
-              }
-            >
-              {fresh ? (en ? "Within 90 days" : "90 天內已驗證") : en ? "Over 90 days ago" : "已超過 90 天"}
-            </span>
+            <FreshnessBadge date={channel.lastVerifiedAt} locale={locale} />
           </div>
         </header>
         {channel.sampleData ? (
@@ -181,7 +173,7 @@ export default async function ChannelPage({ params }: Props) {
 
         <section className="mt-8">
           <h2 className="text-xl font-semibold">{dict.channel.tags}</h2>
-          <p className="mt-2 text-sm text-zinc-600">{channel.tags.map((t) => `#${t}`).join(" ")}</p>
+          <p className="mt-2 text-sm text-zinc-600 wrap-anywhere">{channel.tags.map((t) => `#${t}`).join(" ")}</p>
         </section>
       </div>
       {related.length > 0 ? (
@@ -189,7 +181,7 @@ export default async function ChannelPage({ params }: Props) {
           <h2 className="text-xl font-semibold">{dict.channel.relatedChannels}</h2>
           <div className="cards mt-4">
             {related.map((channel) => (
-              <ChannelCard key={channel.slug} channel={channel} locale={locale} />
+              <ChannelCard headingLevel="h3" key={channel.slug} channel={channel} locale={locale} />
             ))}
           </div>
         </section>

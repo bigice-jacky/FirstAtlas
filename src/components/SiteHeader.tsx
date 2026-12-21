@@ -7,8 +7,12 @@ import { Layers, Mail } from "lucide-react";
 import { getDictionary, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
 
 function Languages({ locale }: { locale: Locale }) {
-  const path = usePathname();
   const query = useSearchParams().toString();
+  return <LanguageLinks locale={locale} query={query} />;
+}
+
+function LanguageLinks({ locale, query = "" }: { locale: Locale; query?: string }) {
+  const path = usePathname();
   return (
     <nav aria-label={getDictionary(locale).nav.switchLanguage} className="flex gap-2 text-sm font-semibold">
       {SUPPORTED_LOCALES.map((lang, i) => (
@@ -41,24 +45,28 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           <Layers className="text-orange-600" strokeWidth={3} />
           First Users
         </Link>
-        <Suspense>
+        <Suspense fallback={<LanguageLinks locale={locale} />}>
           <Languages locale={locale} />
         </Suspense>
-        <button
+        <a
+          href="#newsletter-signup"
           className="primary"
           aria-label={label}
-          onClick={() => {
+          onClick={(event) => {
+            event.preventDefault();
             document
               .getElementById("newsletter-signup")
               ?.scrollIntoView({
                 behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
               });
-            document.getElementById("newsletter-email")?.focus({ preventScroll: true });
+            document
+              .querySelector<HTMLInputElement>("#newsletter-signup input[type='email']")
+              ?.focus({ preventScroll: true });
           }}
         >
           <Mail size={17} />
           <span className="hidden sm:inline">{label}</span>
-        </button>
+        </a>
       </div>
     </header>
   );

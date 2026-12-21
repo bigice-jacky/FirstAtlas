@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 export default function NewsletterForm({ locale, source }: { locale: Locale; source: string }) {
+  const inputId = useId();
+  const feedbackId = useId();
   const t = getDictionary(locale).newsletter;
   const [state, setState] = useState<keyof typeof t.status | "idle" | "loading">("idle");
   const error = state === "invalidEmail" || state === "error" || state === "network";
@@ -35,19 +37,19 @@ export default function NewsletterForm({ locale, source }: { locale: Locale; sou
   }
   return (
     <form noValidate onSubmit={submit}>
-      <label htmlFor="newsletter-email" className="sr-only">
+      <label htmlFor={inputId} className="sr-only">
         {t.emailLabel}
       </label>
       <div className="flex flex-wrap gap-2">
         <input
-          id="newsletter-email"
+          id={inputId}
           type="email"
           autoComplete="email"
           name="email"
           required
           placeholder={t.emailPlaceholder}
-          aria-invalid={state === "invalidEmail"}
-          aria-describedby="feedback"
+          aria-invalid={error}
+          aria-describedby={feedbackId}
           readOnly={state === "loading"}
           onChange={() => setState("idle")}
           className="min-w-0 flex-auto rounded-lg border border-stone-300 px-3 py-2"
@@ -56,13 +58,12 @@ export default function NewsletterForm({ locale, source }: { locale: Locale; sou
           {state === "loading" ? t.submitting : t.submit}
         </button>
       </div>
-      <p
-        id="feedback"
-        role={error ? "alert" : "status"}
-        className={"mt-2 text-sm " + (error ? "text-rose-800" : "text-emerald-800")}
-      >
-        {state === "idle" ? "" : state === "loading" ? t.submitting : t.status[state]}
-      </p>
+      <div id={feedbackId} className="mt-2 text-sm">
+        <p role="status" aria-live="polite" className="text-emerald-800">
+          {error || state === "idle" ? "" : state === "loading" ? t.submitting : t.status[state]}
+        </p>
+        {error && <p role="alert" className="text-rose-800">{t.status[state]}</p>}
+      </div>
     </form>
   );
 }

@@ -86,11 +86,34 @@ export default async function DirectoryPage({ params }: Props) {
 
       <Suspense
         fallback={
-          <div className="cards">
-            {channels.map((channel) => (
-              <ChannelCard key={channel.slug} channel={channel} locale={locale} />
-            ))}
-          </div>
+          <>
+            <div aria-hidden="true">
+              <div className="panel space-y-4">
+                <div className="h-[50px] rounded-lg bg-stone-100" />
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <strong className="mr-1 text-sm">{dict.filters.audienceType}</strong>
+                  <span className="pill">{en ? "All" : "全部"}</span>
+                  {(["real-customers", "mixed", "builders"] as const).map((value) => (
+                    <span key={value} className="pill">
+                      <span className="size-2.5 rounded-full bg-stone-300" />
+                      {dict.enums.audienceType[value].label}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <div key={i} className="h-11 rounded-lg bg-stone-100 last:col-span-2 md:last:col-span-1" />
+                  ))}
+                </div>
+              </div>
+              <div className="h-15" />
+            </div>
+            <div className="cards">
+              {channels.map((channel) => (
+                <ChannelCard key={channel.slug} channel={channel} locale={locale} />
+              ))}
+            </div>
+          </>
         }
       >
         <DirectoryClient channels={channels} locale={locale} />

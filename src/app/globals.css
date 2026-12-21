@@ -46,7 +46,7 @@ body {
 }
 body {
   background-image: linear-gradient(#fff7ed99, transparent 50rem);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 button,
 summary {

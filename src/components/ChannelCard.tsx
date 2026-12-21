@@ -45,7 +45,11 @@ export function Products({ channel, locale }: Props) {
     </div>
   );
 }
-export default function ChannelCard({ channel: c, locale }: Props) {
+export default function ChannelCard({
+  channel: c,
+  locale,
+  headingLevel: Heading = "h2",
+}: Props & { headingLevel?: "h2" | "h3" }) {
   const t = getDictionary(locale);
   const e = t.enums;
   const color =
@@ -71,7 +75,7 @@ export default function ChannelCard({ channel: c, locale }: Props) {
           {c.name.en[0]}
         </span>
         <div className="mr-auto">
-          <h2 className="text-lg leading-tight font-bold">{pickLocalized(c.name, locale)}</h2>
+          <Heading className="text-lg leading-tight font-bold">{pickLocalized(c.name, locale)}</Heading>
           <span className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600">
             <Monitor size={14} />
             {e.platform[c.platform].label}

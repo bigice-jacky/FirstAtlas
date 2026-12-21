@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Box, ChevronDown, Coins, Globe, Megaphone, Monitor, RotateCcw, Search, X } from "lucide-react";
 import {
   emptyFilterParams,
@@ -34,31 +34,47 @@ const dots = { "real-customers": "bg-emerald-600", mixed: "bg-amber-500", builde
 type Field = Exclude<keyof ChannelFilterParams, "q">;
 
 export default function DirectoryClient({ locale, channels }: { locale: Locale; channels: Channel[] }) {
+  const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
-      const menu = document.querySelector<HTMLDetailsElement>('details[name="facets"][open]');
+      const menu = panel.current?.querySelector<HTMLDetailsElement>('details[name="facets"][open]');
       if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
     }
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
 
-  const router = useRouter();
-  const params = useSearchParams();
-  const [pending, startTransition] = useTransition();
-  const [filters, setFilters] = useState(() => parseFilterParams(params));
-  const [previous, setPrevious] = useState(params);
-  // Preserve raw input (including trailing spaces) while our own navigation settles.
-  if (!pending && previous !== params) {
-    setPrevious(params);
-    const incoming = parseFilterParams(params);
-    if (serializeFilterParams(incoming) !== serializeFilterParams(filters)) setFilters(incoming);
-  }
-  function update(next: ChannelFilterParams) {
+  const search = useSearchParams().toString();
+  const [filters, setFilters] = useState(() => parseFilterParams(new URLSearchParams(search)));
+  const lastWritten = useRef(search);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (search === lastWritten.current) return;
+    // A newer history write may already have superseded this router snapshot.
+    if (search !== new URLSearchParams(window.location.search).toString()) return;
+    window.clearTimeout(timer.current);
+    lastWritten.current = search;
+    setFilters(parseFilterParams(new URLSearchParams(search)));
+  }, [search]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function update(next: ChannelFilterParams, debounce = false) {
     setFilters(next);
-    const query = serializeFilterParams(next);
-    startTransition(() => router.replace("/" + locale + (query ? "?" + query : ""), { scroll: false }));
+    window.clearTimeout(timer.current);
+    function writeUrl() {
+      const query = serializeFilterParams(next);
+      const url = new URL(window.location.href);
+      if (url.searchParams.toString() !== lastWritten.current || query === lastWritten.current) return;
+      url.search = query;
+      lastWritten.current = query;
+      window.history.replaceState(null, "", url);
+    }
+    if (debounce) timer.current = window.setTimeout(writeUrl, 250);
+    else writeUrl();
   }
+
   function toggle<K extends Field>(key: K, value: ChannelFilterParams[K][number]) {
     const values: readonly string[] = filters[key];
     update({ ...filters, [key]: values.includes(value) ? values.filter((v) => v !== value) : [...values, value] });
@@ -75,6 +91,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
   return (
     <>
       <section
+        ref={panel}
         aria-label={t.filters.heading}
         className="panel space-y-4"
         onKeyDown={(event) => {
@@ -95,7 +112,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
             className="min-w-0 flex-1 py-3 outline-none!"
             value={filters.q}
             maxLength={MAX_QUERY_LENGTH}
-            onChange={(event) => update({ ...filters, q: event.target.value })}
+            onChange={(event) => update({ ...filters, q: event.target.value }, true)}
           />
           {filters.q && (
             <button onClick={clear} aria-label={en ? "Clear search" : "清除搜尋"}>
@@ -103,7 +120,11 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
             </button>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div
+          role="group"
+          aria-label={t.filters.audienceType}
+          className="flex flex-wrap items-center gap-2 sm:gap-3"
+        >
           <strong className="mr-1 text-sm">{t.filters.audienceType}</strong>
           <button
             className="pill"
@@ -134,9 +155,9 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
                 if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
               }}
             >
-              <summary className="flex h-full min-h-11 list-none items-center gap-2 rounded-lg border border-stone-300 px-2 text-sm font-medium hover:border-zinc-600 sm:px-3">
+              <summary className="flex h-full min-h-11 list-none [&::-webkit-details-marker]:hidden items-center gap-2 rounded-lg border border-stone-300 px-2 text-sm font-medium hover:border-zinc-600 sm:px-3">
                 <Icon size={17} />
-                {t.filters[key]}
+                {t.filters[key]}{filters[key].length > 0 && ` (${filters[key].length})`}
                 <ChevronDown className="ml-auto" size={16} />
               </summary>
               <div className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-stone-200 bg-white p-1 shadow-lg">
@@ -159,9 +180,9 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
           ))}
         </div>
         {hasActiveFilters(filters) && (
-          <div aria-label={t.filters.activeFilters} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t.filters.activeFilters} className="flex flex-wrap gap-2">
             {filters.q.trim() && (
-              <button className="pill" onClick={clear}>
+              <button className="pill min-w-0 wrap-anywhere" onClick={clear}>
                 {filters.q}
                 <X size={14} />
               </button>
