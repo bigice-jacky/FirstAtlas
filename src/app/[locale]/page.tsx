@@ -3,14 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllChannels, getLatestVerifiedDate } from "@/lib/channels";
 import {
-  LOCALE_META,
   SUPPORTED_LOCALES,
   formatVerifiedDate,
   getDictionary,
   isValidLocale,
   pickLocalized,
 } from "@/lib/i18n";
-import { buildAlternates, buildDirectoryJsonLd, safeJsonLd } from "@/lib/seo";
+import { buildAlternates, buildDirectoryJsonLd, buildSocialMetadata, safeJsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -27,13 +26,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: dict.seo.directoryTitle },
     description: dict.seo.directoryDescription,
     alternates,
-    openGraph: {
+    ...buildSocialMetadata({
+      locale,
       type: "website",
       title: dict.seo.directoryTitle,
       description: dict.seo.directoryDescription,
       url: alternates.canonical,
-      locale: LOCALE_META[locale].ogLocale,
-    },
+    }),
   };
 }
 

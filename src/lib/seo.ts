@@ -11,9 +11,33 @@ import { AUDIENCE_TYPES, type AntiRemovalTips, type Channel } from "./schema";
 
 export const DEFAULT_SITE_URL = "https://first-users-directory.example.com";
 
+/**
+ * Canonical site origin (no trailing slash). Falls back to `DEFAULT_SITE_URL`
+ * only when `NEXT_PUBLIC_SITE_URL` is unset/blank; an invalid value throws so a
+ * misconfigured deploy fails loudly instead of emitting bad canonical URLs.
+ */
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  return (raw && raw.length > 0 ? raw : DEFAULT_SITE_URL).replace(/\/+$/, "");
+  if (!raw) return DEFAULT_SITE_URL;
+  return parseSiteUrl(raw);
+}
+
+function parseSiteUrl(raw: string): string {
+  const fail = (reason: string): never => {
+    throw new Error(`Invalid NEXT_PUBLIC_SITE_URL ${JSON.stringify(raw)}: ${reason}`);
+  };
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return fail("not an absolute URL");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") fail("protocol must be http: or https:");
+  if (url.username || url.password) fail("must not contain credentials");
+  if (url.search || raw.includes("?")) fail("must not contain a query string");
+  if (url.hash || raw.includes("#")) fail("must not contain a hash");
+  if (url.pathname.replace(/\/+$/, "") !== "") fail("must be an origin without a path");
+  return url.origin;
 }
 
 function normalizePath(pathWithoutLocale: string): string {
@@ -43,6 +67,38 @@ export function buildAlternates(pathWithoutLocale: string, locale: Locale): Alte
   return {
     canonical: localizedUrl(pathWithoutLocale, locale),
     languages: { ...languages, "x-default": localizedUrl(pathWithoutLocale, DEFAULT_LOCALE) },
+  };
+}
+
+export interface SocialMetadataInput {
+  locale: Locale;
+  title: string;
+  description: string;
+  url: string;
+  type: "website" | "article";
+  modifiedTime?: string;
+}
+
+/**
+ * Complete `openGraph` + `twitter` metadata for a page. Next.js replaces (not
+ * merges) these objects per segment, so every page must set them in full.
+ */
+export function buildSocialMetadata({ locale, title, description, url, type, modifiedTime }: SocialMetadataInput) {
+  const dict = getDictionary(locale);
+  const base = {
+    siteName: dict.site.shortTitle,
+    locale: LOCALE_META[locale].ogLocale,
+    alternateLocale: SUPPORTED_LOCALES.filter((l) => l !== locale).map((l) => LOCALE_META[l].ogLocale),
+    url,
+    title,
+    description,
+  };
+  return {
+    openGraph:
+      type === "article"
+        ? { ...base, type: "article" as const, ...(modifiedTime ? { modifiedTime } : {}) }
+        : { ...base, type: "website" as const },
+    twitter: { card: "summary" as const, title, description },
   };
 }
 

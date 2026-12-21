@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllChannels, getChannelBySlug, getRelatedChannels } from "@/lib/channels";
 import {
-  LOCALE_META,
   SUPPORTED_LOCALES,
   formatVerifiedDate,
   getDictionary,
@@ -12,7 +11,7 @@ import {
   pickLocalizedList,
 } from "@/lib/i18n";
 import type { LocalizedList } from "@/lib/schema";
-import { buildAlternates, buildChannelJsonLd, channelPath, safeJsonLd } from "@/lib/seo";
+import { buildAlternates, buildChannelJsonLd, buildSocialMetadata, channelPath, safeJsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -38,14 +37,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates,
     keywords: channel.tags,
-    openGraph: {
+    ...buildSocialMetadata({
+      locale,
       type: "article",
       title,
       description,
       url: alternates.canonical,
-      locale: LOCALE_META[locale].ogLocale,
       modifiedTime: channel.lastVerifiedAt,
-    },
+    }),
   };
 }
 

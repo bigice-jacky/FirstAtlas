@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../globals.css";
 import { LOCALE_META, SUPPORTED_LOCALES, getDictionary, isValidLocale } from "@/lib/i18n";
-import { buildAlternates, getSiteUrl } from "@/lib/seo";
+import { buildAlternates, buildSocialMetadata, getSiteUrl } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -22,16 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: dict.seo.directoryDescription,
     applicationName: dict.site.shortTitle,
     alternates,
-    openGraph: {
+    ...buildSocialMetadata({
+      locale,
       type: "website",
-      siteName: dict.site.shortTitle,
       title: dict.seo.directoryTitle,
       description: dict.seo.directoryDescription,
       url: alternates.canonical,
-      locale: LOCALE_META[locale].ogLocale,
-      alternateLocale: SUPPORTED_LOCALES.filter((l) => l !== locale).map((l) => LOCALE_META[l].ogLocale),
-    },
-    twitter: { card: "summary_large_image", title: dict.seo.directoryTitle, description: dict.seo.directoryDescription },
+    }),
   };
 }
 

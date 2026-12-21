@@ -15,20 +15,67 @@ function errorResponse(status: number, code: ErrorCode, message: string, fields?
   );
 }
 
+/** Returns the lowercased media type (parameters after `;` stripped), or null if absent. */
+function mediaType(header: string | null): string | null {
+  if (header === null) return null;
+  const type = header.split(";", 1)[0]!.trim().toLowerCase();
+  return type === "" ? null : type;
+}
+
+class PayloadTooLargeError extends Error {}
+
+/**
+ * Reads the body as UTF-8 while enforcing a cumulative byte limit, so an
+ * oversized (or lying / chunked) request is rejected without buffering it.
+ */
+async function readBodyWithLimit(request: Request, limit: number): Promise<string> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      throw new PayloadTooLargeError();
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
 export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type") ?? "";
-  if (contentType && !contentType.toLowerCase().includes("application/json")) {
+  if (mediaType(request.headers.get("content-type")) !== "application/json") {
     return errorResponse(415, "unsupported_media_type", "Content-Type must be application/json");
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    const declared = Number(contentLength);
+    if (!/^\d+$/.test(contentLength.trim()) || !Number.isSafeInteger(declared)) {
+      return errorResponse(400, "invalid_json", "Invalid Content-Length header");
+    }
+    if (declared > MAX_BODY_BYTES) {
+      return errorResponse(413, "payload_too_large", "Request body too large");
+    }
   }
 
   let text: string;
   try {
-    text = await request.text();
-  } catch {
+    text = await readBodyWithLimit(request, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return errorResponse(413, "payload_too_large", "Request body too large");
+    }
     return errorResponse(400, "invalid_json", "Could not read request body");
-  }
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) {
-    return errorResponse(413, "payload_too_large", "Request body too large");
   }
 
   let body: unknown;

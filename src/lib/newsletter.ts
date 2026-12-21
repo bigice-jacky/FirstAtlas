@@ -22,15 +22,30 @@ export interface NewsletterProvider {
   subscribe(input: NewsletterSubscribeInput): Promise<NewsletterSubscribeResult>;
 }
 
-interface StoredSubscriber {
-  email: string;
-  locale: NewsletterSubscribeInput["locale"];
-  source?: string;
-  subscribedAt: string;
-}
+// looseObject: preserve any extra fields already on disk when the file is rewritten.
+const StoredSubscriberSchema = z.looseObject({
+  email: z.string().min(1),
+  locale: z.enum(SUPPORTED_LOCALES),
+  source: z.string().optional(),
+  subscribedAt: z.string().min(1),
+});
 
-interface StorageFile {
-  subscribers: StoredSubscriber[];
+const StorageFileSchema = z.looseObject({
+  subscribers: z.array(StoredSubscriberSchema),
+});
+
+type StoredSubscriber = z.infer<typeof StoredSubscriberSchema>;
+type StorageFile = z.infer<typeof StorageFileSchema>;
+
+/** Thrown when the local subscriber store exists but cannot be trusted. */
+export class NewsletterStorageCorruptError extends Error {
+  constructor(filePath: string, reason: string) {
+    super(
+      `Newsletter storage file ${filePath} is invalid (${reason}). ` +
+        "Refusing to overwrite it; fix or remove the file manually.",
+    );
+    this.name = "NewsletterStorageCorruptError";
+  }
 }
 
 export function getNewsletterStoragePath(): string {
@@ -38,9 +53,19 @@ export function getNewsletterStoragePath(): string {
 }
 
 /**
- * Development / MVP provider that stores subscribers in a local JSON file.
- * Writes are atomic (temp file in the same directory + rename) and serialized
- * within the process so concurrent requests never lose updates.
+ * Development / MVP fallback that stores subscribers in a local JSON file.
+ *
+ * NOT for production: it is only safe for a single long-lived Node process
+ * with a persistent, writable filesystem. Writes are atomic (temp file in the
+ * same directory + rename) and serialized within this process only, so
+ * multiple instances, serverless functions, or ephemeral disks will lose or
+ * clobber subscribers. Production deployments should implement
+ * `NewsletterProvider` against a real service (Resend, Buttondown, Beehiiv, …)
+ * and return it from `getNewsletterProvider()`.
+ *
+ * The store fails closed: a missing file starts empty, but an existing file
+ * that is empty, unparsable, or structurally invalid raises
+ * `NewsletterStorageCorruptError` instead of being silently overwritten.
  */
 export class LocalJsonNewsletterProvider implements NewsletterProvider {
   private queue: Promise<unknown> = Promise.resolve();
@@ -61,9 +86,20 @@ export class LocalJsonNewsletterProvider implements NewsletterProvider {
       if ((err as NodeJS.ErrnoException).code === "ENOENT") return { subscribers: [] };
       throw err;
     }
-    if (text.trim() === "") return { subscribers: [] };
-    const parsed = JSON.parse(text) as Partial<StorageFile>;
-    return { subscribers: Array.isArray(parsed.subscribers) ? parsed.subscribers : [] };
+    if (text.trim() === "") throw new NewsletterStorageCorruptError(this.filePath, "file is empty");
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch (err) {
+      throw new NewsletterStorageCorruptError(this.filePath, `malformed JSON: ${(err as Error).message}`);
+    }
+    const parsed = StorageFileSchema.safeParse(json);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const where = issue?.path.length ? issue.path.join(".") : "(root)";
+      throw new NewsletterStorageCorruptError(this.filePath, `schema mismatch at ${where}: ${issue?.message ?? "unknown"}`);
+    }
+    return parsed.data;
   }
 
   private async write(data: StorageFile): Promise<void> {
@@ -101,8 +137,9 @@ export class LocalJsonNewsletterProvider implements NewsletterProvider {
 const providers = new Map<string, NewsletterProvider>();
 
 /**
- * Returns the configured provider. Only the local JSON provider exists today;
- * swap in Buttondown / ConvertKit / Resend etc. here later.
+ * Returns the configured provider. Only the local JSON dev/MVP fallback exists
+ * today; production should plug in a Resend / Buttondown / Beehiiv
+ * implementation of `NewsletterProvider` here.
  */
 export function getNewsletterProvider(): NewsletterProvider {
   const storagePath = getNewsletterStoragePath();

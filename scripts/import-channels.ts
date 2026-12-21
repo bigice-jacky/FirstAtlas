@@ -14,7 +14,8 @@
  * - Stale `data/channels/*.json` files not in the import set are removed.
  * - Idempotent: output is deterministic, and unchanged files are not rewritten.
  *
- * Set CHANNELS_DIR to write somewhere other than data/channels.
+ * Set CHANNELS_DIR to write somewhere other than data/channels. It must not be
+ * blank, the working directory, one of its parents, or the filesystem root.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -30,7 +31,30 @@ import {
   type PromoFriendliness,
 } from "../src/lib/schema";
 
-const CHANNELS_DIR = path.resolve(process.env.CHANNELS_DIR ?? path.join(process.cwd(), "data", "channels"));
+/**
+ * Resolves and verifies the output directory. Because stale `*.json` files in
+ * this directory are deleted, refuse anything that could point at the repo
+ * root, one of its ancestors, or the filesystem root.
+ */
+function resolveChannelsDir(): string {
+  const raw = process.env.CHANNELS_DIR;
+  if (raw !== undefined && raw.trim() === "") {
+    throw new Error("CHANNELS_DIR is set but blank; unset it or point it at a dedicated channels directory.");
+  }
+  const dir = path.resolve(raw ?? path.join(process.cwd(), "data", "channels"));
+  const cwd = path.resolve(process.cwd());
+  const isAncestorOrSelf = (candidate: string, of: string) => {
+    const relative = path.relative(candidate, of);
+    return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+  };
+  if (dir === path.parse(dir).root) {
+    throw new Error(`CHANNELS_DIR resolves to the filesystem root (${dir}); refusing to prune files there.`);
+  }
+  if (isAncestorOrSelf(dir, cwd)) {
+    throw new Error(`CHANNELS_DIR (${dir}) is the working directory or one of its parents; refusing to prune files there.`);
+  }
+  return dir;
+}
 const DEFAULT_SOURCE = path.join(process.cwd(), "channels.json");
 
 /* -------------------------------------------------------------------------- */
@@ -94,7 +118,8 @@ const SourceFile = z.object({
   version: z.string().optional(),
   last_updated: z.string().optional(),
   total_count: z.number().int().optional(),
-  channels: z.array(z.unknown()),
+  // min(1): an empty import must never prune every existing channel file.
+  channels: z.array(z.unknown()).min(1, "channels must contain at least one entry"),
 });
 
 type SourceChannel = z.infer<typeof SourceChannel>;
@@ -179,6 +204,13 @@ function formatIssues(error: z.ZodError): string[] {
 /* -------------------------------------------------------------------------- */
 
 function main(): number {
+  let CHANNELS_DIR: string;
+  try {
+    CHANNELS_DIR = resolveChannelsDir();
+  } catch (err) {
+    console.error(`✗ ${(err as Error).message}`);
+    return 1;
+  }
   const sourcePath = path.resolve(process.argv[2] ?? DEFAULT_SOURCE);
   const rel = (p: string) => path.relative(process.cwd(), p) || ".";
   console.log(`Importing ${rel(sourcePath)} → ${rel(CHANNELS_DIR)}\n`);
@@ -251,8 +283,14 @@ function main(): number {
     }
     // Write to a temp file then rename so a concurrent build never reads a half-written file.
     const tmp = `${target}.tmp-${process.pid}`;
-    fs.writeFileSync(tmp, content, "utf8");
-    fs.renameSync(tmp, target);
+    let renamed = false;
+    try {
+      fs.writeFileSync(tmp, content, "utf8");
+      fs.renameSync(tmp, target);
+      renamed = true;
+    } finally {
+      if (!renamed) fs.rmSync(tmp, { force: true });
+    }
     if (existing === null) {
       created++;
       console.log(`  + ${slug}.json`);
@@ -263,8 +301,10 @@ function main(): number {
   }
 
   let removed = 0;
-  for (const f of fs.readdirSync(CHANNELS_DIR).sort()) {
-    if (!f.toLowerCase().endsWith(".json")) continue;
+  for (const entry of fs.readdirSync(CHANNELS_DIR, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const f = entry.name;
+    // Only prune regular *.json files directly inside the verified channels directory.
+    if (!entry.isFile() || !f.toLowerCase().endsWith(".json")) continue;
     if (outputs.has(f.slice(0, -".json".length))) continue;
     fs.rmSync(path.join(CHANNELS_DIR, f));
     removed++;
