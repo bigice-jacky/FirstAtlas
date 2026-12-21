@@ -1,0 +1,64 @@
+{
+  "slug": "ptt-ezsoft",
+  "name": {
+    "zhHant": "PTT EZsoft 小軟體板",
+    "en": "PTT EZsoft (small software) board"
+  },
+  "url": "https://www.ptt.cc/bbs/EZsoft/index.html",
+  "platform": "forum",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "consumer",
+    "devtool"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "PTT 小軟體板，討論免費、共享與小型軟體及網路服務，常見 [自製] 標籤的作者分享文。",
+    "en": "PTT's small-software board covering free, shareware and small software and web services; authors often share their own tools under the [自製] tag."
+  },
+  "targetAudience": {
+    "zhHant": "尋找實用小工具的台灣一般電腦使用者（真實終端用戶）。",
+    "en": "Taiwanese everyday computer users looking for handy small tools (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "板規 2009.01（2026-12 查閱）：不接受廣告式的分享，例如只放自己網站連結卻未附來源、或利用連結衝流量",
+      "濫發廣告文會被劣文並無限期水桶。"
+    ],
+    "en": [
+      "Board rules 2009.01 (checked Dec 2026): ad-style sharing is not accepted, e.g. posting only your own site link without a source, or using links to farm traffic",
+      "flooding ads leads to bad-post marks and an indefinite ban."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用 [自製] 標題，寫清楚軟體名稱、系統需求、下載來源與功能重點，說明它跟內建或其他工具的差別，並回覆推文提問。"
+      ],
+      "en": [
+        "Use a [自製] title, state the software name, system requirements, download source and key features, explain how it differs from built-in or other tools, and answer questions in replies."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "2026 年 11 月作者以 [自製] 發文分享免費的 Windows 極簡截圖工具 SmartShot，列出系統需求、下載連結與功能細節，並在推文中回答與內建快捷鍵的差異（未揭露成效數字）。",
+        "en": "In Nov 2026 an author posted a [自製] thread sharing the free minimal Windows screenshot tool SmartShot, listing requirements, download link and feature details, and answered in replies how it differs from built-in shortcuts (no results figures disclosed)."
+      },
+      "sourceUrl": "https://www.ptt.cc/bbs/EZsoft/M.1795441930.A.5DB.html",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "ptt-ezsoft",
+    "forum",
+    "consumer",
+    "devtool",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

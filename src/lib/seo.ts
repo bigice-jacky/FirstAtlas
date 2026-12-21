@@ -7,7 +7,7 @@ import {
   pickLocalizedList,
   type Locale,
 } from "./i18n";
-import { AUDIENCE_TYPES, type Channel } from "./schema";
+import { AUDIENCE_TYPES, type AntiRemovalTips, type Channel } from "./schema";
 
 export const DEFAULT_SITE_URL = "https://first-users-directory.example.com";
 
@@ -96,8 +96,6 @@ export function buildChannelFaq(locale: Locale, channel: Channel): { question: s
   const name = pickLocalized(channel.name, locale);
   const sep = locale === "zh-Hant" ? "；" : " ";
   const promo = dict.enums.promoFriendliness[channel.promoFriendliness];
-  const dos = pickLocalizedList(channel.antiRemovalTips.dos, locale);
-  const donts = pickLocalizedList(channel.antiRemovalTips.donts, locale);
   const promoPrefix = locale === "zh-Hant" ? `${promo.label}：${promo.description}` : `${promo.label}: ${promo.description}`;
   return [
     { question: dict.channel.faq.whoIsItFor(name), answer: pickLocalized(channel.targetAudience, locale) },
@@ -107,12 +105,29 @@ export function buildChannelFaq(locale: Locale, channel: Channel): { question: s
     },
     {
       question: dict.channel.faq.howToAvoidRemoval(name),
-      answer:
-        locale === "zh-Hant"
-          ? `建議：${dos.join("；")}。避免：${donts.join("；")}。`
-          : `Do: ${dos.join(" ")} Don't: ${donts.join(" ")}`,
+      answer: formatAntiRemovalAnswer(channel.antiRemovalTips, locale),
     },
   ];
+}
+
+function ensureTerminated(text: string, locale: Locale): string {
+  const trimmed = text.trim();
+  if (/[。．.!?！？」』)）]$/.test(trimmed)) return trimmed;
+  return `${trimmed}${locale === "zh-Hant" ? "。" : "."}`;
+}
+
+/**
+ * Plain-text answer for the "how do I avoid removal" FAQ. Uses whichever of
+ * `guidance` / `dos` / `donts` the channel has, verbatim, in that order.
+ */
+export function formatAntiRemovalAnswer(tips: AntiRemovalTips, locale: Locale): string {
+  const zh = locale === "zh-Hant";
+  const join = (items: string[]) => (zh ? items.join("；") : items.join("; "));
+  const parts: string[] = [];
+  if (tips.guidance) parts.push(ensureTerminated(join(pickLocalizedList(tips.guidance, locale)), locale));
+  if (tips.dos) parts.push(ensureTerminated(`${zh ? "建議：" : "Do: "}${join(pickLocalizedList(tips.dos, locale))}`, locale));
+  if (tips.donts) parts.push(ensureTerminated(`${zh ? "避免：" : "Don't: "}${join(pickLocalizedList(tips.donts, locale))}`, locale));
+  return parts.join(zh ? "" : " ");
 }
 
 export function buildChannelJsonLd(locale: Locale, channel: Channel) {
@@ -219,8 +234,16 @@ export function generateLlmsTxt(channels: readonly Channel[]): string {
       `- summary (zh-Hant): ${c.summary.zhHant}`,
       `- promo rules (en): ${c.promoRules.en.join(" | ")}`,
       `- promo rules (zh-Hant): ${c.promoRules.zhHant.join("｜")}`,
-      "",
+      `- anti-removal tips (en): ${formatAntiRemovalAnswer(c.antiRemovalTips, "en")}`,
+      `- anti-removal tips (zh-Hant): ${formatAntiRemovalAnswer(c.antiRemovalTips, "zh-Hant")}`,
     );
+    c.caseStudies.forEach((cs, i) => {
+      const label = c.caseStudies.length > 1 ? `case study ${i + 1}` : "case study";
+      const kind = cs.isExample ? " [illustrative example]" : "";
+      lines.push(`- ${label} (en)${kind}: ${cs.summary.en}`, `- ${label} (zh-Hant)${kind}: ${cs.summary.zhHant}`);
+      if (cs.sourceUrl) lines.push(`- ${label} source: ${cs.sourceUrl}`);
+    });
+    lines.push("");
   }
   return lines.join("\n").trimEnd() + "\n";
 }

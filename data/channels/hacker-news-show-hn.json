@@ -1,86 +1,81 @@
 {
   "slug": "hacker-news-show-hn",
   "name": {
-    "zhHant": "Hacker News「Show HN」",
+    "zhHant": "Hacker News — Show HN",
     "en": "Hacker News — Show HN"
   },
   "url": "https://news.ycombinator.com/showhn.html",
-  "platform": "forum",
-  "audienceType": "builders",
-  "productTypes": ["devtool", "saas", "ai-tool"],
+  "platform": "community",
+  "audienceType": "mixed",
+  "productTypes": [
+    "devtool",
+    "saas",
+    "ai-tool",
+    "b2b"
+  ],
   "localeRegion": "global-en",
   "pricing": "free",
-  "promoFriendliness": "strict",
+  "promoFriendliness": "high",
   "summary": {
-    "zhHant": "Y Combinator 經營的技術社群，「Show HN」專門讓人展示自己做的東西。規則明確、讀者挑剔，但上首頁能帶來大量高品質技術流量。",
-    "en": "Y Combinator's tech community, where Show HN is for showing something you've made. The rules are clear and readers are demanding, but reaching the front page sends a flood of high-quality technical traffic."
+    "zhHant": "技術圈指標社群的作品展示區，標題以「Show HN:」開頭即可發表自己做的東西，技術型產品容易獲得高品質回饋與流量。",
+    "en": "The showcase section of the leading tech community; post something you built with a title starting 'Show HN:'. Technical products can get high-quality feedback and traffic."
   },
   "targetAudience": {
-    "zhHant": "全球資深工程師、技術創辦人與研究者。非常適合開發者工具、開源專案與有技術深度的產品；對行銷語言極度反感。",
-    "en": "Senior engineers, technical founders and researchers worldwide. A great fit for dev tools, open-source and technically deep products; extremely hostile to marketing speak."
+    "zhHant": "工程師、技術創辦人、技術早期採用者；對開發者工具特別有效。",
+    "en": "Engineers, technical founders and technical early adopters; especially effective for developer tools."
   },
   "promoRules": {
     "zhHant": [
-      "Show HN 必須是別人可以實際試用的東西，不能只是登陸頁或候補名單。",
-      "標題以「Show HN:」開頭，簡潔描述產品，不要使用行銷用語。",
-      "禁止要求別人投票或留言，也不能用多個帳號。",
-      "部落格文章、募資消息與廣告不屬於 Show HN。"
+      "官方 Show HN 規範：必須是別人能實際試用的東西（可執行的程式、硬體等）",
+      "部落格、註冊頁、電子報、清單、募資頁不算",
+      "不能是隨手生成的一次性作品",
+      "必須是你本人參與且能在討論串回覆",
+      "最好不需註冊或留 email 就能試用",
+      "禁止請朋友投票或留言。"
     ],
     "en": [
-      "Show HN must be something people can actually try — not a landing page or waitlist.",
-      "Start the title with \"Show HN:\" and describe it plainly, without marketing language.",
-      "Don't solicit upvotes or comments, and don't use multiple accounts.",
-      "Blog posts, fundraising news and ads don't belong in Show HN."
+      "Official Show HN guidelines: it must be something people can actually try (runnable software, hardware, etc.)",
+      "blog posts, sign-up pages, newsletters, lists and fundraisers don't qualify",
+      "no quickly generated one-offs",
+      "it must be something you personally worked on and are around to discuss",
+      "ideally tryable without sign-up or email",
+      "asking friends to upvote or comment is not allowed."
     ]
   },
   "antiRemovalTips": {
-    "dos": {
+    "guidance": {
       "zhHant": [
-        "在第一則留言說明你是誰、為什麼做、技術細節與目前限制。",
-        "提供免註冊的 Demo，或清楚的開源程式碼連結。",
-        "冷靜回答尖銳的技術問題，承認不足之處。",
-        "選擇美國上午時段發文，較容易被看見。"
+        "標題誠實簡短，內文第一則留言說明你為什麼做、怎麼做、跟現有方案差在哪",
+        "準備好直接可用的 demo 連結",
+        "不要用 AI 生成留言，也不要拉票。"
       ],
       "en": [
-        "Post a first comment explaining who you are, why you built it, technical details and current limitations.",
-        "Offer a no-signup demo or a clear link to the source code.",
-        "Answer tough technical questions calmly and acknowledge shortcomings.",
-        "Post during US morning hours for better visibility."
-      ]
-    },
-    "donts": {
-      "zhHant": [
-        "不要在標題使用「革命性」「最好的」等誇大字眼。",
-        "不要請同事朋友投票，HN 會偵測並懲罰投票圈。",
-        "不要和批評者爭吵，社群會站在講理的一方。",
-        "不要短時間內重複發同一個 Show HN。"
-      ],
-      "en": [
-        "Don't use words like \"revolutionary\" or \"best\" in your title.",
-        "Don't ask coworkers or friends to upvote; HN detects and penalizes voting rings.",
-        "Don't argue with critics; the community sides with whoever stays reasonable.",
-        "Don't repost the same Show HN within a short period."
+        "Keep the title honest and short",
+        "in your first comment explain why and how you built it and how it differs from existing options",
+        "provide a directly usable demo link",
+        "don't post AI-generated comments or solicit votes."
       ]
     }
   },
   "caseStudies": [
     {
-      "title": {
-        "zhHant": "本地端 Log 搜尋工具 Show HN 上首頁，GitHub 一天增加 1,500 顆星",
-        "en": "A local-first log search tool hit the HN front page and gained 1,500 GitHub stars in a day"
-      },
       "summary": {
-        "zhHant": "作者發布「Show HN: 一個用 Rust 寫的本地端 Log 搜尋工具」，第一則留言詳述效能測試方法與已知限制。貼文在首頁停留 10 小時，帶來 1,500 顆星、數十個 issue，並有三家公司詢問商業授權。",
-        "en": "The author posted \"Show HN: A local-first log search tool written in Rust\" with a first comment detailing benchmarking methodology and known limitations. It stayed on the front page for 10 hours, bringing 1,500 stars, dozens of issues and three companies asking about commercial licensing."
+        "zhHant": "Mailhub 創辦人 Clément Jansens 在 HN 發表產品，附上簡短誠實的功能說明與競品比較，不到一週就達到 100 位註冊用戶。",
+        "en": "Mailhub founder Clément Jansens launched on Hacker News with a short, honest summary of what the product does and how it compares to existing tools, and reached 100 registered users in less than a week."
       },
-      "takeaway": {
-        "zhHant": "在 HN，可以試用的作品加上誠實的技術說明，就是最好的宣傳。",
-        "en": "On HN, something people can try plus an honest technical write-up is the best promotion."
-      },
-      "isExample": true
+      "sourceUrl": "https://www.fakemayo.com/p/how-clement-got-his-first-100-saas-users-via-hacker-news",
+      "isExample": false
     }
   ],
-  "tags": ["hacker-news", "show-hn", "developers", "open-source", "launch"],
-  "lastVerifiedAt": "2026-12-13",
-  "sampleData": true
+  "tags": [
+    "hacker-news-show-hn",
+    "community",
+    "devtool",
+    "saas",
+    "ai-tool",
+    "b2b",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
 }

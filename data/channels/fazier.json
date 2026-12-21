@@ -1,0 +1,71 @@
+{
+  "slug": "fazier",
+  "name": {
+    "zhHant": "Fazier",
+    "en": "Fazier"
+  },
+  "url": "https://fazier.com/",
+  "platform": "directory",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "ai-tool",
+    "devtool",
+    "consumer"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "產品發表與目錄平台，有免費與付費方案。",
+    "en": "A product launch and directory platform with free and paid options."
+  },
+  "targetAudience": {
+    "zhHant": "以 maker、創辦人為主。",
+    "en": "Mostly makers and founders."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 Submit 頁（2026-12 查閱）：Basic 免費，30 天內審核刊登，但需在你的網站首頁或頁尾放回 Fazier 的反向連結（或嵌入徽章）",
+      "Lite 29 美元、Premium 49 美元、Super 方案另計，付費方案不需回連。"
+    ],
+    "en": [
+      "Official Submit page (checked Dec 2026): Basic is free and reviewed/listed within 30 days, but requires a backlink to Fazier on your homepage or footer (or an embedded badge)",
+      "Lite $29, Premium $49, plus a Super package",
+      "paid plans don't require a backlink."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "若選免費方案，記得先在網站加上回連，否則可能無法刊登",
+        "把期望放在徽章與反向連結，而非大量用戶。"
+      ],
+      "en": [
+        "If choosing the free plan, add the backlink first or the listing may not go through",
+        "expect badges and backlinks rather than many users."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "一位 macOS 聽寫 App 開發者付 39 美元在 Fazier 發表並拿下當日第 1 名，但來自 Fazier 的只有 19 位訪客、0 下載、0 註冊，只有 1 個候補名單 email；作者認為這裡多是互相投票的其他創辦人。",
+        "en": "A macOS dictation app developer paid $39 to launch on Fazier and got #1 Product of the Day, but Fazier sent only 19 visitors, 0 downloads, 0 accounts and 1 waitlist email; the author concluded the audience was mostly other founders trading upvotes."
+      },
+      "sourceUrl": "https://www.reddit.com/r/SaaS/comments/1vg46qa/i_got_1_product_of_the_day_on_fazier_so_you_dont/",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "fazier",
+    "directory",
+    "saas",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

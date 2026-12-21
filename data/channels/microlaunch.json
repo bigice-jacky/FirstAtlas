@@ -1,0 +1,67 @@
+{
+  "slug": "microlaunch",
+  "name": {
+    "zhHant": "Microlaunch",
+    "en": "Microlaunch"
+  },
+  "url": "https://microlaunch.net/",
+  "platform": "directory",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "ai-tool",
+    "devtool",
+    "b2b"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "以「月」為單位的發表平台，產品可在榜上停留約 30 天，使用者可投票、評分並留下 roast 回饋。",
+    "en": "A monthly launch platform where products stay on the board for about 30 days; users vote, rate and leave 'roast' feedback."
+  },
+  "targetAudience": {
+    "zhHant": "以獨立開發者、創辦人為主的 maker 社群。",
+    "en": "A maker community, mostly indie developers and founders."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 Premium 頁只列出付費方案：Launch Pro 39 美元（原價 49，折扣碼 LAUNCH20）、Launch Plus 79 美元（原價 99）、Launch Everywhere 149 美元。第三方 2026 年 12 月的查核指出免費投稿只會得到產品頁、沒有發表日期與榜單位置，/submit 會直接導向付費方案，因此視為 freemium。"
+    ],
+    "en": [
+      "The official Premium page lists only paid packs: Launch Pro $39 (normally $49, code LAUNCH20), Launch Plus $79 (normally $99), Launch Everywhere $149. Third-party checks in Dec 2026 report that free submissions only get a product page with no launch date or leaderboard slot, and /submit routes to the paid packs, hence 'freemium'."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "預算有限就先用免費產品頁取得反向連結即可",
+        "若付費，準備好 demo、清楚定位與可回覆的 roast，並把流量導到電子報名單。"
+      ],
+      "en": [
+        "On a tight budget, the free product page for a backlink may be enough",
+        "if you pay, prepare a demo, clear positioning and be ready to respond to roasts, and route traffic into your email list."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可獨立驗證的案例；官方 Premium 頁有創辦人推薦語，但屬平台自述。",
+        "en": "No independently verifiable case study found; the official Premium page shows founder testimonials, which are platform-provided."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "microlaunch",
+    "directory",
+    "saas",
+    "ai-tool",
+    "devtool",
+    "b2b",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

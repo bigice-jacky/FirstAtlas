@@ -1,0 +1,64 @@
+{
+  "slug": "future-tools",
+  "name": {
+    "zhHant": "Future Tools",
+    "en": "Future Tools"
+  },
+  "url": "https://futuretools.io/",
+  "platform": "directory",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "Matt Wolfe 經營的 AI 工具資料庫與 AI 新聞站，提供免費投稿表單。",
+    "en": "An AI tools database and AI news site run by Matt Wolfe, with a free submission form."
+  },
+  "targetAudience": {
+    "zhHant": "尋找 AI 工具的一般使用者與 AI 愛好者。",
+    "en": "General users and AI enthusiasts looking for AI tools."
+  },
+  "promoRules": {
+    "zhHant": [
+      "投稿頁提供免費表單（工具名稱、網址、簡短描述、分類、價格模式），由 Matt 人工審核",
+      "官方 FAQ 表示網站對付費方案贊助與投稿者都維持免費。"
+    ],
+    "en": [
+      "The submit page offers a free form (tool name, URL, short description, category, pricing model) reviewed by Matt",
+      "the official FAQ says the site is kept free for both tool seekers and those who submit tools."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "只收 AI 工具",
+        "描述簡短講清楚用途與價格模式，審核結果不保證。"
+      ],
+      "en": [
+        "AI tools only",
+        "keep the description short and clear about purpose and pricing",
+        "inclusion isn't guaranteed."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "future-tools",
+    "directory",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

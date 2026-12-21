@@ -6,81 +6,68 @@
   },
   "url": "https://www.reddit.com/r/SaaS/",
   "platform": "reddit",
-  "audienceType": "mixed",
-  "productTypes": ["saas", "b2b"],
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "b2b",
+    "ai-tool"
+  ],
   "localeRegion": "global-en",
   "pricing": "free",
-  "promoFriendliness": "medium",
+  "promoFriendliness": "strict",
   "summary": {
-    "zhHant": "全球 SaaS 創辦人、行銷與營運人員交流的大型 subreddit。可在指定的自我宣傳串分享產品；有數據的成長經驗文最受歡迎，也常吸引潛在 B2B 客戶留言。",
-    "en": "A large subreddit where SaaS founders, marketers and operators swap notes. Products can be shared in designated self-promo threads; data-backed growth stories perform best and often draw potential B2B buyers into the comments."
+    "zhHant": "約 87 萬成員，討論 SaaS 經營、成長與營運的社群。",
+    "en": "About 870K members discussing SaaS building, growth and operations."
   },
   "targetAudience": {
-    "zhHant": "SaaS 創辦人、早期員工、成長行銷人員，以及在找工具的小團隊主管。約一半是同行，一半是可能購買 B2B 工具的決策者。",
-    "en": "SaaS founders, early employees, growth marketers and small-team leads shopping for tools. About half are fellow builders; the other half are decision-makers who may buy B2B software."
+    "zhHant": "SaaS 創辦人與經營者（同業為主）。",
+    "en": "SaaS founders and operators (mostly builders)."
   },
   "promoRules": {
     "zhHant": [
-      "自我宣傳請發在置頂的每週宣傳串，一般貼文直接宣傳會被移除。",
-      "帳號需有一定 karma 與帳齡才能發文，以防垃圾帳號。",
-      "貼文需提供價值（教學、經驗、數據），不能只是產品發表。",
-      "禁止在留言中大量貼自己的連結。"
+      "版規（2026-12 查閱）：允許偶爾宣傳，但每 60 天最多 1 次提及或 3 個連結，且須在文章開頭或結尾揭露自己與產品的關係",
+      "禁止直接銷售與主動推銷",
+      "禁止 AI 生成內容",
+      "產品驗證問卷需先經版主同意",
+      "不得使用短網址。"
     ],
     "en": [
-      "Self-promotion goes in the pinned weekly promo thread; direct promo in regular posts is removed.",
-      "Accounts need minimum karma and age to post, to deter spam.",
-      "Posts must provide value (tutorials, lessons, data), not just product announcements.",
-      "No spamming your own links throughout comments."
+      "Rules (checked Dec 2026): promotion is allowed occasionally, but max 1 mention or 3 links every 60 days, and you must disclose affiliation at the beginning or end",
+      "no direct sales or unsolicited selling",
+      "no AI-generated text",
+      "product-validation surveys need mod approval",
+      "no URL shorteners."
     ]
   },
   "antiRemovalTips": {
-    "dos": {
+    "guidance": {
       "zhHant": [
-        "寫「我如何從 0 做到 $1k MRR」這類有具體數字的經驗文。",
-        "把產品連結留在文末或留言，只在有人問時才提供。",
-        "發文前先花幾週在別人的貼文下留有用的回覆，累積 karma。",
-        "用小標與條列整理內容，Reddit 使用者喜歡容易掃讀的長文。"
+        "寫真正有內容的經驗分享（例如成長數據、失敗教訓），把產品當成案例而非主角",
+        "揭露身分，60 天內不要重複宣傳。"
       ],
       "en": [
-        "Write experience posts with concrete numbers, like \"how I got from $0 to $1k MRR\".",
-        "Keep your link at the end or in comments, and only share it when asked.",
-        "Spend a few weeks leaving helpful comments to build karma before posting.",
-        "Use headings and bullet points — Redditors love long posts that are easy to skim."
-      ]
-    },
-    "donts": {
-      "zhHant": [
-        "不要用「Check out my SaaS!」當標題。",
-        "不要用 ChatGPT 生成的空泛文章，會被留言指出並 downvote。",
-        "不要在多個 subreddit 同時貼一樣的內容。",
-        "不要請朋友來 upvote，Reddit 會偵測投票操縱。"
-      ],
-      "en": [
-        "Don't title your post \"Check out my SaaS!\".",
-        "Don't post generic AI-generated articles; commenters will call it out and downvote.",
-        "Don't cross-post identical content to many subreddits at once.",
-        "Don't ask friends to upvote; Reddit detects vote manipulation."
+        "Write genuinely useful experience posts (growth numbers, lessons from failures) with your product as a case rather than the headline",
+        "disclose affiliation and don't promote again within 60 days."
       ]
     }
   },
   "caseStudies": [
     {
-      "title": {
-        "zhHant": "客戶回饋工具分享「失敗的定價實驗」，帶來 40 個 Demo 預約",
-        "en": "A customer-feedback tool's \"failed pricing experiment\" post booked 40 demos"
-      },
       "summary": {
-        "zhHant": "創辦人寫了一篇詳細的文章，分享三次調漲價格的數據與流失率，並坦承第二次實驗失敗。文章登上當週熱門，留言區許多小型 SaaS 團隊詢問工具本身，創辦人在留言中提供連結，兩週內預約了 40 場 Demo。",
-        "en": "The founder detailed three price increases with churn data, openly admitting the second experiment failed. The post hit the weekly top list; many small SaaS teams asked about the tool in comments, the founder shared the link there, and 40 demos were booked within two weeks."
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
       },
-      "takeaway": {
-        "zhHant": "坦誠分享失敗與數據，比任何宣傳文案都更有說服力。",
-        "en": "Candidly sharing failures and data persuades more than any marketing copy."
-      },
-      "isExample": true
+      "isExample": false
     }
   ],
-  "tags": ["reddit", "saas", "b2b", "mrr", "growth"],
-  "lastVerifiedAt": "2026-12-15",
-  "sampleData": true
+  "tags": [
+    "reddit-saas",
+    "reddit",
+    "saas",
+    "b2b",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
 }

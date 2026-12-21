@@ -1,0 +1,66 @@
+{
+  "slug": "theresanaiforthat",
+  "name": {
+    "zhHant": "There's An AI For That (TAAFT)",
+    "en": "There's An AI For That (TAAFT)"
+  },
+  "url": "https://theresanaiforthat.com/",
+  "platform": "directory",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "paid",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "大型 AI 工具目錄，使用者依任務搜尋 AI 工具，適合 AI 產品取得長期搜尋流量。",
+    "en": "A large AI tool directory where users search for AI tools by task; good for AI products seeking long-term search traffic."
+  },
+  "targetAudience": {
+    "zhHant": "正在找 AI 工具解決特定任務的使用者，以及 AI 愛好者（以終端用戶為主）。",
+    "en": "People searching for an AI tool for a specific task, plus AI enthusiasts (mostly end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方投稿頁（2026-12 查閱）：基本刊登 49 美元一次性審核費，最大曝光方案 437 美元",
+      "接受 AI 工具、MCP、GPT",
+      "人工審核，未刊登全額退款。FAQ 指出每月在 X 上有一個讓獨立開發者免費投稿的討論串，每次選出一個工具免費刊登。"
+    ],
+    "en": [
+      "Official submit page (checked Dec 2026): basic listing $49 one-time review fee, maximum exposure package $437",
+      "accepts AI tools, MCPs and GPTs",
+      "manually reviewed, full refund if not published. The FAQ says it runs a monthly thread on X where indie makers can submit for free, and one tool per thread is listed for free."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "預算有限可先參加每月免費投稿串",
+        "描述要對應使用者會搜尋的「任務」，而不是只寫技術名詞。"
+      ],
+      "en": [
+        "If budget is tight, try the monthly free submission thread first",
+        "describe the task users would search for rather than only technical terms."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "一位開發者付 49 美元刊登 AI 創作工具 Dreamtide，兩天內 121 次開啟、43 次點擊，並表示每週約 1 個註冊變成每天 11 個，但自己也承認無法確認全部來自 TAAFT。",
+        "en": "A developer paid the $49 listing fee for the AI creative tool Dreamtide; within two days it had 121 opens and 43 clicks, and signups reportedly went from ~1/week to 11/day, though the author admits not all of it can be attributed to TAAFT."
+      },
+      "sourceUrl": "https://www.reddit.com/r/SideProject/comments/1wi461l/got_my_ai_tool_listed_on_theres_an_ai_for_that/",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "theresanaiforthat",
+    "directory",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

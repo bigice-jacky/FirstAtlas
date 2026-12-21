@@ -94,6 +94,7 @@ export interface Dictionary {
     targetAudience: string;
     promoRules: string;
     antiRemoval: string;
+    guidance: string;
     dos: string;
     donts: string;
     caseStudies: string;
@@ -186,7 +187,10 @@ const zhHant: Dictionary = {
       discord: { label: "Discord", description: "即時聊天社群，通常有專門的自我介紹或作品分享頻道。" },
       directory: { label: "產品目錄", description: "可提交產品上架的網站，帶來長尾 SEO 與發現流量。" },
       newsletter: { label: "電子報", description: "透過編輯推薦或付費贊助觸及精準訂閱者。" },
-      forum: { label: "論壇", description: "傳統討論區（如 PTT、Mobile01、Hacker News），重視長文與討論品質。" },
+      forum: { label: "論壇", description: "傳統討論區（如 PTT 各看板），重視長文與討論品質。" },
+      community: { label: "創作者社群", description: "以開發者、創業者為主的社群網站（如 Hacker News、Indie Hackers），重視分享過程與交流。" },
+      media: { label: "內容平台", description: "可發表長文的內容或技術媒體平台（如 iThome 鐵人賽、方格子），適合用文章帶出作品。" },
+      social: { label: "社群媒體", description: "以個人帳號經營的社群媒體，靠追蹤者與演算法推薦觸及陌生人。" },
     },
     productType: {
       saas: { label: "SaaS", description: "訂閱制網頁軟體服務。" },
@@ -195,6 +199,7 @@ const zhHant: Dictionary = {
       b2b: { label: "B2B", description: "賣給企業、團隊或店家的產品。" },
       devtool: { label: "開發者工具", description: "給工程師使用的工具、套件或 API。" },
       consumer: { label: "一般消費者", description: "給一般大眾使用的產品。" },
+      "content-creator": { label: "內容／創作者", description: "給內容創作者、寫作者或自媒體使用的產品。" },
     },
     localeRegion: {
       "zh-TW": { label: "台灣／繁中", description: "以繁體中文、台灣用戶為主的社群。" },
@@ -247,6 +252,7 @@ const zhHant: Dictionary = {
     targetAudience: "誰在這裡？",
     promoRules: "宣傳規則",
     antiRemoval: "避免被刪文",
+    guidance: "發文建議",
     dos: "建議這樣做",
     donts: "千萬別這樣做",
     caseStudies: "案例",
@@ -353,7 +359,10 @@ const en: Dictionary = {
       discord: { label: "Discord", description: "Real-time chat communities, usually with dedicated showcase channels." },
       directory: { label: "Directory", description: "Sites where you submit a listing for discovery and long-tail SEO." },
       newsletter: { label: "Newsletter", description: "Reach curated subscribers through editorial picks or sponsorships." },
-      forum: { label: "Forum", description: "Classic discussion boards (PTT, Mobile01, Hacker News) that reward depth." },
+      forum: { label: "Forum", description: "Classic discussion boards (e.g. PTT boards) that reward depth." },
+      community: { label: "Maker community", description: "Community sites for builders and founders (e.g. Hacker News, Indie Hackers) that reward sharing your journey." },
+      media: { label: "Publishing platform", description: "Long-form content and tech publishing platforms where an article can showcase your product." },
+      social: { label: "Social media", description: "Personal-account social networks that reach strangers through followers and algorithmic feeds." },
     },
     productType: {
       saas: { label: "SaaS", description: "Subscription web software." },
@@ -362,6 +371,7 @@ const en: Dictionary = {
       b2b: { label: "B2B", description: "Sold to businesses, teams or shops." },
       devtool: { label: "Dev tool", description: "Tools, libraries or APIs for engineers." },
       consumer: { label: "Consumer", description: "Products for the general public." },
+      "content-creator": { label: "Content & creators", description: "Products for content creators, writers and publishers." },
     },
     localeRegion: {
       "zh-TW": { label: "Taiwan / zh-Hant", description: "Traditional Chinese, Taiwan-centric communities." },
@@ -414,6 +424,7 @@ const en: Dictionary = {
     targetAudience: "Who's there?",
     promoRules: "Promotion rules",
     antiRemoval: "Avoid getting removed",
+    guidance: "Posting tips",
     dos: "Do",
     donts: "Don't",
     caseStudies: "Case studies",

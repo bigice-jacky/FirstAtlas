@@ -11,6 +11,7 @@ import {
   pickLocalized,
   pickLocalizedList,
 } from "@/lib/i18n";
+import type { LocalizedList } from "@/lib/schema";
 import { buildAlternates, buildChannelJsonLd, channelPath, safeJsonLd } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -58,6 +59,12 @@ export default async function ChannelPage({ params }: Props) {
   const dict = getDictionary(locale);
   const related = getRelatedChannels(channel, 3);
   const otherLocale = locale === "zh-Hant" ? "en" : "zh-Hant";
+  const { guidance, dos, donts } = channel.antiRemovalTips;
+  const tipGroups = [
+    { key: "guidance", heading: dict.channel.guidance, list: guidance },
+    { key: "dos", heading: dict.channel.dos, list: dos },
+    { key: "donts", heading: dict.channel.donts, list: donts },
+  ].filter((g): g is { key: string; heading: string; list: LocalizedList } => g.list !== undefined);
 
   return (
     <main id="main" className="mx-auto max-w-3xl px-4 py-12">
@@ -127,36 +134,37 @@ export default async function ChannelPage({ params }: Props) {
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">{dict.channel.antiRemoval}</h2>
-        <h3 className="mt-3 font-medium">{dict.channel.dos}</h3>
-        <ul className="mt-1 list-disc pl-5">
-          {pickLocalizedList(channel.antiRemovalTips.dos, locale).map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-        <h3 className="mt-3 font-medium">{dict.channel.donts}</h3>
-        <ul className="mt-1 list-disc pl-5">
-          {pickLocalizedList(channel.antiRemovalTips.donts, locale).map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
+        {tipGroups.map((group) => (
+          <div key={group.key}>
+            <h3 className="mt-3 font-medium">{group.heading}</h3>
+            <ul className="mt-1 list-disc pl-5">
+              {pickLocalizedList(group.list, locale).map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">{dict.channel.caseStudies}</h2>
         {channel.caseStudies.map((cs, i) => (
           <article key={i} className="mt-3 rounded-lg border border-zinc-200 p-4">
-            {cs.isExample ? <p className="text-xs text-zinc-500">{dict.channel.caseStudyExample}</p> : null}
-            <h3 className="font-medium">{pickLocalized(cs.title, locale)}</h3>
+            {cs.isExample === true ? <p className="text-xs text-zinc-500">{dict.channel.caseStudyExample}</p> : null}
+            {cs.title ? <h3 className="font-medium">{pickLocalized(cs.title, locale)}</h3> : null}
             <p className="mt-1 text-sm">{pickLocalized(cs.summary, locale)}</p>
-            <p className="mt-2 text-sm">
-              <strong>{dict.channel.takeaway}
-                {dict.format.colon}
-              </strong>
-              {pickLocalized(cs.takeaway, locale)}
-            </p>
+            {cs.takeaway ? (
+              <p className="mt-2 text-sm">
+                <strong>
+                  {dict.channel.takeaway}
+                  {dict.format.colon}
+                </strong>
+                {pickLocalized(cs.takeaway, locale)}
+              </p>
+            ) : null}
             {cs.sourceUrl ? (
               <a href={cs.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-block text-sm underline">
-                {dict.channel.source}
+                {dict.channel.source} ↗
               </a>
             ) : null}
           </article>

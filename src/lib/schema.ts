@@ -11,6 +11,7 @@ export const PRODUCT_TYPES = [
   "b2b",
   "devtool",
   "consumer",
+  "content-creator",
 ] as const;
 
 export const AUDIENCE_TYPES = ["real-customers", "builders", "mixed"] as const;
@@ -30,6 +31,9 @@ export const PLATFORMS = [
   "directory",
   "newsletter",
   "forum",
+  "community",
+  "media",
+  "social",
 ] as const;
 
 export const ProductTypeSchema = z.enum(PRODUCT_TYPES);
@@ -100,15 +104,44 @@ export type LocalizedList = z.infer<typeof LocalizedListSchema>;
 /*                                Case studies                                */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * `summary` is the only required text so real, sourced case studies can be
+ * stored verbatim without inventing a title or takeaway. `isExample: true`
+ * marks an illustrative / fictional scenario and is the only thing that should
+ * trigger an "example" badge in the UI.
+ */
 export const CaseStudySchema = z.strictObject({
-  title: LocalizedTextSchema,
+  title: LocalizedTextSchema.optional(),
   summary: LocalizedTextSchema,
-  takeaway: LocalizedTextSchema,
+  takeaway: LocalizedTextSchema.optional(),
   sourceUrl: HttpUrlSchema.optional(),
-  isExample: z.boolean().default(true),
+  isExample: z.boolean().default(false),
 });
 
 export type CaseStudy = z.infer<typeof CaseStudySchema>;
+
+/* -------------------------------------------------------------------------- */
+/*                             Anti-removal tips                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Supports both shapes of guidance:
+ * - `guidance`: free-form bullets, e.g. imported verbatim from research notes;
+ * - `dos` / `donts`: structured advice.
+ * At least one of the three must be present. Importers must not synthesize
+ * `dos` / `donts` from free-form text.
+ */
+export const AntiRemovalTipsSchema = z
+  .strictObject({
+    guidance: LocalizedListSchema.optional(),
+    dos: LocalizedListSchema.optional(),
+    donts: LocalizedListSchema.optional(),
+  })
+  .refine((t) => t.guidance !== undefined || t.dos !== undefined || t.donts !== undefined, {
+    message: "antiRemovalTips must include at least one of guidance, dos or donts",
+  });
+
+export type AntiRemovalTips = z.infer<typeof AntiRemovalTipsSchema>;
 
 /* -------------------------------------------------------------------------- */
 /*                                   Channel                                  */
@@ -130,10 +163,7 @@ export const ChannelSchema = z.strictObject({
   summary: LocalizedTextSchema,
   targetAudience: LocalizedTextSchema,
   promoRules: LocalizedListSchema,
-  antiRemovalTips: z.strictObject({
-    dos: LocalizedListSchema,
-    donts: LocalizedListSchema,
-  }),
+  antiRemovalTips: AntiRemovalTipsSchema,
   caseStudies: z.array(CaseStudySchema).min(1),
   tags: uniqueArray(NonEmptyString, "tags"),
   lastVerifiedAt: z

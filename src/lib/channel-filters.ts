@@ -12,6 +12,8 @@ import {
   type AudienceType,
   type Channel,
   type LocaleRegion,
+  type LocalizedList,
+  type LocalizedText,
   type Platform,
   type Pricing,
   type ProductType,
@@ -106,6 +108,14 @@ export function hasActiveFilters(params: ChannelFilterParams): boolean {
   return params.q.trim().length > 0 || LIST_KEYS.some((k) => params[k].length > 0);
 }
 
+function localizedText(text: LocalizedText | undefined): string[] {
+  return text ? [text.zhHant, text.en] : [];
+}
+
+function localizedListText(list: LocalizedList | undefined): string[] {
+  return list ? [...list.zhHant, ...list.en] : [];
+}
+
 /** Lower-cased haystack containing every searchable field in both languages. */
 export function buildSearchText(channel: Channel): string {
   const parts: string[] = [
@@ -119,10 +129,14 @@ export function buildSearchText(channel: Channel): string {
     channel.targetAudience.en,
     ...channel.promoRules.zhHant,
     ...channel.promoRules.en,
-    ...channel.antiRemovalTips.dos.zhHant,
-    ...channel.antiRemovalTips.dos.en,
-    ...channel.antiRemovalTips.donts.zhHant,
-    ...channel.antiRemovalTips.donts.en,
+    ...localizedListText(channel.antiRemovalTips.guidance),
+    ...localizedListText(channel.antiRemovalTips.dos),
+    ...localizedListText(channel.antiRemovalTips.donts),
+    ...channel.caseStudies.flatMap((cs) => [
+      ...localizedText(cs.title),
+      ...localizedText(cs.summary),
+      ...localizedText(cs.takeaway),
+    ]),
     ...channel.tags,
   ];
   return parts.join("\n").toLocaleLowerCase();

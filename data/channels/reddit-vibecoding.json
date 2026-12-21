@@ -1,0 +1,75 @@
+{
+  "slug": "reddit-vibecoding",
+  "name": {
+    "zhHant": "Reddit r/vibecoding",
+    "en": "Reddit r/vibecoding"
+  },
+  "url": "https://www.reddit.com/r/vibecoding/",
+  "platform": "reddit",
+  "audienceType": "builders",
+  "productTypes": [
+    "ai-tool",
+    "saas",
+    "devtool",
+    "mobile-app",
+    "consumer"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "約 42 萬成員，聚集用 AI 寫程式（vibe coding）的創作者，常分享自己做出來的作品。",
+    "en": "About 420K members; creators building software with AI (vibe coding), often sharing what they made."
+  },
+  "targetAudience": {
+    "zhHant": "vibe coder 與 AI 開發工具使用者（同業為主）。",
+    "en": "Vibe coders and users of AI dev tools (mostly builders)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版規（2026-12 查閱）：歡迎分享自己 vibe code 出來的作品，但必須包含教學性內容：用了哪些工具、流程與做法、程式或設計上的心得",
+      "只丟連結視為低品質宣傳會被移除",
+      "vibe coding 開發工具類產品需先經版主核准",
+      "禁止低品質貼文。"
+    ],
+    "en": [
+      "Rules (checked Dec 2026): posts about your vibe-coded projects are welcome but must include educational content: tools used, process and workflow, code/design/build insights",
+      "'just dropping a link' is low-effort promo and removed",
+      "vibe coding dev tools need prior mod approval",
+      "no low-effort posts."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "分享「我怎麼用 AI 做出這個」的過程、提示詞與踩坑，最後附上作品連結",
+        "自己動手寫，不要貼 AI 生成的文章。"
+      ],
+      "en": [
+        "Share how you built it with AI—process, prompts and pitfalls—then link the project",
+        "write it yourself rather than pasting AI-generated text."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-vibecoding",
+    "reddit",
+    "ai-tool",
+    "saas",
+    "devtool",
+    "mobile-app",
+    "consumer",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

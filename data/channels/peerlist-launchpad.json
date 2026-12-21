@@ -1,0 +1,77 @@
+{
+  "slug": "peerlist-launchpad",
+  "name": {
+    "zhHant": "Peerlist Launchpad",
+    "en": "Peerlist Launchpad"
+  },
+  "url": "https://peerlist.io/launchpad",
+  "platform": "community",
+  "audienceType": "builders",
+  "productTypes": [
+    "devtool",
+    "saas",
+    "ai-tool",
+    "mobile-app",
+    "content-creator"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "以作品集為核心的 builder 專業社群，每週一開放 Launchpad 讓大家發表專案，官方定位是幫你找「前 100 位願意給真實回饋的用戶」。",
+    "en": "A portfolio-centric professional network for builders; Launchpad opens every Monday for project launches and is positioned to help you find 'the first 100 users who will share genuine feedback'."
+  },
+  "targetAudience": {
+    "zhHant": "開發者、設計師與其他 builder。",
+    "en": "Developers, designers and other builders."
+  },
+  "promoRules": {
+    "zhHant": [
+      "Peerlist 說明中心：每週一開放發表，持續一週",
+      "需有已驗證（Verified）的 Peerlist 個人檔案才能發表",
+      "可發表程式專案、設計作品、電子書、模板等數位產品",
+      "抄襲、非本人作品、NSFW、博弈類會被移除",
+      "前三名會被收錄到每週電子報與社群貼文。"
+    ],
+    "en": [
+      "Peerlist Help Center: the launch window opens every Monday and runs for a week",
+      "only Verified Peerlist profiles can launch",
+      "coding projects, design projects, ebooks, templates and other digital products are allowed",
+      "copies/ripoffs, products you don't own, NSFW and gambling products are removed",
+      "top 3 are featured in weekly emails and social posts."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "先把個人檔案補完整並完成驗證",
+        "發表時附上清楚截圖與可試用連結，並主動留言其他作品，累積互動。"
+      ],
+      "en": [
+        "Complete and verify your profile first",
+        "include clear screenshots and a try-it link, and engage with other launches to build interaction."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。一般用法是週一發表、整週累積投票與留言，爭取前三名曝光。",
+        "en": "No verifiable case study found. Typical use: launch on Monday, gather votes and comments through the week, and aim for a top-3 spot."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "peerlist-launchpad",
+    "community",
+    "devtool",
+    "saas",
+    "ai-tool",
+    "mobile-app",
+    "content-creator",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

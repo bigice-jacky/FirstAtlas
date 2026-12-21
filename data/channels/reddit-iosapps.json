@@ -1,0 +1,72 @@
+{
+  "slug": "reddit-iosapps",
+  "name": {
+    "zhHant": "Reddit r/iOSApps",
+    "en": "Reddit r/iOSApps"
+  },
+  "url": "https://www.reddit.com/r/iOSApps/",
+  "platform": "reddit",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "mobile-app",
+    "consumer",
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "約 14 萬成員，iOS App 展示、評測、特價與限免的社群，讀者多是找 App 的 iPhone 使用者。",
+    "en": "About 137K members; iOS app showcases, reviews, sales and freebies — readers are mostly iPhone users looking for apps."
+  },
+  "targetAudience": {
+    "zhHant": "尋找好用 iOS App 的一般使用者（真實終端用戶）。",
+    "en": "Everyday users looking for good iOS apps (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版規（2026-12 查閱）：在主 feed 宣傳需帳號 300+ karma、註冊 90 天以上，且 App 上架 App Store 或 TestFlight 滿 30 天，並符合其中一項：20+ 評分、GitHub 帳號、開發者 flair，或提供隱私權政策、服務條款與公開聯絡方式",
+      "不符合者改發到 App Shelf Megathread。需附價格 flair 與 PCP 段落（問題、比較、價格）",
+      "每位開發者每 30 天一篇",
+      "禁止 AI 撰寫的文章、遊戲、聯盟連結。待辦、習慣、筆記、AI 聊天等飽和類別門檻更高。"
+    ],
+    "en": [
+      "Rules (checked Dec 2026): main-feed promo requires 300+ karma, a 90+ day old account, and the app on the App Store or TestFlight for 30+ days, plus one of: 20+ ratings, established GitHub, developer flair, or Transparency (privacy policy, terms, public contact). Otherwise post in the App Shelf Megathread. Pricing flair and a PCP section (Problem, Comparison, Pricing) are required",
+      "one promo per developer per 30 days",
+      "no AI-written posts, games or affiliate links. Saturated categories (to-do, habits, notes, AI chat, etc.) have stricter thresholds."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "嚴格照 PCP 格式撰寫，自己寫不要用 AI",
+        "新帳號或新 App 先從 Megathread 開始",
+        "避免一開始就做飽和類別。"
+      ],
+      "en": [
+        "Follow the PCP format strictly and write it yourself",
+        "new accounts or new apps should start in the Megathread",
+        "be aware of stricter rules for saturated categories."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到仍可讀取的案例：搜尋到的相關貼文已被刪除。",
+        "en": "No readable case study found: the related post found via search has been deleted."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-iosapps",
+    "reddit",
+    "mobile-app",
+    "consumer",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

@@ -18,13 +18,13 @@
     },
     "name": { "$ref": "#/$defs/localizedText" },
     "url": { "$ref": "#/$defs/httpUrl" },
-    "platform": { "enum": ["reddit", "x", "threads", "fb-group", "discord", "directory", "newsletter", "forum"] },
+    "platform": { "enum": ["reddit", "x", "threads", "fb-group", "discord", "directory", "newsletter", "forum", "community", "media", "social"] },
     "audienceType": { "enum": ["real-customers", "builders", "mixed"] },
     "productTypes": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["saas", "mobile-app", "ai-tool", "b2b", "devtool", "consumer"] }
+      "items": { "enum": ["saas", "mobile-app", "ai-tool", "b2b", "devtool", "consumer", "content-creator"] }
     },
     "localeRegion": { "enum": ["zh-TW", "global-en", "both"] },
     "pricing": { "enum": ["free", "paid", "freemium"] },
@@ -35,8 +35,10 @@
     "antiRemovalTips": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["dos", "donts"],
+      "description": "Free-form `guidance` bullets and/or structured `dos` / `donts`; at least one is required.",
+      "anyOf": [{ "required": ["guidance"] }, { "required": ["dos"] }, { "required": ["donts"] }],
       "properties": {
+        "guidance": { "$ref": "#/$defs/localizedList" },
         "dos": { "$ref": "#/$defs/localizedList" },
         "donts": { "$ref": "#/$defs/localizedList" }
       }
@@ -89,13 +91,17 @@
     "caseStudy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "summary", "takeaway"],
+      "required": ["summary"],
       "properties": {
         "title": { "$ref": "#/$defs/localizedText" },
         "summary": { "$ref": "#/$defs/localizedText" },
         "takeaway": { "$ref": "#/$defs/localizedText" },
         "sourceUrl": { "$ref": "#/$defs/httpUrl" },
-        "isExample": { "type": "boolean", "default": true }
+        "isExample": {
+          "type": "boolean",
+          "default": false,
+          "description": "true only for illustrative / fictional scenarios; real, sourced case studies use false."
+        }
       }
     }
   }

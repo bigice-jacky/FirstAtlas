@@ -7,78 +7,67 @@
   "url": "https://www.reddit.com/r/smallbusiness/",
   "platform": "reddit",
   "audienceType": "real-customers",
-  "productTypes": ["b2b", "saas"],
+  "productTypes": [
+    "b2b",
+    "saas"
+  ],
   "localeRegion": "global-en",
   "pricing": "free",
   "promoFriendliness": "strict",
   "summary": {
-    "zhHant": "小型企業主分享經營難題的大型社群，充滿真實的 B2B 痛點。嚴格禁止自我宣傳，但是了解客戶語言、找到訪談對象的最佳地點之一。",
-    "en": "A large community where small-business owners discuss real operating problems — full of genuine B2B pain points. Self-promotion is strictly banned, but it's one of the best places to learn customer language and find interviewees."
+    "zhHant": "約 258 萬成員，小型企業主問答社群；若你的產品是給小商家用的，這裡有大量真實終端用戶。",
+    "en": "About 2.6M members; a Q&A community of small business owners — a large pool of real end users if your product serves small businesses."
   },
   "targetAudience": {
-    "zhHant": "以北美為主的小店老闆、承包商、診所、餐廳與服務業業者。他們會為節省時間或增加營收的工具付錢，但對推銷非常反感。",
-    "en": "Mostly North American shop owners, contractors, clinics, restaurants and service businesses. They pay for tools that save time or grow revenue, but strongly dislike being sold to."
+    "zhHant": "正在經營或準備開店的小企業主（真實終端用戶）。",
+    "en": "Small business owners running or starting a business (real end users)."
   },
   "promoRules": {
     "zhHant": [
-      "禁止任何形式的自我宣傳、廣告與徵求客戶。",
-      "禁止以「市場調查」為名的變相宣傳或問卷推廣。",
-      "留言中放產品連結同樣會被移除並可能被封鎖。",
-      "管理員對違規處理很快，常常直接永久封鎖。"
+      "版規（2026-12 查閱）：只接受關於小型企業的提問",
+      "禁止商業宣傳貼文，宣傳只能在每週的 Promote-your-business 串",
+      "只有在相關回覆中才能提及自己的事業",
+      "禁止連結、產品推薦、部落格內容",
+      "自 2026 年 6 月起，直接或間接具宣傳性質的產品提及會被移除",
+      "禁止市場調查／痛點挖掘貼文。"
     ],
     "en": [
-      "No self-promotion, advertising or client solicitation of any kind.",
-      "No disguised promotion via \"market research\" posts or survey links.",
-      "Product links in comments are removed too and may lead to a ban.",
-      "Mods act fast and frequently issue permanent bans."
+      "Rules (checked Dec 2026): only questions about small business are allowed",
+      "no business promotion posts — promote only in the weekly Promote-your-business thread",
+      "you may mention your business in a relevant reply",
+      "no links, product recommendations or blog content",
+      "since June 2026 product mentions that are directly or indirectly promotional are removed",
+      "no market-research / pain-point posts."
     ]
   },
   "antiRemovalTips": {
-    "dos": {
+    "guidance": {
       "zhHant": [
-        "把這裡當成研究場所：閱讀抱怨文，記錄客戶用的關鍵字與痛點。",
-        "用專業知識回答問題，不提及自己的產品。",
-        "若有人主動私訊詢問，再於私訊中介紹產品。",
-        "把觀察到的痛點寫成部落格文章，在其他允許宣傳的管道發布。"
+        "把它當作用戶研究與建立信任的地方：回答別人的問題、提供具體建議",
+        "要宣傳就只放在每週宣傳串，並誠實表明身分。"
       ],
       "en": [
-        "Treat it as a research venue: read complaint threads and log the words and pains customers use.",
-        "Answer questions with real expertise, without mentioning your product.",
-        "If someone DMs you asking, introduce your product there.",
-        "Turn the pain points you observe into blog posts and publish them on promo-friendly channels."
-      ]
-    },
-    "donts": {
-      "zhHant": [
-        "不要發「我做了一個工具給小商家」的貼文。",
-        "不要在留言中寫「我們的產品剛好能解決這個」。",
-        "不要用多個帳號互相推薦。"
-      ],
-      "en": [
-        "Don't post \"I built a tool for small businesses\".",
-        "Don't comment \"our product happens to solve exactly this\".",
-        "Don't use multiple accounts to recommend each other."
+        "Use it for customer research and trust-building: answer questions and give concrete advice",
+        "if you promote, do it only in the weekly promo thread and be transparent about who you are."
       ]
     }
   },
   "caseStudies": [
     {
-      "title": {
-        "zhHant": "排班工具創辦人只回答問題，三個月內收到 15 封主動詢問",
-        "en": "A shift-scheduling founder only answered questions — and got 15 inbound inquiries in 3 months"
-      },
       "summary": {
-        "zhHant": "創辦人每天花 20 分鐘回答關於員工排班與加班費的問題，從不貼連結，只在個人檔案寫上職稱。三個月後有 15 位店家主動私訊詢問是否有推薦工具，其中 7 位成為付費客戶，也提供了寶貴的訪談資料。",
-        "en": "The founder spent 20 minutes a day answering questions on staff scheduling and overtime pay, never posting links — just a job title on their profile. Over three months, 15 owners DMed asking for tool recommendations; 7 became paying customers and provided valuable interview insights."
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
       },
-      "takeaway": {
-        "zhHant": "嚴格社群無法直接宣傳，但「被詢問」是最強的轉換訊號。",
-        "en": "You can't promote in strict communities, but being asked is the strongest conversion signal."
-      },
-      "isExample": true
+      "isExample": false
     }
   ],
-  "tags": ["reddit", "small-business", "smb", "customer-research", "b2b"],
-  "lastVerifiedAt": "2026-12-09",
-  "sampleData": true
+  "tags": [
+    "reddit-smallbusiness",
+    "reddit",
+    "b2b",
+    "saas",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
 }

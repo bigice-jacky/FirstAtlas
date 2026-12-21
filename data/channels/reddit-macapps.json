@@ -1,0 +1,74 @@
+{
+  "slug": "reddit-macapps",
+  "name": {
+    "zhHant": "Reddit r/MacApps",
+    "en": "Reddit r/MacApps"
+  },
+  "url": "https://www.reddit.com/r/macapps/",
+  "platform": "reddit",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "consumer",
+    "devtool",
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "約 27 萬成員，macOS App 展示、新聞、特價社群，讀者是 Mac 使用者。",
+    "en": "About 270K members; macOS app showcases, news and deals — readers are Mac users."
+  },
+  "targetAudience": {
+    "zhHant": "尋找 Mac 軟體的一般與專業使用者（真實終端用戶）。",
+    "en": "Everyday and professional users looking for Mac software (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版規（2026-12 查閱）：開發者要在主 feed 宣傳須符合第 6 條：200+ karma、帳號 60 天以上、價格 flair，並標示 Problem（一句話）、Comparison（兩個同類競品）等",
+      "每位開發者每 30 天一篇",
+      "下載連結只能指向官方來源（Mac App Store、官網或 GitHub）",
+      "需依指示取得發文核准。"
+    ],
+    "en": [
+      "Rules (checked Dec 2026): developers can promote in the main feed only if they meet Rule 6: 200+ karma, 60+ day old account, pricing flair, and labels such as Problem (one sentence) and Comparison (two best-in-class rivals)",
+      "one app post per developer per 30 days",
+      "download links must go to official sources (Mac App Store, your site, or GitHub)",
+      "post approval is required per the posted instructions."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "照 PCP 格式寫，誠實比較競品優缺點",
+        "先完成發文核准流程",
+        "價格 flair 依核心功能是否付費選擇。"
+      ],
+      "en": [
+        "Write in the PCP format and compare competitors honestly",
+        "complete the post-approval step first",
+        "choose the pricing flair based on what the core app requires."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "macOS 觸控板微調工具 Slidr 的開發者表示，在 r/MacApps 發文後獲得下載與用戶，累積 21 位付費用戶；他說 Gumroad 和 Product Hunt 都沒帶來用戶，只有這個版有效。",
+        "en": "The developer of Slidr, a macOS trackpad micro-adjustment tool, said posting on r/MacApps brought downloads and users, reaching 21 paying users; he said Gumroad and Product Hunt brought nothing and only this subreddit worked."
+      },
+      "sourceUrl": "https://www.reddit.com/r/macapps/comments/1rjg1bu/i_posted_my_first_macos_app_here_now_it_has_21/",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-macapps",
+    "reddit",
+    "consumer",
+    "devtool",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

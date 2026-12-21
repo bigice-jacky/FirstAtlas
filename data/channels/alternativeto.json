@@ -1,0 +1,72 @@
+{
+  "slug": "alternativeto",
+  "name": {
+    "zhHant": "AlternativeTo",
+    "en": "AlternativeTo"
+  },
+  "url": "https://alternativeto.net/",
+  "platform": "directory",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "saas",
+    "mobile-app",
+    "consumer",
+    "devtool",
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "群眾外包的「替代方案」搜尋網站，使用者會搜尋某個知名軟體的替代品；把產品掛成知名工具的替代方案，能長期帶來有明確需求的使用者。",
+    "en": "A crowdsourced 'alternatives' search site where users look for replacements for well-known software; listing your product as an alternative to a popular tool can bring intent-driven users over time."
+  },
+  "targetAudience": {
+    "zhHant": "正在找特定軟體替代品的一般使用者與專業用戶（真實終端用戶）。",
+    "en": "Everyday and professional users actively looking for an alternative to a specific app (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 FAQ：登入並驗證 email 後，用「Suggest new application」新增軟體，填平台、授權、描述、標籤等，送出後進入審核",
+      "也可在既有軟體頁面把它加為替代方案。可付費申請優先審核（加快排隊，但不保證通過），開發者可申請自己產品頁的編輯權限。"
+    ],
+    "en": [
+      "Official FAQ: after signing in and verifying your email, use 'Suggest new application', fill in platforms, license, descriptions, tags, etc., and it goes into the review backlog",
+      "you can also add it as an alternative on an existing app's page. A paid priority review moves you up the queue but doesn't buy approval",
+      "developers can request developer access to edit their own page."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "挑 3–5 個真正相似的知名產品作為替代對象，描述寫清楚支援平台、價格模式與差異",
+        "不要灌票或假評論。"
+      ],
+      "en": [
+        "Pick 3–5 genuinely similar well-known products to be listed under, and describe supported platforms, pricing model and differences clearly",
+        "don't manipulate votes or post fake reviews."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。一般用法是長期累積：當使用者在 AlternativeTo 搜尋某知名工具的替代品時，你的產品就有機會被看到。",
+        "en": "No verifiable case study found. Typical use is long-term: when users search AlternativeTo for alternatives to a well-known tool, your product can surface."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "alternativeto",
+    "directory",
+    "saas",
+    "mobile-app",
+    "consumer",
+    "devtool",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

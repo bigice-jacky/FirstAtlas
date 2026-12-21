@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "import:data": "tsx scripts/import-channels.ts",
     "validate:data": "tsx scripts/validate-data.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
