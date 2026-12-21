@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Layers, Mail } from "lucide-react";
+import { getDictionary, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
+
+function Languages({ locale }: { locale: Locale }) {
+  const path = usePathname();
+  const query = useSearchParams().toString();
+  return (
+    <nav aria-label={getDictionary(locale).nav.switchLanguage} className="flex gap-2 text-sm font-semibold">
+      {SUPPORTED_LOCALES.map((lang, i) => (
+        <span key={lang}>
+          {i > 0 && <span className="mr-2 text-stone-400">/</span>}
+          <Link
+            lang={lang}
+            hrefLang={lang}
+            aria-current={lang === locale ? "page" : undefined}
+            className="aria-[current]:text-orange-700 hover:underline"
+            href={path.replace(/^\/[^/]+/, "/" + lang) + (query ? "?" + query : "")}
+          >
+            {lang === "en" ? "EN" : "繁中"}
+          </Link>
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export default function SiteHeader({ locale }: { locale: Locale }) {
+  const label = getDictionary(locale).nav.newsletter;
+  return (
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
+      <div className="wrap flex h-16 items-center gap-3 sm:gap-6">
+        <Link
+          href={"/" + locale}
+          className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-2xl"
+        >
+          <Layers className="text-orange-600" strokeWidth={3} />
+          First Users
+        </Link>
+        <Suspense>
+          <Languages locale={locale} />
+        </Suspense>
+        <button
+          className="primary"
+          aria-label={label}
+          onClick={() => {
+            document
+              .getElementById("newsletter-signup")
+              ?.scrollIntoView({
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+              });
+            document.getElementById("newsletter-email")?.focus({ preventScroll: true });
+          }}
+        >
+          <Mail size={17} />
+          <span className="hidden sm:inline">{label}</span>
+        </button>
+      </div>
+    </header>
+  );
+}

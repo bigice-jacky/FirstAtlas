@@ -1,0 +1,68 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { z } from "zod";
+import { getDictionary, type Locale } from "@/lib/i18n";
+
+export default function NewsletterForm({ locale, source }: { locale: Locale; source: string }) {
+  const t = getDictionary(locale).newsletter;
+  const [state, setState] = useState<keyof typeof t.status | "idle" | "loading">("idle");
+  const error = state === "invalidEmail" || state === "error" || state === "network";
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email")).trim();
+    if (!z.email().max(254).safeParse(email).success) return setState("invalidEmail");
+    setState("loading");
+    try {
+      const response = await fetch("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, locale, source }),
+      });
+      switch (response.status) {
+        case 201:
+          return setState("subscribed");
+        case 200:
+          return setState("alreadySubscribed");
+        case 400:
+          return setState("invalidEmail");
+        default:
+          setState("error");
+      }
+    } catch {
+      setState("network");
+    }
+  }
+  return (
+    <form noValidate onSubmit={submit}>
+      <label htmlFor="newsletter-email" className="sr-only">
+        {t.emailLabel}
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <input
+          id="newsletter-email"
+          type="email"
+          autoComplete="email"
+          name="email"
+          required
+          placeholder={t.emailPlaceholder}
+          aria-invalid={state === "invalidEmail"}
+          aria-describedby="feedback"
+          readOnly={state === "loading"}
+          onChange={() => setState("idle")}
+          className="min-w-0 flex-auto rounded-lg border border-stone-300 px-3 py-2"
+        />
+        <button className="primary bg-orange-700!" disabled={state === "loading"}>
+          {state === "loading" ? t.submitting : t.submit}
+        </button>
+      </div>
+      <p
+        id="feedback"
+        role={error ? "alert" : "status"}
+        className={"mt-2 text-sm " + (error ? "text-rose-800" : "text-emerald-800")}
+      >
+        {state === "idle" ? "" : state === "loading" ? t.submitting : t.status[state]}
+      </p>
+    </form>
+  );
+}

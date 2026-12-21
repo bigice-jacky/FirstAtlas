@@ -1,3 +1,5 @@
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -47,11 +49,13 @@ export default async function LocaleLayout({
 
   return (
     <html lang={LOCALE_META[locale].htmlLang}>
-      <body className="min-h-screen bg-white text-zinc-900 antialiased">
+      <body className="min-h-screen bg-stone-50 text-zinc-900 antialiased">
         <a href="#main" className="sr-only focus:not-sr-only">
           {dict.nav.skipToContent}
         </a>
+        <SiteHeader locale={locale} />
         {children}
+        <SiteFooter locale={locale} />
       </body>
     </html>
   );
