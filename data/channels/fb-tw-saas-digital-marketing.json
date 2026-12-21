@@ -1,0 +1,86 @@
+{
+  "slug": "fb-tw-saas-digital-marketing",
+  "name": {
+    "zhHant": "FB 社團：台灣 SaaS 與數位行銷交流",
+    "en": "Facebook Group: Taiwan SaaS & Digital Marketing"
+  },
+  "url": "https://example.com/fb-groups/tw-saas-digital-marketing",
+  "platform": "fb-group",
+  "audienceType": "real-customers",
+  "productTypes": ["saas", "b2b", "ai-tool"],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "成員以中小企業老闆、電商賣家與行銷人員為主，經常詢問「有沒有推薦的工具」。管理員允許在固定的每週分享串介紹產品，是接觸台灣 B2B 付費客戶的好入口。",
+    "en": "Members are mainly SMB owners, e-commerce sellers and marketers who regularly ask \"any tool recommendations?\". Admins allow product intros in a weekly sharing thread, making it a solid entry point to paying B2B customers in Taiwan."
+  },
+  "targetAudience": {
+    "zhHant": "台灣中小企業主、電商與實體店家、行銷企劃與小編。他們有預算也有痛點（排程發文、客服、報表、會員經營），但不懂技術，重視中文介面與在地客服。",
+    "en": "Taiwanese SMB owners, e-commerce and brick-and-mortar shops, marketing planners and social media managers. They have budget and pain points (post scheduling, customer service, reporting, CRM) but aren't technical, and value a Chinese UI and local support."
+  },
+  "promoRules": {
+    "zhHant": [
+      "加入需回答入社問題，管理員審核後才能發文。",
+      "產品介紹只能留言在管理員每週一開的「工具分享串」中。",
+      "一般貼文需以討論或經驗分享為主，直接廣告會被刪除。",
+      "私訊推銷其他成員屬於違規，被檢舉會被踢出社團。"
+    ],
+    "en": [
+      "You must answer membership questions and be approved by an admin before posting.",
+      "Product intros are only allowed as comments in the admin's weekly Monday \"tool sharing\" thread.",
+      "Regular posts must be discussion or experience sharing; direct ads are deleted.",
+      "Cold-DMing members to sell is a violation; reported accounts are removed."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "先在別人的求助文底下提供實用建議，累積「這個人很懂」的形象。",
+        "在分享串中用「解決什麼問題＋適合誰＋價格＋試用方式」的格式介紹。",
+        "提供社團專屬優惠或延長試用，管理員通常更願意讓你曝光。",
+        "用台灣慣用語，例如「小編」「後台」「發票」。"
+      ],
+      "en": [
+        "Start by giving genuinely useful advice under other members' help requests to build credibility.",
+        "In the sharing thread, use the format: problem solved + who it's for + price + how to try it.",
+        "Offer a group-exclusive discount or extended trial — admins are more willing to feature you.",
+        "Use Taiwanese terms such as 小編 (social media manager), 後台 (admin dashboard) and 發票 (invoice)."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要在分享串以外發廣告文，即使包裝成「請問大家覺得這個工具如何」。",
+        "不要大量私訊剛按讚的成員。",
+        "不要只放英文介面截圖，會讓非技術用戶卻步。",
+        "不要每週重複貼一模一樣的介紹內容。"
+      ],
+      "en": [
+        "Don't post ads outside the sharing thread, even disguised as \"what do you all think of this tool?\".",
+        "Don't mass-DM members who just liked a post.",
+        "Don't show only English-UI screenshots; non-technical users will bounce.",
+        "Don't paste the exact same intro every week."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "LINE 官方帳號自動回覆工具靠回答求助文拿到 12 個付費店家",
+        "en": "A LINE Official Account auto-reply tool landed 12 paying shops by answering help posts"
+      },
+      "summary": {
+        "zhHant": "開發者連續一個月在「LINE 官方帳號怎麼設定自動回覆」相關的求助文底下提供詳細教學，並不提產品。管理員注意到後邀請他在分享串介紹工具，當週有 40 家店家申請試用，12 家轉為付費。",
+        "en": "For a month, the developer answered posts asking how to set up LINE Official Account auto-replies with detailed tutorials, never mentioning the product. The admin noticed and invited them to present the tool in the sharing thread; 40 shops started trials that week and 12 converted to paid."
+      },
+      "takeaway": {
+        "zhHant": "在台灣 FB 社團，先當熱心專家，再當賣家。",
+        "en": "In Taiwanese Facebook groups, be the helpful expert first and the seller second."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["facebook", "taiwan", "smb", "marketing", "b2b-saas", "中小企業"],
+  "lastVerifiedAt": "2026-12-10",
+  "sampleData": true
+}

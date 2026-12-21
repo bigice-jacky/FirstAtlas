@@ -1,0 +1,84 @@
+{
+  "slug": "reddit-sideproject",
+  "name": {
+    "zhHant": "Reddit r/SideProject",
+    "en": "Reddit r/SideProject"
+  },
+  "url": "https://www.reddit.com/r/SideProject/",
+  "platform": "reddit",
+  "audienceType": "builders",
+  "productTypes": ["saas", "mobile-app", "ai-tool", "devtool", "consumer"],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "專門讓人分享自己 Side Project 的 subreddit，對自我宣傳非常友善。適合第一次公開作品、收集初步回饋，但成員大多是其他開發者。",
+    "en": "A subreddit built for sharing your side projects, and very friendly to self-promotion. Ideal for a first public showing and early feedback, though most members are other developers."
+  },
+  "targetAudience": {
+    "zhHant": "全球的業餘與專業開發者、學生和 maker，樂於嘗試新東西、給直接的意見，但較少成為長期付費用戶。",
+    "en": "Hobbyist and professional developers, students and makers worldwide who happily try new things and give blunt feedback, but seldom become long-term paying users."
+  },
+  "promoRules": {
+    "zhHant": [
+      "分享自己的專案是允許的，這也是板的主要目的。",
+      "貼文需說明專案是什麼、為什麼做，不能只放連結。",
+      "同一專案不要太頻繁地重複發文，重大更新再發。",
+      "禁止推薦連結（referral link）與誤導性標題。"
+    ],
+    "en": [
+      "Sharing your own project is allowed — it's the point of the sub.",
+      "Posts must explain what the project is and why you built it; no bare links.",
+      "Don't repost the same project too often; post again for major updates.",
+      "No referral links or misleading titles."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "標題寫清楚「我做了 X，解決 Y 問題」。",
+        "附上 GIF 或短影片示範，大幅提升點擊率。",
+        "分享技術棧與開發時間，開發者讀者很愛這類細節。",
+        "主動詢問具體回饋，例如「首頁有清楚說明價值嗎？」。"
+      ],
+      "en": [
+        "Use a clear title: \"I built X to solve Y\".",
+        "Include a GIF or short video demo — it massively boosts clicks.",
+        "Share your tech stack and build time; developer readers love those details.",
+        "Ask for specific feedback, e.g. \"Does the landing page explain the value?\"."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要把這裡的反應當作市場驗證，同行的讚美不等於有人會付錢。",
+        "不要強迫註冊才能看到產品，盡量提供免登入試用。",
+        "不要對批評回嘴，感謝並記錄下來就好。"
+      ],
+      "en": [
+        "Don't mistake reactions here for market validation; builder praise isn't buyer intent.",
+        "Don't force signup just to see the product; offer a no-login demo if possible.",
+        "Don't argue with criticism — thank them and take notes."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "AI 履歷優化工具首發拿到 300 則留言，卻只有 6 位付費",
+        "en": "An AI résumé optimizer drew 300 comments on launch — but only 6 paying users"
+      },
+      "summary": {
+        "zhHant": "作者在 r/SideProject 首次發表，附上示範 GIF，貼文登上當日熱門並帶來 2,000 次造訪與大量功能建議。然而付費者只有 6 位。作者之後改到求職相關社群分享，才真正找到付費客戶。",
+        "en": "The maker launched on r/SideProject with a demo GIF; the post hit the daily top, bringing 2,000 visits and loads of feature ideas — but only 6 paying users. Real customers came later after sharing in job-seeker communities."
+      },
+      "takeaway": {
+        "zhHant": "開發者社群適合打磨產品，但付費客戶要去目標用戶聚集的地方找。",
+        "en": "Builder communities polish the product; paying customers live where your target users hang out."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["reddit", "side-project", "feedback", "launch", "makers"],
+  "lastVerifiedAt": "2026-12-11",
+  "sampleData": true
+}

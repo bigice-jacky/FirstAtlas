@@ -1,0 +1,86 @@
+{
+  "slug": "ptt-soft-job",
+  "name": {
+    "zhHant": "PTT Soft_Job 軟體工作板",
+    "en": "PTT Soft_Job Board"
+  },
+  "url": "https://www.ptt.cc/bbs/Soft_Job/index.html",
+  "platform": "forum",
+  "audienceType": "builders",
+  "productTypes": ["devtool", "saas"],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "strict",
+  "summary": {
+    "zhHant": "台灣最具代表性的軟體工程師討論板，談職涯、薪資與技術。鄉民對業配極度敏感，但真心分享開源專案或技術心得仍有機會得到高品質回饋。",
+    "en": "Taiwan's best-known board for software engineers, covering careers, salaries and tech. Users are extremely allergic to advertising, but genuinely sharing open-source work or technical lessons can still earn high-quality feedback."
+  },
+  "targetAudience": {
+    "zhHant": "台灣在職工程師、資工系學生與轉職者。他們是很好的開發者工具試用者與嚴格的技術評審，但通常不是 B2C 產品的付費客戶。",
+    "en": "Working engineers, CS students and career-switchers in Taiwan. Excellent testers and harsh technical reviewers for dev tools, but rarely paying customers for consumer products."
+  },
+  "promoRules": {
+    "zhHant": [
+      "發文需使用板上規定的分類標題（如 [討論]、[心得]、[請益]），請先閱讀置底板規。",
+      "商業宣傳、徵才以外的廣告文通常會被刪除，嚴重者可能被水桶（禁止發文）。",
+      "新註冊帳號有登入次數與文章數門檻，短期內無法發文。",
+      "推文（留言）中貼連結宣傳同樣會被視為廣告。"
+    ],
+    "en": [
+      "Posts must use the board's title categories (e.g. [討論] discussion, [心得] experience, [請益] question); read the pinned rules first.",
+      "Commercial promotion outside of approved job posts is usually deleted, and repeat offenders get posting bans.",
+      "New accounts must meet login-count and post-count thresholds before they can post.",
+      "Promotional links in push comments are also treated as ads."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "用 [心得] 分享技術決策與踩雷過程，產品只在文末附上 GitHub 連結。",
+        "主動揭露「這是我自己做的專案」，鄉民比較能接受誠實的作者。",
+        "準備好被嚴厲批評，用技術內容回應而不是情緒。",
+        "開源或提供免費版本，讓大家能直接試用。"
+      ],
+      "en": [
+        "Use [心得] to share technical decisions and pitfalls; only link your GitHub at the end.",
+        "Disclose upfront that it's your own project — PTT users forgive honesty far more than stealth.",
+        "Expect harsh criticism and answer with technical substance, not emotion.",
+        "Open-source it or offer a free tier so people can try it immediately."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要用分身帳號自問自答或推自己的文，被抓到會被公審。",
+        "不要發只有產品連結與功能列表的文章。",
+        "不要用簡體中文或中國用語，容易引起反感。",
+        "不要短時間內在多個板重複發同一篇文（跨板洗文）。"
+      ],
+      "en": [
+        "Don't use sock-puppet accounts to ask leading questions or upvote yourself — you will be publicly called out.",
+        "Don't post nothing but a product link and feature list.",
+        "Don't write in Simplified Chinese or Mainland-style terms; it triggers backlash.",
+        "Don't cross-post the same article to multiple boards in quick succession."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "開源 API Mock 工具用一篇技術心得文拿到 300 顆 GitHub 星星",
+        "en": "An open-source API mocking tool earned 300 GitHub stars from one tech write-up"
+      },
+      "summary": {
+        "zhHant": "作者以 [心得] 分類寫了一篇「我們團隊如何減少前後端等待時間」，詳細說明架構與取捨，文末才提到自己把工具開源。文章被推爆，留言提出許多改進建議，也帶來第一批企業內部試用者。",
+        "en": "The author wrote a [心得] post on \"how our team cut front-end/back-end waiting time\", detailing architecture and trade-offs, and only mentioned at the end that they had open-sourced the tool. The post went hot, comments brought many improvement ideas, and the first in-house enterprise trials followed."
+      },
+      "takeaway": {
+        "zhHant": "在 PTT 先給技術價值，產品只是附帶的證據。",
+        "en": "On PTT, lead with technical value; the product is just supporting evidence."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["ptt", "taiwan", "engineers", "open-source", "台灣", "工程師"],
+  "lastVerifiedAt": "2026-12-12",
+  "sampleData": true
+}

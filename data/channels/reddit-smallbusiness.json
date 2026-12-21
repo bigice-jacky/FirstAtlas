@@ -1,0 +1,84 @@
+{
+  "slug": "reddit-smallbusiness",
+  "name": {
+    "zhHant": "Reddit r/smallbusiness",
+    "en": "Reddit r/smallbusiness"
+  },
+  "url": "https://www.reddit.com/r/smallbusiness/",
+  "platform": "reddit",
+  "audienceType": "real-customers",
+  "productTypes": ["b2b", "saas"],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "strict",
+  "summary": {
+    "zhHant": "小型企業主分享經營難題的大型社群，充滿真實的 B2B 痛點。嚴格禁止自我宣傳，但是了解客戶語言、找到訪談對象的最佳地點之一。",
+    "en": "A large community where small-business owners discuss real operating problems — full of genuine B2B pain points. Self-promotion is strictly banned, but it's one of the best places to learn customer language and find interviewees."
+  },
+  "targetAudience": {
+    "zhHant": "以北美為主的小店老闆、承包商、診所、餐廳與服務業業者。他們會為節省時間或增加營收的工具付錢，但對推銷非常反感。",
+    "en": "Mostly North American shop owners, contractors, clinics, restaurants and service businesses. They pay for tools that save time or grow revenue, but strongly dislike being sold to."
+  },
+  "promoRules": {
+    "zhHant": [
+      "禁止任何形式的自我宣傳、廣告與徵求客戶。",
+      "禁止以「市場調查」為名的變相宣傳或問卷推廣。",
+      "留言中放產品連結同樣會被移除並可能被封鎖。",
+      "管理員對違規處理很快，常常直接永久封鎖。"
+    ],
+    "en": [
+      "No self-promotion, advertising or client solicitation of any kind.",
+      "No disguised promotion via \"market research\" posts or survey links.",
+      "Product links in comments are removed too and may lead to a ban.",
+      "Mods act fast and frequently issue permanent bans."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "把這裡當成研究場所：閱讀抱怨文，記錄客戶用的關鍵字與痛點。",
+        "用專業知識回答問題，不提及自己的產品。",
+        "若有人主動私訊詢問，再於私訊中介紹產品。",
+        "把觀察到的痛點寫成部落格文章，在其他允許宣傳的管道發布。"
+      ],
+      "en": [
+        "Treat it as a research venue: read complaint threads and log the words and pains customers use.",
+        "Answer questions with real expertise, without mentioning your product.",
+        "If someone DMs you asking, introduce your product there.",
+        "Turn the pain points you observe into blog posts and publish them on promo-friendly channels."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要發「我做了一個工具給小商家」的貼文。",
+        "不要在留言中寫「我們的產品剛好能解決這個」。",
+        "不要用多個帳號互相推薦。"
+      ],
+      "en": [
+        "Don't post \"I built a tool for small businesses\".",
+        "Don't comment \"our product happens to solve exactly this\".",
+        "Don't use multiple accounts to recommend each other."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "排班工具創辦人只回答問題，三個月內收到 15 封主動詢問",
+        "en": "A shift-scheduling founder only answered questions — and got 15 inbound inquiries in 3 months"
+      },
+      "summary": {
+        "zhHant": "創辦人每天花 20 分鐘回答關於員工排班與加班費的問題，從不貼連結，只在個人檔案寫上職稱。三個月後有 15 位店家主動私訊詢問是否有推薦工具，其中 7 位成為付費客戶，也提供了寶貴的訪談資料。",
+        "en": "The founder spent 20 minutes a day answering questions on staff scheduling and overtime pay, never posting links — just a job title on their profile. Over three months, 15 owners DMed asking for tool recommendations; 7 became paying customers and provided valuable interview insights."
+      },
+      "takeaway": {
+        "zhHant": "嚴格社群無法直接宣傳，但「被詢問」是最強的轉換訊號。",
+        "en": "You can't promote in strict communities, but being asked is the strongest conversion signal."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["reddit", "small-business", "smb", "customer-research", "b2b"],
+  "lastVerifiedAt": "2026-12-09",
+  "sampleData": true
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "product-hunt",
+  "name": {
+    "zhHant": "Product Hunt",
+    "en": "Product Hunt"
+  },
+  "url": "https://www.producthunt.com/",
+  "platform": "directory",
+  "audienceType": "builders",
+  "productTypes": ["saas", "ai-tool", "devtool", "mobile-app", "consumer"],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "全球最知名的新產品發表平台，每天依投票排名。上架免費，另有付費曝光選項。適合一次性的發表聲量、反向連結與早期採用者，但訪客多為科技圈同行。",
+    "en": "The best-known launch platform, ranking new products daily by upvotes. Listing is free with optional paid promotion. Great for a launch-day spike, backlinks and early adopters — though visitors are mostly fellow tech people."
+  },
+  "targetAudience": {
+    "zhHant": "創業者、PM、設計師、投資人與科技早期採用者。對 AI 工具、生產力與開發者工具反應熱烈，但一般消費者比例不高。",
+    "en": "Founders, PMs, designers, investors and tech early adopters. Responds strongly to AI, productivity and developer tools; mainstream consumers are a minority."
+  },
+  "promoRules": {
+    "zhHant": [
+      "每日排名以太平洋時間 00:01 重置，多數人選在這個時間上架。",
+      "禁止要求別人「幫我投票」，應改為邀請大家「來看看並給回饋」。",
+      "官方會偵測投票操縱，違規可能被移除排名。",
+      "Maker 應在留言區自我介紹並回覆所有問題。"
+    ],
+    "en": [
+      "Daily rankings reset at 12:01 a.m. Pacific Time; most makers launch then.",
+      "Don't ask people to upvote; invite them to check it out and leave feedback instead.",
+      "Vote manipulation is detected and can get you removed from rankings.",
+      "Makers should post an intro comment and answer every question."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "提前數週經營 Product Hunt 帳號，追蹤並留言其他產品。",
+        "準備好清楚的縮圖、標語、示範影片與前三張圖片。",
+        "發表當天整天在線回覆留言，並在其他管道分享上架消息。",
+        "提供 Product Hunt 專屬優惠，提升轉換率。"
+      ],
+      "en": [
+        "Warm up your Product Hunt account weeks ahead by following and commenting on other launches.",
+        "Prepare a clear thumbnail, tagline, demo video and first three gallery images.",
+        "Stay online all launch day to reply, and share the launch on your other channels.",
+        "Offer a Product Hunt–exclusive deal to boost conversions."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要購買投票或使用互投群組。",
+        "不要大量寄信叫人投票，信件內容被截圖會很難看。",
+        "不要把 Product Hunt 名次當成產品市場契合度的證明。"
+      ],
+      "en": [
+        "Don't buy upvotes or join upvote rings.",
+        "Don't mass-email people asking for votes; screenshots of those emails go viral for the wrong reasons.",
+        "Don't treat your ranking as proof of product-market fit."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "AI 簡報工具拿到當日第三名，但 80% 註冊者一週後流失",
+        "en": "An AI slide tool placed #3 of the day — but 80% of signups churned within a week"
+      },
+      "summary": {
+        "zhHant": "團隊準備了一個月，發表當天拿下第三名並帶來 3,500 位註冊。但大部分註冊者只是好奇的同行，一週後留存不到兩成。團隊之後把重點轉向業務與教育產業社群，才找到真正會持續使用的客戶。",
+        "en": "After a month of prep, the team placed #3 and got 3,500 signups. But most were curious peers, and week-one retention was under 20%. The team then refocused on sales and education communities, where they finally found customers who stuck around."
+      },
+      "takeaway": {
+        "zhHant": "Product Hunt 適合製造聲量，留存要靠找到對的客群。",
+        "en": "Product Hunt creates buzz; retention comes from finding the right audience."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["product-hunt", "launch", "directory", "early-adopters", "backlinks"],
+  "lastVerifiedAt": "2026-12-17",
+  "sampleData": true
+}

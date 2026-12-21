@@ -10,3 +10,7 @@ data/*.test.json
 .env.local
 .DS_Store
 *.log
+
+# Build artifacts
+tsconfig.tsbuildinfo
+next-env.d.ts

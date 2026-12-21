@@ -1,0 +1,84 @@
+{
+  "slug": "niche-b2b-ops-newsletter",
+  "name": {
+    "zhHant": "B2B 營運人員電子報（利基贊助）",
+    "en": "Niche B2B Ops Newsletter (Sponsorship)"
+  },
+  "url": "https://example.com/newsletters/b2b-ops-weekly",
+  "platform": "newsletter",
+  "audienceType": "real-customers",
+  "productTypes": ["b2b", "saas"],
+  "localeRegion": "global-en",
+  "pricing": "paid",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "專為 RevOps、營運與財務營運人員撰寫的英文利基電子報。訂閱數不大，但讀者多為具採購權的決策者，贊助一則版位就可能帶來高單價的 B2B 客戶。",
+    "en": "A niche English newsletter for RevOps, operations and finance-ops professionals. The list is small, but readers are largely decision-makers with buying power — a single sponsorship can land high-value B2B customers."
+  },
+  "targetAudience": {
+    "zhHant": "北美與歐洲 50–500 人公司的營運主管、RevOps 經理與財務營運人員。他們負責選購 CRM、自動化與報表工具，重視整合能力與資安。",
+    "en": "Ops leads, RevOps managers and finance-ops staff at 50–500-person companies in North America and Europe. They choose CRM, automation and reporting tools and care about integrations and security."
+  },
+  "promoRules": {
+    "zhHant": [
+      "只接受與營運、自動化、資料或財務相關的 B2B 產品贊助。",
+      "每期最多兩則贊助，需提前一個月預約。",
+      "贊助文案由編輯以電子報口吻改寫，並標示為贊助內容。",
+      "可選擇加購「深度介紹」版位，由編輯實際試用後撰寫。"
+    ],
+    "en": [
+      "Only B2B products related to ops, automation, data or finance are accepted as sponsors.",
+      "Up to two sponsors per issue, booked a month in advance.",
+      "Sponsor copy is rewritten by the editor in the newsletter's voice and labeled as sponsored.",
+      "An add-on \"deep dive\" slot is available, written after the editor actually tries the product."
+    ]
+  },
+  "antiRemovalTips": {
+    "dos": {
+      "zhHant": [
+        "提供具體的投資報酬數字，例如「每月結帳時間從 5 天縮短到 2 天」。",
+        "附上與常見工具（Salesforce、HubSpot、NetSuite）的整合說明。",
+        "提供讀者專屬的 Demo 或延長試用，並用 UTM 追蹤成效。",
+        "連續贊助 2–3 期，B2B 讀者通常需要多次接觸才會行動。"
+      ],
+      "en": [
+        "Offer concrete ROI, e.g. \"cut month-end close from 5 days to 2\".",
+        "Spell out integrations with common tools (Salesforce, HubSpot, NetSuite).",
+        "Provide a reader-exclusive demo or extended trial and track it with UTMs.",
+        "Sponsor 2–3 consecutive issues — B2B readers usually need multiple touches before acting."
+      ]
+    },
+    "donts": {
+      "zhHant": [
+        "不要用面向消費者的語氣或表情符號堆疊。",
+        "不要只放「免費註冊」，B2B 讀者更想看到 Demo 或案例。",
+        "不要用單期成效判斷整個通路的價值。"
+      ],
+      "en": [
+        "Don't use consumer-style tone or stacks of emoji.",
+        "Don't offer only \"sign up free\" — B2B readers want a demo or case study.",
+        "Don't judge the whole channel on a single issue's results."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "title": {
+        "zhHant": "對帳自動化 SaaS 贊助三期，簽下 4 個年約客戶",
+        "en": "A reconciliation-automation SaaS sponsored three issues and signed 4 annual contracts"
+      },
+      "summary": {
+        "zhHant": "團隊連續贊助三期，第一期只帶來 11 個 Demo 預約，但第三期後累積 38 個，最後簽下 4 個年約，平均客單價超過 $6,000，遠高於贊助總成本。",
+        "en": "The team sponsored three consecutive issues. The first brought only 11 demo bookings, but by the third they had 38, ultimately signing 4 annual contracts averaging over $6,000 each — far above the total sponsorship cost."
+      },
+      "takeaway": {
+        "zhHant": "利基 B2B 電子報的價值在讀者品質，不在訂閱人數。",
+        "en": "A niche B2B newsletter's value lies in reader quality, not list size."
+      },
+      "isExample": true
+    }
+  ],
+  "tags": ["newsletter", "b2b", "revops", "sponsorship", "decision-makers"],
+  "lastVerifiedAt": "2026-12-03",
+  "sampleData": true
+}

@@ -1,0 +1,207 @@
+/**
+ * Pure, client-safe filtering & sorting logic (no Node.js imports).
+ * Client components should import from here; server code can use `./channels`.
+ */
+import {
+  AUDIENCE_TYPES,
+  LOCALE_REGIONS,
+  PLATFORMS,
+  PRICING_TYPES,
+  PRODUCT_TYPES,
+  PROMO_FRIENDLINESS,
+  type AudienceType,
+  type Channel,
+  type LocaleRegion,
+  type Platform,
+  type Pricing,
+  type ProductType,
+  type PromoFriendliness,
+} from "./schema";
+
+export interface ChannelFilterParams {
+  q: string;
+  audienceType: AudienceType[];
+  platform: Platform[];
+  productType: ProductType[];
+  localeRegion: LocaleRegion[];
+  pricing: Pricing[];
+  promoFriendliness: PromoFriendliness[];
+}
+
+type ListKey = Exclude<keyof ChannelFilterParams, "q">;
+
+/** Query-string key for each filter field + its allowed values (stable order). */
+const LIST_FIELDS: { [K in ListKey]: { param: string; values: readonly ChannelFilterParams[K][number][] } } = {
+  audienceType: { param: "audience", values: AUDIENCE_TYPES },
+  platform: { param: "platform", values: PLATFORMS },
+  productType: { param: "product", values: PRODUCT_TYPES },
+  localeRegion: { param: "region", values: LOCALE_REGIONS },
+  pricing: { param: "pricing", values: PRICING_TYPES },
+  promoFriendliness: { param: "promo", values: PROMO_FRIENDLINESS },
+};
+
+const LIST_KEYS = Object.keys(LIST_FIELDS) as ListKey[];
+
+export const FILTER_QUERY_KEYS = {
+  q: "q",
+  ...Object.fromEntries(LIST_KEYS.map((k) => [k, LIST_FIELDS[k].param])),
+} as Record<keyof ChannelFilterParams, string>;
+
+export const MAX_QUERY_LENGTH = 100;
+
+export type SearchParamsInput =
+  | URLSearchParams
+  | Record<string, string | string[] | undefined>
+  | null
+  | undefined;
+
+export function emptyFilterParams(): ChannelFilterParams {
+  return { q: "", audienceType: [], platform: [], productType: [], localeRegion: [], pricing: [], promoFriendliness: [] };
+}
+
+function readAll(input: SearchParamsInput, key: string): string[] {
+  if (!input) return [];
+  let raw: string[];
+  if (input instanceof URLSearchParams) {
+    raw = input.getAll(key);
+  } else {
+    const value = input[key];
+    raw = value === undefined ? [] : Array.isArray(value) ? value : [value];
+  }
+  // Accept both repeated keys (?platform=a&platform=b) and comma lists (?platform=a,b).
+  return raw.flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+}
+
+function pickAllowed<T extends string>(values: string[], allowed: readonly T[]): T[] {
+  const set = new Set(values);
+  // Preserve canonical enum order and drop unknown / duplicate values.
+  return allowed.filter((v) => set.has(v));
+}
+
+/** Parses URL search params into normalized, validated filter params. Unknown values are dropped. */
+export function parseFilterParams(input: SearchParamsInput): ChannelFilterParams {
+  const params = emptyFilterParams();
+  params.q = (readAll(input, "q").join(" ") || "").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
+  for (const key of LIST_KEYS) {
+    const { param, values } = LIST_FIELDS[key];
+    (params[key] as string[]) = pickAllowed(readAll(input, param), values as readonly string[]);
+  }
+  return params;
+}
+
+/** Serializes filter params to a canonical query string (without leading `?`). */
+export function serializeFilterParams(params: Partial<ChannelFilterParams>): string {
+  const sp = new URLSearchParams();
+  const q = params.q?.trim();
+  if (q) sp.set("q", q);
+  for (const key of LIST_KEYS) {
+    const { param, values } = LIST_FIELDS[key];
+    const selected = pickAllowed((params[key] ?? []) as string[], values as readonly string[]);
+    if (selected.length > 0) sp.set(param, selected.join(","));
+  }
+  return sp.toString();
+}
+
+export function hasActiveFilters(params: ChannelFilterParams): boolean {
+  return params.q.trim().length > 0 || LIST_KEYS.some((k) => params[k].length > 0);
+}
+
+/** Lower-cased haystack containing every searchable field in both languages. */
+export function buildSearchText(channel: Channel): string {
+  const parts: string[] = [
+    channel.slug,
+    channel.platform,
+    channel.name.zhHant,
+    channel.name.en,
+    channel.summary.zhHant,
+    channel.summary.en,
+    channel.targetAudience.zhHant,
+    channel.targetAudience.en,
+    ...channel.promoRules.zhHant,
+    ...channel.promoRules.en,
+    ...channel.antiRemovalTips.dos.zhHant,
+    ...channel.antiRemovalTips.dos.en,
+    ...channel.antiRemovalTips.donts.zhHant,
+    ...channel.antiRemovalTips.donts.en,
+    ...channel.tags,
+  ];
+  return parts.join("\n").toLocaleLowerCase();
+}
+
+const searchCache = new WeakMap<Channel, string>();
+
+function searchTextFor(channel: Channel): string {
+  let text = searchCache.get(channel);
+  if (text === undefined) {
+    text = buildSearchText(channel);
+    searchCache.set(channel, text);
+  }
+  return text;
+}
+
+/** True when every whitespace-separated term of `q` appears in the channel (case-insensitive). */
+export function matchesQuery(channel: Channel, q: string): boolean {
+  const terms = q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return true;
+  const haystack = searchTextFor(channel);
+  return terms.every((term) => haystack.includes(term));
+}
+
+function matchesRegion(channel: Channel, selected: LocaleRegion[]): boolean {
+  if (selected.length === 0) return true;
+  if (selected.includes(channel.localeRegion)) return true;
+  // A "both" channel serves zh-TW and global-en audiences alike.
+  return channel.localeRegion === "both" && selected.some((r) => r === "zh-TW" || r === "global-en");
+}
+
+/**
+ * Filters channels. Within one field values are OR-ed; across fields they are AND-ed.
+ * Input order is preserved.
+ */
+export function filterChannels(channels: readonly Channel[], params: ChannelFilterParams): Channel[] {
+  return channels.filter(
+    (c) =>
+      (params.audienceType.length === 0 || params.audienceType.includes(c.audienceType)) &&
+      (params.platform.length === 0 || params.platform.includes(c.platform)) &&
+      (params.productType.length === 0 || c.productTypes.some((p) => params.productType.includes(p))) &&
+      matchesRegion(c, params.localeRegion) &&
+      (params.pricing.length === 0 || params.pricing.includes(c.pricing)) &&
+      (params.promoFriendliness.length === 0 || params.promoFriendliness.includes(c.promoFriendliness)) &&
+      matchesQuery(c, params.q),
+  );
+}
+
+const AUDIENCE_ORDER: Record<AudienceType, number> = { "real-customers": 0, mixed: 1, builders: 2 };
+
+/** Deterministic order: real-customers → mixed → builders, then lastVerifiedAt desc, then slug asc. */
+export function compareChannels(a: Channel, b: Channel): number {
+  const byAudience = AUDIENCE_ORDER[a.audienceType] - AUDIENCE_ORDER[b.audienceType];
+  if (byAudience !== 0) return byAudience;
+  if (a.lastVerifiedAt !== b.lastVerifiedAt) return a.lastVerifiedAt < b.lastVerifiedAt ? 1 : -1;
+  return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+}
+
+export function sortChannels(channels: readonly Channel[]): Channel[] {
+  return [...channels].sort(compareChannels);
+}
+
+/** Scores similarity between two channels; higher is more related. */
+function relatedScore(base: Channel, other: Channel): number {
+  let score = 0;
+  score += other.productTypes.filter((p) => base.productTypes.includes(p)).length * 2;
+  if (other.audienceType === base.audienceType) score += 3;
+  if (other.localeRegion === base.localeRegion || other.localeRegion === "both" || base.localeRegion === "both") score += 2;
+  if (other.platform === base.platform) score += 1;
+  score += other.tags.filter((t) => base.tags.includes(t)).length;
+  return score;
+}
+
+export function rankRelatedChannels(channel: Channel, all: readonly Channel[], limit = 3): Channel[] {
+  if (limit <= 0) return [];
+  return all
+    .filter((c) => c.slug !== channel.slug)
+    .map((c) => ({ c, score: relatedScore(channel, c) }))
+    .sort((a, b) => b.score - a.score || compareChannels(a.c, b.c))
+    .slice(0, limit)
+    .map(({ c }) => c);
+}
