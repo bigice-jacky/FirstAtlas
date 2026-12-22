@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAllChannels } from "@/lib/channels";
 import {
   DEFAULT_SITE_URL,
+  ORG_LOGO_PATH,
   buildAlternates,
   buildChannelJsonLd,
   buildSocialMetadata,
@@ -155,7 +156,8 @@ describe("with a configured site URL", () => {
 
   describe("FirstAtlas branding", () => {
     const LEGACY = /First[ -]Users|第一批用戶目錄/;
-    const ORG = { "@type": "Organization", "@id": `${SITE}/#organization`, name: "FirstAtlas", url: SITE };
+    const LOGO = `${SITE}/brand/firstatlas-avatar-light.png`;
+    const ORG = { "@type": "Organization", "@id": `${SITE}/#organization`, name: "FirstAtlas", url: SITE, logo: LOGO };
 
     it.each(["zh-Hant", "en"] as const)("directory JSON-LD (%s) publisher is the FirstAtlas Organization", (locale) => {
       const ld = buildDirectoryJsonLd(locale, getAllChannels());
@@ -171,6 +173,26 @@ describe("with a configured site URL", () => {
       expect(article).toBeDefined();
       expect(article).toMatchObject({ author: ORG, publisher: ORG });
       expect(JSON.stringify(ld)).not.toMatch(LEGACY);
+    });
+
+    it.each(["zh-Hant", "en"] as const)("Organization logo is an absolute avatar URL in all JSON-LD (%s)", (locale) => {
+      expect(ORG_LOGO_PATH).toBe("/brand/firstatlas-avatar-light.png");
+      const dir = buildDirectoryJsonLd(locale, getAllChannels());
+      const article = buildChannelJsonLd(locale, getAllChannels().find((c) => c.slug === "ptt-ios")!)["@graph"].find(
+        (n) => n["@type"] === "Article",
+      ) as { author: { logo: string }; publisher: { logo: string } };
+      for (const logo of [dir.publisher.logo, article.author.logo, article.publisher.logo]) {
+        expect(logo).toBe(LOGO);
+        expect(new URL(logo).href).toBe(logo);
+        expect(logo.startsWith(`${SITE}/`)).toBe(true);
+      }
+    });
+
+    it("Organization logo follows NEXT_PUBLIC_SITE_URL", () => {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://other.test/");
+      expect(buildDirectoryJsonLd("en", getAllChannels()).publisher.logo).toBe(
+        "https://other.test/brand/firstatlas-avatar-light.png",
+      );
     });
 
     it("buildSocialMetadata uses the localized FirstAtlas site name", () => {

@@ -84,3 +84,21 @@ Development workflow followed ice big's standing CLI split:
   - Added brand assertions (titles, header/footer visibility, JSON-LD, `/llms.txt`, no legacy brand), clear-all visibility lifecycle (incl. direct filtered URLs and reset before debounce), and full/unclipped card summary checks.
 - **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 223/223; Playwright e2e 66/66 (desktop + mobile).
 - **Not done**: no deployment (per instruction).
+
+## 2026-12-22 — Official FirstAtlas folded-map logo (local only, not deployed)
+
+Approved assets from `/workspace/firstatlas-logo/final/` (Concept C「圖鑑摺頁」) integrated, replacing the lucide `Layers` icon and old layers favicon.
+
+- **Metadata / icons / manifest / JSON-LD**: Claude Code (`.prompts/19-logo-meta-claude.md`), reviewed by Codex (`.prompts/20-logo-meta-review-codex.md`).
+  - `src/app/icon.svg` replaced with `favicon.svg`; added `src/app/apple-icon.png` (180×180).
+  - `public/icons/`: `favicon-32x32.png`, `icon-192.png`, `icon-512.png`. `public/brand/`: `firstatlas-icon-light.svg`, `firstatlas-icon-dark.svg`, `firstatlas-avatar-light.png`. All byte-identical to the source package.
+  - New `src/app/manifest.ts` → `/manifest.webmanifest` (FirstAtlas, theme `#ea580c`, background `#fafaf9`, 192/512 icons).
+  - `[locale]/layout.tsx` unchanged: Next file conventions emit exactly one svg icon, one apple-touch-icon and one manifest link per page.
+  - JSON-LD Organization (`orgNode`) now has `logo` = `${getSiteUrl()}/brand/firstatlas-avatar-light.png`.
+  - Codex review: one low test gap fixed (head-link checks now require exact origin/path and exactly three icon links).
+- **Frontend**: Codex (`.prompts/21-logo-frontend-codex.md`), reviewed by Claude Code (`.prompts/22-logo-frontend-review-claude.md`).
+  - Header brand link uses `/brand/firstatlas-icon-light.svg` at 28px (mobile) / 32px (sm+); footer brand `<strong>` had no icon before and now gets the same mark at 20px. Both decorative (`alt=""`, `aria-hidden="true"`), with width/height attributes added in review.
+- **Tests**: Claude Code (`.prompts/23-logo-tests-claude.md`), reviewed by Codex (`.prompts/24-logo-tests-review-codex.md`).
+  - E2E: asset endpoints 200 + content-type, manifest JSON, head icon links, header/footer logo decoded (`naturalWidth > 0`), square, sized, no inline svg fallback, no horizontal overflow. Codex review tightened size bounds on both axes, awaited `decode()`, and scoped selectors to brand text.
+- **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 228/228; Playwright e2e 96/96 (desktop + mobile). Screenshots regenerated; desktop and 390px header and footer inspected visually.
+- **Not done**: no deployment. Viewport `themeColor` stays `#ffffff` (unchanged).

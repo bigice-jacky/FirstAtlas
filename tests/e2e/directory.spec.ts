@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { getAllChannels, getChannelBySlug, getRelatedChannels } from "../../src/lib/channels";
 import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
 import { getDictionary, pickLocalized, pickLocalizedList, type Locale } from "../../src/lib/i18n";
@@ -287,6 +287,145 @@ test.describe("directory navigation & states", () => {
     expect(res.headers()["content-type"]).toContain("image/svg+xml");
     expect(await res.text()).toContain("<svg");
   });
+});
+
+test.describe("logo, app icons & manifest", () => {
+  // First path of the retired lucide "layers" favicon.
+  const OLD_LAYERS_PATH = "M12.83 2.18";
+
+  test("/icon.svg is the folded-atlas favicon", async ({ request }) => {
+    const res = await request.get("/icon.svg");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/svg+xml");
+    const body = await res.text();
+    expect(body).toContain("<svg");
+    expect(body.match(/<polygon/g)).toHaveLength(3);
+    expect(body).toContain("#18181b");
+    expect(body).toContain("#ea580c");
+    expect(body).not.toContain(OLD_LAYERS_PATH);
+  });
+
+  test("/manifest.webmanifest describes FirstAtlas with PNG app icons", async ({ request }) => {
+    const res = await request.get("/manifest.webmanifest");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toMatch(/application\/(manifest\+)?json/);
+    const m = (await res.json()) as { name: string; theme_color: string; icons: { src: string }[] };
+    expect(m.name).toBe("FirstAtlas");
+    expect(m.theme_color).toBe("#ea580c");
+    const srcs = m.icons.map((i) => i.src);
+    expect(srcs).toContain("/icons/icon-192.png");
+    expect(srcs).toContain("/icons/icon-512.png");
+    for (const src of srcs) expect((await request.get(src)).status()).toBe(200);
+  });
+
+  for (const [path, type] of [
+    ["/apple-icon.png", "image/png"],
+    ["/icons/favicon-32x32.png", "image/png"],
+    ["/icons/icon-192.png", "image/png"],
+    ["/icons/icon-512.png", "image/png"],
+    ["/brand/firstatlas-icon-light.svg", "image/svg+xml"],
+    ["/brand/firstatlas-icon-dark.svg", "image/svg+xml"],
+    ["/brand/firstatlas-avatar-light.png", "image/png"],
+  ] as const) {
+    test(`serves ${path} as ${type}`, async ({ request }) => {
+      const res = await request.get(path);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain(type);
+      expect((await res.body()).length).toBeGreaterThan(0);
+    });
+  }
+
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`/${locale} head has exactly one svg icon, apple-touch-icon and manifest link, all resolving`, async ({
+      page,
+      request,
+    }) => {
+      await page.goto(`/${locale}`);
+      const links = await page.locator("head link[rel]").evaluateAll((els) =>
+        (els as HTMLLinkElement[]).map((el) => ({ rel: el.rel, href: el.href, type: el.type })),
+      );
+      const iconLinks = links.filter((l) => ["icon", "shortcut icon", "apple-touch-icon", "manifest"].includes(l.rel));
+
+      // Ignore Next's cache keys when matching paths, but fetch the exact URLs used by the browser.
+      expect(iconLinks).toHaveLength(3);
+      for (const [rel, path] of [
+        ["icon", "/icon.svg"],
+        ["apple-touch-icon", "/apple-icon.png"],
+        ["manifest", "/manifest.webmanifest"],
+      ]) {
+        const matches = iconLinks.filter((l) => l.rel === rel);
+        expect(matches).toHaveLength(1);
+        const link = matches[0];
+        if (rel === "icon") expect(link.type).toBe("image/svg+xml");
+        const url = new URL(link.href);
+        expect(url.origin).toBe(new URL(page.url()).origin);
+        expect(url.pathname).toBe(path);
+        expect((await request.get(link.href)).status(), link.href).toBe(200);
+      }
+    });
+  }
+});
+
+const BRAND_LOGO_PATH = "/brand/firstatlas-icon-light.svg";
+
+/** Asserts `img` is the decorative, decoded, square folded-map logo sized within [min, max] px. */
+async function expectBrandLogo(img: Locator, min: number, max: number) {
+  await expect(img).toBeVisible();
+  await expect(img).toHaveAttribute("alt", "");
+  await expect(img).toHaveAttribute("aria-hidden", "true");
+  const info = await img.evaluate(async (el: HTMLImageElement) => {
+    await el.decode();
+    return { src: el.currentSrc || el.src, naturalWidth: el.naturalWidth, naturalHeight: el.naturalHeight };
+  });
+  const url = new URL(info.src);
+  expect(url.origin).toBe(new URL(img.page().url()).origin);
+  expect(url.pathname).toBe(BRAND_LOGO_PATH);
+  expect(info.naturalWidth).toBeGreaterThan(0);
+  expect(info.naturalHeight).toBeGreaterThan(0);
+  const box = (await img.boundingBox())!;
+  expect(box).not.toBeNull();
+  expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(min);
+  expect(Math.max(box.width, box.height)).toBeLessThanOrEqual(max);
+}
+
+test.describe("navbar & footer brand logo", () => {
+  const detailSlug = "ptt-ios";
+  for (const locale of ["zh-Hant", "en"] as const) {
+    for (const [kind, path] of [
+      ["directory", `/${locale}`],
+      ["channel detail", `/${locale}/channels/${detailSlug}`],
+    ] as const) {
+      test(`${kind} (${locale}) renders the folded-map logo in header and footer without overflow`, async ({
+        page,
+      }) => {
+        await page.goto(path);
+
+        const brand = getDictionary(locale).site.brand;
+        const brandLink = page.getByRole("banner").getByRole("link", { name: brand });
+        await expect(brandLink).toHaveAttribute("href", `/${locale}`);
+        const headerImgs = brandLink.locator("img");
+        await expect(headerImgs).toHaveCount(1);
+        await expectBrandLogo(headerImgs.first(), 24, 36);
+        // The retired lucide Layers icon (or any inline svg) must not come back as a fallback.
+        await expect(brandLink.locator("svg.lucide-layers")).toHaveCount(0);
+        await expect(brandLink.locator("svg")).toHaveCount(0);
+
+        const footerBrand = page.getByRole("contentinfo").locator("strong").filter({ hasText: brand });
+        const footerImgs = footerBrand.locator("img");
+        await expect(footerImgs).toHaveCount(1);
+        await footerBrand.scrollIntoViewIfNeeded();
+        await expectBrandLogo(footerImgs.first(), 16, 28);
+        await expect(footerBrand.locator("svg")).toHaveCount(0);
+
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+      });
+    }
+  }
 });
 
 test.describe("channel detail", () => {
