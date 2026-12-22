@@ -66,7 +66,16 @@ export interface Dictionary {
     tagline: string;
     description: string;
   };
-  nav: { directory: string; about: string; newsletter: string; switchLanguage: string; languageName: string; skipToContent: string };
+  nav: {
+    directory: string;
+    about: string;
+    newsletter: string;
+    /** Concise newsletter button text shown beside the envelope icon on mobile (< sm). */
+    newsletterShort: string;
+    switchLanguage: string;
+    languageName: string;
+    skipToContent: string;
+  };
   hero: {
     eyebrow: string;
     title: string;
@@ -77,13 +86,29 @@ export interface Dictionary {
     stats: { channels: string; lastUpdated: string };
     /** Small pill above/beside the hero title. */
     trustPill: string;
-    /** One-line metrics strip, e.g. "38 verified channels · 20 real-customer · 15 Taiwan / zh-Hant". */
+    /**
+     * One-line metrics strip, e.g. zh-Hant "精選 27 個有驗證規則的通路 · 9 個純真實客戶 · 9 個台灣繁中";
+     * en "27 curated channels · 9 real-customer · EN & zh-Hant" (en ignores twCount).
+     */
     metrics: (total: number, realCustomers: number, twCount: number) => string;
     /** Individual labels for rendering the metrics as separate number + label items. */
     metricLabels: { total: string; realCustomers: string; twCount: string };
     quickStart: {
       label: string;
-      chips: { taiwanRealCustomers: string; mobileApp: string; saasAi: string; freeOnly: string };
+      chips: {
+        /**
+         * @deprecated Legacy combined preset (audience=real-customers + region=zh-TW). Replaced by the
+         * locale-specific first chip: `taiwanZh` (zh-Hant) / `realCustomersOnly` (en). Remove once unused.
+         */
+        taiwanRealCustomers: string;
+        /** zh-Hant first chip → region=zh-TW. */
+        taiwanZh: string;
+        /** en first chip → audience=real-customers. */
+        realCustomersOnly: string;
+        mobileApp: string;
+        saasAi: string;
+        freeOnly: string;
+      };
     };
   };
   sampleNotice: { title: string; body: string; badge: string };
@@ -137,6 +162,10 @@ export interface Dictionary {
     caseStudyBadge: string;
     /** Accessible label for the "+N" overflow pill of product types. */
     moreProductTypes: (count: number) => string;
+    /** Accessible label for the card's in-site → arrow (links to the channel detail page). */
+    openDetails: (name: string) => string;
+    /** Accessible label / title for the 1-line key rule (anti-ban) snippet on a card. */
+    keyRule: string;
   };
   /** Labels of FreshnessBadge (fresh = verified within the last 90 days). */
   freshness: { fresh: string; stale: string };
@@ -158,6 +187,8 @@ export interface Dictionary {
     lastVerified: string;
     visitChannel: string;
     relatedChannels: string;
+    /** Anchor link that jumps to the #case-study section. */
+    jumpToCaseStudy: string;
     suitableProductTypes: string;
     /** Button linking to a case study's source URL. */
     readCaseSource: string;
@@ -202,6 +233,8 @@ export interface Dictionary {
     status: { subscribed: string; alreadySubscribed: string; invalidEmail: string; error: string; network: string };
     /** Dark newsletter banner (directory + footer). */
     banner: { eyebrow: string; headline: string; subcopy: string };
+    /** Compact signup form in the channel detail sidebar. */
+    compact: { heading: string; subcopy: string };
   };
   footer: {
     about: string;
@@ -237,6 +270,7 @@ const zhHant: Dictionary = {
     directory: "通路目錄",
     about: "關於",
     newsletter: "訂閱電子報",
+    newsletterShort: "週報",
     switchLanguage: "切換語言",
     languageName: "繁體中文",
     skipToContent: "跳到主要內容",
@@ -248,14 +282,16 @@ const zhHant: Dictionary = {
     primaryCta: "開始瀏覽通路",
     secondaryCta: "訂閱每週更新",
     stats: { channels: "個通路", lastUpdated: "最近更新" },
-    trustPill: "2026 實測驗證 · 拒收開發者自嗨清單",
+    trustPill: "2026 人工核對板規 · 拒收開發者自嗨清單",
     metrics: (total, realCustomers, twCount) =>
-      `${total} 個實測通路 · ${realCustomers} 個純真實客戶 · ${twCount} 個台灣繁中`,
-    metricLabels: { total: "實測通路", realCustomers: "純真實客戶", twCount: "台灣繁中" },
+      `精選 ${total} 個有驗證規則的通路 · ${realCustomers} 個純真實客戶 · ${twCount} 個台灣繁中`,
+    metricLabels: { total: "有驗證規則的通路", realCustomers: "純真實客戶", twCount: "台灣繁中" },
     quickStart: {
       label: "快速開始",
       chips: {
         taiwanRealCustomers: "找台灣繁中真實客戶",
+        taiwanZh: "台灣繁中通路",
+        realCustomersOnly: "只看真實客戶",
         mobileApp: "推廣 Mobile App",
         saasAi: "推廣 SaaS／AI 工具",
         freeOnly: "只看免費通路",
@@ -341,7 +377,7 @@ const zhHant: Dictionary = {
     clearSearch: "清除搜尋",
     resultSummary: (shown, total) => `顯示 ${shown} / ${total} 個通路`,
     advanced: {
-      toggle: "篩選",
+      toggle: "進階篩選",
       open: "展開進階篩選",
       close: "收合進階篩選",
       activeCount: (count) => `已套用 ${count} 個進階篩選`,
@@ -359,6 +395,8 @@ const zhHant: Dictionary = {
     sampleBadge: "示範資料",
     caseStudyBadge: "含實戰案例",
     moreProductTypes: (count) => `另外 ${count} 種產品類型`,
+    openDetails: (name) => `查看 ${name} 發文攻略`,
+    keyRule: "關鍵版規",
   },
   freshness: { fresh: "90 天內已驗證", stale: "已超過 90 天" },
   channel: {
@@ -379,6 +417,7 @@ const zhHant: Dictionary = {
     lastVerified: "最後驗證日期",
     visitChannel: "前往這個通路",
     relatedChannels: "相關通路",
+    jumpToCaseStudy: "看實戰案例 ↓",
     suitableProductTypes: "適合的產品類型",
     readCaseSource: "查看案例來源",
     quickSpecs: {
@@ -427,8 +466,12 @@ const zhHant: Dictionary = {
     },
     banner: {
       eyebrow: "FirstAtlas 週報",
-      headline: "每週 3 個實測帶出真實用戶的通路＋不踩雷發文範本",
+      headline: "每週 1 個通路規則深拆＋不踩雷發文範本",
       subcopy: "每週一封，隨時可退訂。",
+    },
+    compact: {
+      heading: "每週 1 個通路規則深拆",
+      subcopy: "附不踩雷發文範本，每週一封，隨時可退訂。",
     },
   },
   footer: {
@@ -458,7 +501,7 @@ const en: Dictionary = {
   format: { colon: ": ", listSeparator: ", " },
   site: {
     brand: "FirstAtlas",
-    brandSubtitle: "Distribution Channels for Indie Developers",
+    brandSubtitle: "First-User Channel Atlas",
     title: "FirstAtlas — Distribution Channels for Indie Developers",
     shortTitle: "FirstAtlas",
     tagline: "Stop launching only to other builders. Find where your paying customers actually hang out.",
@@ -469,6 +512,7 @@ const en: Dictionary = {
     directory: "Directory",
     about: "About",
     newsletter: "Newsletter",
+    newsletterShort: "Weekly",
     switchLanguage: "Switch language",
     languageName: "English",
     skipToContent: "Skip to main content",
@@ -480,14 +524,15 @@ const en: Dictionary = {
     primaryCta: "Browse channels",
     secondaryCta: "Get weekly updates",
     stats: { channels: "channels", lastUpdated: "Last updated" },
-    trustPill: "Verified for 2026 · Skip builder echo chambers",
-    metrics: (total, realCustomers, twCount) =>
-      `${total} verified channels · ${realCustomers} real-customer · ${twCount} Taiwan / zh-Hant`,
-    metricLabels: { total: "Verified channels", realCustomers: "Real-customer", twCount: "Taiwan / zh-Hant" },
+    trustPill: "2026 rules manually verified · Skip builder echo chambers",
+    metrics: (total, realCustomers) => `${total} curated channels · ${realCustomers} real-customer · EN & zh-Hant`,
+    metricLabels: { total: "Curated channels", realCustomers: "Real-customer", twCount: "Taiwan / zh-Hant" },
     quickStart: {
       label: "Quick start",
       chips: {
         taiwanRealCustomers: "Taiwan real customers",
+        taiwanZh: "Taiwan / zh-Hant",
+        realCustomersOnly: "Real customers only",
         mobileApp: "Promote Mobile App",
         saasAi: "SaaS & AI tools",
         freeOnly: "Free channels only",
@@ -573,7 +618,7 @@ const en: Dictionary = {
     clearSearch: "Clear search",
     resultSummary: (shown, total) => `Showing ${shown} of ${total} ${total === 1 ? "channel" : "channels"}`,
     advanced: {
-      toggle: "Filters",
+      toggle: "More filters",
       open: "Show advanced filters",
       close: "Hide advanced filters",
       activeCount: (count) => `${count} advanced ${count === 1 ? "filter" : "filters"} applied`,
@@ -591,6 +636,8 @@ const en: Dictionary = {
     sampleBadge: "Sample data",
     caseStudyBadge: "Case study",
     moreProductTypes: (count) => `${count} more product ${count === 1 ? "type" : "types"}`,
+    openDetails: (name) => `Read the ${name} playbook`,
+    keyRule: "Key rule",
   },
   freshness: { fresh: "Within 90 days", stale: "Over 90 days ago" },
   channel: {
@@ -611,6 +658,7 @@ const en: Dictionary = {
     lastVerified: "Last verified",
     visitChannel: "Visit this channel",
     relatedChannels: "Related channels",
+    jumpToCaseStudy: "Jump to case study ↓",
     suitableProductTypes: "Suitable product types",
     readCaseSource: "Read source",
     quickSpecs: {
@@ -659,8 +707,12 @@ const en: Dictionary = {
     },
     banner: {
       eyebrow: "FirstAtlas weekly",
-      headline: "3 tested channels that bring real users + anti-ban post templates every week",
+      headline: "1 channel rule deep-dive + anti-ban post template every week",
       subcopy: "One email a week. Unsubscribe anytime.",
+    },
+    compact: {
+      heading: "1 channel rule deep-dive every week",
+      subcopy: "Plus an anti-ban post template. One email a week, unsubscribe anytime.",
     },
   },
   footer: {
