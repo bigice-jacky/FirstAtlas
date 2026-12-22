@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const alternates = buildAlternates("", locale);
   return {
     metadataBase: new URL(getSiteUrl()),
-    title: { default: dict.seo.directoryTitle, template: `%s | ${dict.site.shortTitle}` },
+    title: { default: dict.seo.directoryTitle, template: `%s | ${dict.site.brand}` },
     description: dict.seo.directoryDescription,
     applicationName: dict.site.shortTitle,
     alternates,

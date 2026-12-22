@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://first-users-directory.example.com/schemas/channel.schema.json",
+  "$id": "https://firstatlas.example.com/schemas/channel.schema.json",
   "title": "Channel",
-  "description": "A distribution channel in the First-Users Directory. Mirrors ChannelSchema in src/lib/schema.ts (the Zod schema is the source of truth; it additionally rejects impossible calendar dates such as 2026-02-31).",
+  "description": "A distribution channel in the FirstAtlas directory. Mirrors ChannelSchema in src/lib/schema.ts (the Zod schema is the source of truth; it additionally rejects impossible calendar dates such as 2026-02-31).",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -9,7 +9,7 @@ import {
 } from "./i18n";
 import { AUDIENCE_TYPES, type AntiRemovalTips, type Channel } from "./schema";
 
-export const DEFAULT_SITE_URL = "https://first-users-directory.example.com";
+export const DEFAULT_SITE_URL = "https://firstatlas.example.com";
 
 /**
  * Canonical site origin (no trailing slash). Falls back to `DEFAULT_SITE_URL`
@@ -117,7 +117,7 @@ export function safeJsonLd(data: unknown): string {
 }
 
 function orgNode() {
-  return { "@type": "Organization", "@id": `${getSiteUrl()}/#organization`, name: "First-Users Directory", url: getSiteUrl() };
+  return { "@type": "Organization", "@id": `${getSiteUrl()}/#organization`, name: getDictionary("en").site.brand, url: getSiteUrl() };
 }
 
 export function buildDirectoryJsonLd(locale: Locale, channels: readonly Channel[]) {
@@ -249,7 +249,7 @@ export function generateLlmsTxt(channels: readonly Channel[]): string {
   const en = getDictionary("en");
   const lines: string[] = [];
 
-  lines.push(`# ${en.site.shortTitle} (${zh.site.shortTitle})`, "");
+  lines.push(`# ${en.site.brand} (${zh.site.brandSubtitle})`, "");
   lines.push(`> ${en.site.description}`, `> ${zh.site.description}`, "");
   lines.push(
     `Site: ${getSiteUrl()}`,

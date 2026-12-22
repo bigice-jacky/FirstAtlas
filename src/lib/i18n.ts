@@ -56,7 +56,16 @@ type EnumCopy<K extends string> = Record<K, { label: string; description: string
 
 export interface Dictionary {
   format: { colon: string; listSeparator: string };
-  site: { title: string; shortTitle: string; tagline: string; description: string };
+  site: {
+    /** Brand name rendered as logo text (header/footer). */
+    brand: string;
+    /** Short descriptor shown next to / under the brand; may be empty. */
+    brandSubtitle: string;
+    title: string;
+    shortTitle: string;
+    tagline: string;
+    description: string;
+  };
   nav: { directory: string; about: string; newsletter: string; switchLanguage: string; languageName: string; skipToContent: string };
   hero: { eyebrow: string; title: string; subtitle: string; primaryCta: string; secondaryCta: string; stats: { channels: string; lastUpdated: string } };
   sampleNotice: { title: string; body: string; badge: string };
@@ -136,8 +145,10 @@ export interface Dictionary {
 const zhHant: Dictionary = {
   format: { colon: "：", listSeparator: "、" },
   site: {
-    title: "找第一批用戶｜獨立開發者通路目錄",
-    shortTitle: "第一批用戶目錄",
+    brand: "FirstAtlas",
+    brandSubtitle: "首批用戶通路圖鑑",
+    title: "FirstAtlas 首批用戶通路圖鑑｜獨立開發者通路目錄",
+    shortTitle: "FirstAtlas 首批用戶通路圖鑑",
     tagline: "別再只在開發者圈子裡打轉，找到真正會付錢的客戶在哪裡。",
     description:
       "專為台灣與全球獨立開發者整理的推廣通路目錄：Threads、PTT、FB 社團、Reddit、Product Hunt、電子報等，附發文規則、避免被刪文技巧與案例。",
@@ -292,10 +303,10 @@ const zhHant: Dictionary = {
     dataNotice: "目前資料為示範用途，案例為虛構情境。",
     llmsTxt: "給 AI 助理的 llms.txt",
     sitemap: "網站地圖",
-    copyright: (year) => `© ${year} 第一批用戶目錄`,
+    copyright: (year) => `© ${year} FirstAtlas 首批用戶通路圖鑑`,
   },
   seo: {
-    directoryTitle: "獨立開發者推廣通路目錄｜找到第一批付費用戶",
+    directoryTitle: "FirstAtlas 首批用戶通路圖鑑｜獨立開發者推廣通路目錄",
     directoryDescription:
       "整理 Threads、PTT、FB 社團、Discord、Reddit、Product Hunt、Hacker News 與電子報等推廣通路，依受眾（真實客戶／開發者）、產品類型與地區篩選，附版規與避免刪文技巧。",
     channelTitle: (name) => `${name} 推廣攻略：版規、避雷與案例`,
@@ -308,8 +319,10 @@ const zhHant: Dictionary = {
 const en: Dictionary = {
   format: { colon: ": ", listSeparator: ", " },
   site: {
-    title: "First-Users Directory — Distribution Channels for Indie Hackers",
-    shortTitle: "First-Users Directory",
+    brand: "FirstAtlas",
+    brandSubtitle: "Distribution Channels for Indie Developers",
+    title: "FirstAtlas — Distribution Channels for Indie Developers",
+    shortTitle: "FirstAtlas",
     tagline: "Stop launching only to other builders. Find where your paying customers actually hang out.",
     description:
       "A curated directory of launch and distribution channels for indie developers — Reddit, Product Hunt, Hacker News, X, Threads, Taiwanese communities and newsletters — with posting rules, anti-removal tips and case studies.",
@@ -464,10 +477,10 @@ const en: Dictionary = {
     dataNotice: "Current data is illustrative sample data; case studies are fictional.",
     llmsTxt: "llms.txt for AI assistants",
     sitemap: "Sitemap",
-    copyright: (year) => `© ${year} First-Users Directory`,
+    copyright: (year) => `© ${year} FirstAtlas`,
   },
   seo: {
-    directoryTitle: "Distribution Channels for Indie Hackers — Find Your First Paying Users",
+    directoryTitle: "FirstAtlas — Distribution Channels for Indie Developers",
     directoryDescription:
       "Curated launch channels — Reddit, Product Hunt, Hacker News, X, Threads, Discord, newsletters and Taiwanese communities — filterable by audience (customers vs. builders), product type and region, with posting rules and anti-removal tips.",
     channelTitle: (name) => `How to promote on ${name}: rules, pitfalls & examples`,
