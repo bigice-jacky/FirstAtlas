@@ -24,7 +24,7 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <NewsletterForm locale={locale} source="footer" />
       </section>
       <div className="flex flex-wrap items-center gap-4 py-7 text-sm text-zinc-600">
-        <strong className="text-zinc-950">First Users</strong>
+        <strong className="text-zinc-950">{t.site.brand}</strong>
         <p className="mr-auto">{t.footer.disclaimer}</p>
         <a href="/llms.txt">llms.txt</a>
         <a href="/sitemap.xml">sitemap.xml</a>

@@ -81,6 +81,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
   }
   const t = getDictionary(locale);
   const en = locale === "en";
+  const active = hasActiveFilters(filters);
   const results = filterChannels(channels, filters);
   const reset = () => update(emptyFilterParams());
   const clear = () => update({ ...filters, q: "" });
@@ -179,7 +180,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
             </details>
           ))}
         </div>
-        {hasActiveFilters(filters) && (
+        {active && (
           <div role="group" aria-label={t.filters.activeFilters} className="flex flex-wrap gap-2">
             {filters.q.trim() && (
               <button className="pill min-w-0 wrap-anywhere" onClick={clear}>
@@ -204,10 +205,12 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
             ? "Showing " + results.length + " of " + channels.length + " channels"
             : "顯示 " + results.length + " / " + channels.length + " 個通路"}
         </p>
-        <button className="flex items-center gap-1.5 hover:underline" onClick={reset}>
-          <RotateCcw size={15} />
-          {t.filters.clearAll}
-        </button>
+        {active && (
+          <button className="flex items-center gap-1.5 hover:underline" onClick={reset}>
+            <RotateCcw size={15} />
+            {t.filters.clearAll}
+          </button>
+        )}
       </div>
       {results.length ? (
         <div className="cards">

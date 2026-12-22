@@ -34,7 +34,7 @@ function LanguageLinks({ locale, query = "" }: { locale: Locale; query?: string 
 }
 
 export default function SiteHeader({ locale }: { locale: Locale }) {
-  const label = getDictionary(locale).nav.newsletter;
+  const { site, nav } = getDictionary(locale);
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
       <div className="wrap flex h-16 items-center gap-3 sm:gap-6">
@@ -43,7 +43,14 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-2xl"
         >
           <Layers className="text-orange-600" strokeWidth={3} />
-          First Users
+          <span>
+            {site.brand}
+            {locale === "zh-Hant" && (
+              <span className="block text-xs font-medium tracking-normal text-zinc-600">
+                {site.brandSubtitle}
+              </span>
+            )}
+          </span>
         </Link>
         <Suspense fallback={<LanguageLinks locale={locale} />}>
           <Languages locale={locale} />
@@ -51,7 +58,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         <a
           href="#newsletter-signup"
           className="primary"
-          aria-label={label}
+          aria-label={nav.newsletter}
           onClick={(event) => {
             event.preventDefault();
             document
@@ -65,7 +72,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           }}
         >
           <Mail size={17} />
-          <span className="hidden sm:inline">{label}</span>
+          <span className="hidden sm:inline">{nav.newsletter}</span>
         </a>
       </div>
     </header>

@@ -84,7 +84,7 @@ export default function ChannelCard({
         <ArrowUpRight className="group-hover:text-orange-600" size={20} />
       </div>
       <Badges channel={c} locale={locale} />
-      <p className="line-clamp-3 text-sm leading-relaxed text-zinc-700">{pickLocalized(c.summary, locale)}</p>
+      <p className="text-sm leading-relaxed text-zinc-700">{pickLocalized(c.summary, locale)}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2 text-[13px]">
         <Globe size={15} />
         {e.localeRegion[c.localeRegion].label}
