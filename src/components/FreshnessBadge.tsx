@@ -1,29 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatVerifiedDate, getDictionary, type Locale } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-export default function FreshnessBadge({ date, locale }: { date: string; locale: Locale }) {
+export default function FreshnessBadge({
+  date,
+  locale,
+}: {
+  date: string;
+  locale: Locale;
+}) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
   }, [date]);
 
   const fresh = now !== null && now - Date.parse(date) <= 90 * 86400000;
-  const t = getDictionary(locale).freshness;
+  const t = getDictionary(locale);
   return (
     <>
-      <time className="badge border-stone-200 text-zinc-700" dateTime={date}>
-        {formatVerifiedDate(date, locale)}
+      <time className="chip soft" dateTime={date}>
+        {t.foldedMap.zoom.verifiedMeta(date)}
       </time>
-      {now !== null && (
-        <span
-          className={
-            "badge " + (fresh ? "border-emerald-200 text-emerald-800" : "border-amber-200 text-amber-800")
-          }
-        >
-          {fresh ? t.fresh : t.stale}
-        </span>
+      {now !== null && !fresh && (
+        <span className="chip soft text-amber-800">{t.freshness.stale}</span>
       )}
     </>
   );

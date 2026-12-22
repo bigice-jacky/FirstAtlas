@@ -151,6 +151,7 @@ const MAP_NAME_OVERRIDES = new Map<string, (locale: Locale) => string>([
   ["threads-zh-indie-dev", (l) => (l === "zh-Hant" ? "Threads 台灣獨立開發" : "Threads TW Indie Dev")],
   ["vocus-indie-dev-tag", (l) => (l === "zh-Hant" ? "方格子 #獨立開發" : "Vocus #indiedev")],
   ["peerlist-launchpad", () => "Peerlist Launchpad"],
+  ["ptt-ezsoft", (l) => (l === "zh-Hant" ? "PTT EZsoft 小軟體板" : "PTT EZsoft board")],
 ]);
 
 const NAME_NOISE = [" (TAAFT)", "(TAAFT)", "（含 iThome 鐵人賽）", "（台灣獨立開發話題）", " vocus「#獨立開發」"];
@@ -202,6 +203,10 @@ const KEY_RULE_OVERRIDES = new Map<string, { zhHant: string; en: string }>([
 /** Fallback only: per-channel pattern selecting the most informative rule (default: the first rule). */
 const KEY_RULE_PICKERS = new Map<string, RegExp>([["ptt-ios", /週一|Monday/i]]);
 
+export function isKeyPromoRule(slug: string, rule: string): boolean {
+  return KEY_RULE_PICKERS.get(slug)?.test(rule) ?? false;
+}
+
 /** `<source>：` / `<source>: ` prefix candidate, e.g. "板規 v7.0（2026-12 查閱）：" or "Rules (checked Dec 2026): ". */
 const PREFIX_RE = /^([^：:]{1,60}?)\s*(?:：|:\s)\s*/;
 /** The candidate prefix must end like a source citation, so content such as "… lists only paid packs:" is kept. */
@@ -226,8 +231,7 @@ export function getKeyRuleLine(channel: Channel, locale: Locale): string {
   const override = KEY_RULE_OVERRIDES.get(channel.slug);
   if (override) return locale === "zh-Hant" ? override.zhHant : override.en;
   const rules = channel.promoRules[locale === "zh-Hant" ? "zhHant" : "en"];
-  const picker = KEY_RULE_PICKERS.get(channel.slug);
-  const rule = (picker && rules.find((r) => picker.test(r))) || rules[0] || "";
+  const rule = rules.find((r) => isKeyPromoRule(channel.slug, r)) || rules[0] || "";
   let line = firstSentence(stripSourcePrefix(rule.trim()), locale);
   if (locale === "en" && /^[a-z]/.test(line)) line = line[0].toUpperCase() + line.slice(1);
   return line;

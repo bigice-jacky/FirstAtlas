@@ -21,7 +21,8 @@ async function copy(text: string) {
       return false;
     } finally {
       area.remove();
-      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
     }
   }
 }
@@ -47,12 +48,15 @@ export default function CopyChecklistButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="primary w-full border border-stone-200 bg-stone-50 text-zinc-900 hover:border-stone-400"
+        className="btn w-full justify-center"
       >
         <Copy size={16} />
         {labels.button}
       </button>
-      <p role="status" className="text-center text-sm font-medium not-empty:mt-2">
+      <p
+        role="status"
+        className="text-center text-sm font-medium not-empty:mt-2"
+      >
         {feedback}
       </p>
     </>

@@ -1,11 +1,24 @@
+import FoldedMapSvg, { FoldedMapLegend } from "@/components/FoldedMapSvg";
+import { Rules, Chips } from "@/components/MapChannel";
+import { getChannelFoldIndex, getDirectoryStats } from "@/lib/folded-map";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import DirectoryClient, { DirectoryGrid } from "@/components/DirectoryClient";
-import { ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getAllChannels } from "@/lib/channels";
-import { SUPPORTED_LOCALES, getDictionary, isValidLocale } from "@/lib/i18n";
-import { buildAlternates, buildDirectoryJsonLd, buildSocialMetadata, safeJsonLd } from "@/lib/seo";
+import {
+  SUPPORTED_LOCALES,
+  getDictionary,
+  pickLocalized,
+  isValidLocale,
+} from "@/lib/i18n";
+import {
+  buildAlternates,
+  buildDirectoryJsonLd,
+  buildSocialMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -37,55 +50,257 @@ export default async function DirectoryPage({ params }: Props) {
   if (!isValidLocale(locale)) notFound();
   const dict = getDictionary(locale);
   const channels = getAllChannels();
-  const metrics = dict.hero.metrics(
-    channels.length,
-    channels.filter((c) => c.audienceType === "real-customers").length,
-    channels.filter((c) => c.localeRegion !== "global-en").length,
-  );
+  const stats = getDirectoryStats(channels);
+  const {
+    hero: h,
+    howToRead: q,
+    zoom: z,
+    fieldNotes: f,
+    index,
+    verify: v,
+  } = dict.foldedMap;
+  const ptt = channels.find((c) => c.slug === "ptt-ios");
+  const name = ptt ? pickLocalized(ptt.name, locale) : "";
+  const fold = ptt && getChannelFoldIndex(ptt.slug, channels);
+  const map = { channels, locale, highlightSlug: ptt?.slug ?? "" };
   return (
-    <main id="main" className="mx-auto wrap">
+    <main id="main">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(buildDirectoryJsonLd(locale, channels)) }}
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd(buildDirectoryJsonLd(locale, channels)),
+        }}
       />
-      <header className="pt-4 pb-1 text-center sm:pt-11 sm:pb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-700">
-          <ShieldCheck size={15} />
-          {dict.hero.trustPill}
-        </span>
-        <h1 className="my-2 sm:my-3 text-[clamp(1.55rem,8.7vw,3.5rem)] leading-tight font-extrabold tracking-tight">
-          {dict.hero.title}
-          <span className="ml-[0.06em] inline-block size-[0.18em] rounded-full bg-orange-600 align-baseline">
-            <span className="sr-only">.</span>
-          </span>
-        </h1>
-        <p className="text-sm leading-relaxed text-balance text-stone-700 sm:text-lg">{dict.hero.subtitle}</p>
-        <p className="mt-2 sm:mt-3 text-[clamp(10px,2.95vw,14px)] font-medium text-stone-600 sm:text-sm">{metrics}</p>
-      </header>
-      {channels.some((c) => c.sampleData) ? (
-        <aside
-          role="note"
-          className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
-        >
+      {channels.some((c) => c.sampleData) && (
+        <aside role="note" className="wrap bg-amber-50">
           <strong>{dict.sampleNotice.title}</strong>
           {dict.format.colon}
           {dict.sampleNotice.body}
         </aside>
-      ) : null}
-
-      <Suspense
-        fallback={
-          <>
-            {/* Heights mirror DirectoryClient's presets, toolbar and result row to avoid layout shift. */}
-            <div aria-hidden="true" className="h-[52px] sm:h-28 md:h-[66px]" />
-            <div aria-hidden="true" className="toolbar h-[106px] lg:h-[66px]" />
-            <div aria-hidden="true" className="h-[52px]" />
-            <DirectoryGrid locale={locale} channels={channels} />
-          </>
-        }
-      >
-        <DirectoryClient channels={channels} locale={locale} />
-      </Suspense>
+      )}
+      <section id="map" className="hero">
+        <div className="wrap">
+          <div>
+            <span className="eyebrow">
+              <i />
+              {h.eyebrow(stats.total, stats.latestVerifiedDate)}
+            </span>
+            <h1>
+              {h.titleLine1}
+              <br />
+              {h.titleLine2Before}
+              <span className="hl">{h.titleHighlight}</span>
+              {h.titleLine2After}
+            </h1>
+            <p className="lead">{h.lead(stats.total)}</p>
+            <div className="cta">
+              <a href="#map-canvas" className="btn orange">
+                {h.ctaOpenMap}
+              </a>
+              {ptt && (
+                <a href="#zoom" className="btn ghost">
+                  {h.ctaInspectPtt}
+                </a>
+              )}
+            </div>
+            <div className="hero-proof">
+              {[
+                [stats.total, h.proofChannelsLabel, h.proofChannelsSub],
+                [
+                  stats.realCustomers,
+                  h.proofRealLabel,
+                  h.proofRealSub(stats.mixed, stats.builders),
+                ],
+                [stats.taiwan, h.proofTwLabel, h.proofTwSub],
+              ].map(([n, label, sub]) => (
+                <div key={label}>
+                  <b>{n}</b>
+                  <span>
+                    {label}
+                    <br />
+                    {sub}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mapbox" id="map-canvas">
+            <FoldedMapSvg {...map} variant="hero" interactive />
+            <FoldedMapLegend stats={stats} marker={name} locale={locale} />
+          </div>
+        </div>
+      </section>
+      <section className="blk qs">
+        <div className="wrap">
+          <SectionHead {...q} />
+          <div className="qgrid">
+            {q.cards.map(({ num, title, body }, i) => (
+              <article key={num} className={"q q" + (i + 1)}>
+                <div
+                  className="top"
+                  style={{
+                    backgroundImage:
+                      "url(/map-" + ["people", "sign", "note"][i] + ".svg)",
+                  }}
+                />
+                <div className="body">
+                  <div className="num">{num}</div>
+                  <h3>{title}</h3>
+                  <p>
+                    {typeof body === "string"
+                      ? body
+                      : body(stats.realCustomers, stats.mixed, stats.builders)}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      {ptt && (
+        <section id="zoom" className="blk zoom">
+          <div className="wrap">
+            <SectionHead {...z} heading={z.heading(name)} />
+            <div className="zoomgrid">
+              <div className="zoommap">
+                <FoldedMapSvg {...map} variant="mini" interactive={false} />
+                {fold && (
+                  <p className="note">
+                    {z.mapNote(
+                      dict.foldedMap.detail.crumbFold(
+                        fold,
+                        dict.enums.localeRegion[ptt.localeRegion].label,
+                      ),
+                      name,
+                    )}
+                  </p>
+                )}
+              </div>
+              <article className="place">
+                <div className="ph">
+                  <h3>{name}</h3>
+                  <Chips channel={ptt} locale={locale} />
+                </div>
+                <p className="sum">{pickLocalized(ptt.summary, locale)}</p>
+                <Rules channel={ptt} locale={locale} />
+                <div className="pf">
+                  <span>{z.verifiedMeta(ptt.lastVerifiedAt)}</span>
+                  <Link href={`/${locale}/channels/${ptt.slug}`} className="btn">
+                    {z.ctaFullRules}
+                  </Link>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
+      <section id="cases" className="blk cases">
+        <div className="wrap">
+          <SectionHead
+            {...f}
+            intro={f.intro(stats.withCaseStudy, stats.withoutCaseStudy)}
+          />
+          <div className="cgrid">
+            {f.featured.map((item) => {
+              const c = channels.find((c) => c.slug === item.slug);
+              const study = c?.caseStudies.find((s) => s.sourceUrl);
+              if (!c || !study) return null;
+              return (
+                <article key={item.slug} className="case">
+                  <div className="stamp">
+                    <span>
+                      {pickLocalized(c.name, locale)} ·{" "}
+                      {dict.enums.audienceType[c.audienceType].label}
+                    </span>
+                    <span className="src">{f.sourcedBadge}</span>
+                  </div>
+                  <h3 className="big">
+                    {item.headlineBefore}
+                    {!item.headlineAfter && <br />}
+                    <em>{item.headlineHighlight}</em>
+                    {item.headlineAfter}
+                  </h3>
+                  <p>{pickLocalized(study.summary, locale)}</p>
+                  <div className="cf">
+                    <a
+                      href={study.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      ↗ {item.sourceHost}
+                    </a>
+                    <Link href={`/${locale}/channels/${c.slug}`}>
+                      {f.ctaInspectPlot}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      <section id="dir" className="blk dir">
+        <div className="wrap">
+          <SectionHead
+            kicker={index.kicker}
+            heading={index.heading(stats.total)}
+          />
+          <Suspense
+            fallback={<DirectoryGrid locale={locale} channels={channels} />}
+          >
+            <DirectoryClient locale={locale} channels={channels} />
+          </Suspense>
+        </div>
+      </section>
+      <section className="blk verify" id="verify">
+        <div className="wrap">
+          <div className="vgrid">
+            <div>
+              <div className="kicker">
+                <i />
+                {v.kicker}
+              </div>
+              <h2>{v.heading}</h2>
+              <p className="mt-4 leading-7 text-stone-700">{v.body}</p>
+            </div>
+            <div className="vlist">
+              {[
+                [stats.latestVerifiedDate, v.statVerifiedSub],
+                [stats.withCaseStudy, v.statSourcedSub],
+                [stats.withoutCaseStudy, v.statUnsourcedSub],
+                [stats.taiwan + " / " + stats.globalEn, v.statRegionSub],
+              ].map(([value, label]) => (
+                <div className="v" key={label}>
+                  <b>{value}</b>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+  );
+}
+function SectionHead({
+  kicker,
+  heading,
+  intro,
+}: {
+  kicker: string;
+  heading: string;
+  intro?: string;
+}) {
+  return (
+    <div className="sec-head">
+      <div>
+        <div className="kicker">
+          <i />
+          {kicker}
+        </div>
+        <h2>{heading}</h2>
+      </div>
+      {intro && <p>{intro}</p>}
+    </div>
   );
 }

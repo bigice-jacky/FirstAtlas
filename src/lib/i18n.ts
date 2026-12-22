@@ -73,6 +73,8 @@ export interface Dictionary {
     /** Concise newsletter button text shown beside the envelope icon on mobile (< sm). */
     newsletterShort: string;
     switchLanguage: string;
+    pageSections: string;
+    mobileSections: string;
     languageName: string;
     skipToContent: string;
   };
@@ -305,7 +307,7 @@ export interface FoldedMapCopy {
     kicker: string;
     heading: (channelName: string) => string;
     intro: string;
-    mapNote: (channelName: string) => string;
+    mapNote: (foldLabel: string, channelName: string) => string;
     ctaFullRules: string;
     verifiedMeta: (date: string) => string;
   };
@@ -414,7 +416,7 @@ const foldedMapZhHant: FoldedMapCopy = {
     kicker: "放大一塊地 · ZOOM IN",
     heading: (channelName) => `翻開其中一塊：${channelName}`,
     intro: "地圖上的 ◎ 標記。點任何一塊地，就會翻到這個通路的完整規則、防刪文寫法和實戰案例。",
-    mapNote: (channelName) => `第 1 摺 · 台灣／繁中 ｜ ◎ ${channelName}`,
+    mapNote: (foldLabel, channelName) => `${foldLabel} ｜ ◎ ${channelName}`,
     ctaFullRules: "看完整規則與避雷清單 →",
     verifiedMeta: (date) => `最後驗證 ${date}`,
   },
@@ -499,7 +501,7 @@ const foldedMapEn: FoldedMapCopy = {
   nav: { foldedMap: "Folded map", zoomIn: "Zoom in", fieldNotes: "Field notes", allChannels: "All channels", menuLabel: "Menu" },
   hero: {
     eyebrow: (total, latestDate) =>
-      latestDate ? `Folded map · ${total} channels · Verified through ${latestDate}` : `Folded map · ${total} channels`,
+      latestDate ? `Folded map · ${total} channels · Verified ${latestDate}` : `Folded map · ${total} channels`,
     titleLine1: "Where on the map",
     titleLine2Before: "are your ",
     titleHighlight: "first users",
@@ -549,7 +551,7 @@ const foldedMapEn: FoldedMapCopy = {
     kicker: "ZOOM IN",
     heading: (channelName) => `Unfold one plot: ${channelName}`,
     intro: "It's the ◎ on the map. Click any plot to flip to that channel's full rules, anti-removal tips and case studies.",
-    mapNote: (channelName) => `Fold 1 · Taiwan / zh-Hant | ◎ ${channelName}`,
+    mapNote: (foldLabel, channelName) => `${foldLabel} | ◎ ${channelName}`,
     ctaFullRules: "Full rules & posting checklist →",
     verifiedMeta: (date) => `Last verified ${date}`,
   },
@@ -647,6 +649,8 @@ const zhHant: Dictionary = {
     newsletter: "訂閱電子報",
     newsletterShort: "週報",
     switchLanguage: "切換語言",
+    pageSections: "頁面區塊導覽",
+    mobileSections: "行動版頁面區塊導覽",
     languageName: "繁體中文",
     skipToContent: "跳到主要內容",
   },
@@ -890,6 +894,8 @@ const en: Dictionary = {
     newsletter: "Newsletter",
     newsletterShort: "Weekly",
     switchLanguage: "Switch language",
+    pageSections: "Page sections",
+    mobileSections: "Mobile page sections",
     languageName: "English",
     skipToContent: "Skip to main content",
   },

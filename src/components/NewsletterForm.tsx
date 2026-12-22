@@ -11,17 +11,21 @@ export default function NewsletterForm({
 }: {
   locale: Locale;
   source: string;
-  variant?: "light" | "dark" | "compact";
+  variant?: "light" | "dark" | "compact" | "planb";
 }) {
   const inputId = useId();
   const feedbackId = useId();
   const t = getDictionary(locale).newsletter;
-  const [state, setState] = useState<keyof typeof t.status | "idle" | "loading">("idle");
-  const error = state === "invalidEmail" || state === "error" || state === "network";
+  const [state, setState] = useState<
+    keyof typeof t.status | "idle" | "loading"
+  >("idle");
+  const error =
+    state === "invalidEmail" || state === "error" || state === "network";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = String(new FormData(event.currentTarget).get("email")).trim();
-    if (!z.email().max(254).safeParse(email).success) return setState("invalidEmail");
+    if (!z.email().max(254).safeParse(email).success)
+      return setState("invalidEmail");
     setState("loading");
     try {
       const response = await fetch("/api/newsletter/subscribe", {
@@ -44,11 +48,23 @@ export default function NewsletterForm({
     }
   }
   return (
-    <form className={variant === "dark" ? "dark-form" : undefined} noValidate onSubmit={submit}>
+    <form
+      className={variant === "dark" ? "dark-form" : undefined}
+      noValidate
+      onSubmit={submit}
+    >
       <label htmlFor={inputId} className="sr-only">
         {t.emailLabel}
       </label>
-      <div className={variant === "compact" ? "grid gap-2" : "grid gap-2 sm:flex"}>
+      <div
+        className={
+          variant === "planb"
+            ? "form"
+            : variant === "compact"
+              ? "grid gap-2"
+              : "grid gap-2 sm:flex"
+        }
+      >
         <input
           id={inputId}
           type="email"
@@ -60,15 +76,26 @@ export default function NewsletterForm({
           aria-describedby={feedbackId}
           readOnly={state === "loading"}
           onChange={() => setState("idle")}
-          className="min-w-0 flex-1 w-full rounded-lg border border-stone-300 px-3 py-2"
+          className={
+            variant === "planb"
+              ? "inp"
+              : "min-w-0 flex-1 w-full border border-stone-300 px-3 py-2"
+          }
         />
-        <button className="primary bg-orange-600" disabled={state === "loading"}>
+        <button
+          className={variant === "planb" ? "go" : "btn orange"}
+          disabled={state === "loading"}
+        >
           {state === "loading" ? t.submitting : t.submit}
         </button>
       </div>
       <div id={feedbackId} className="text-sm [&>p:not(:empty)]:mt-2">
         <p role="status" aria-live="polite" className="text-emerald-800">
-          {error || state === "idle" ? "" : state === "loading" ? t.submitting : t.status[state]}
+          {error || state === "idle"
+            ? ""
+            : state === "loading"
+              ? t.submitting
+              : t.status[state]}
         </p>
         {error && (
           <p role="alert" className="text-rose-800">
