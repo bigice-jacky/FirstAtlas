@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Layers, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { getDictionary, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n";
 
 function Languages({ locale }: { locale: Locale }) {
@@ -42,7 +42,15 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           href={"/" + locale}
           className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-2xl"
         >
-          <Layers className="text-orange-600" strokeWidth={3} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Static SVG needs no image optimization. */}
+          <img
+            src="/brand/firstatlas-icon-light.svg"
+            alt=""
+            aria-hidden="true"
+            width={32}
+            height={32}
+            className="shrink-0 size-7 sm:size-8"
+          />
           <span>
             {site.brand}
             {locale === "zh-Hant" && (

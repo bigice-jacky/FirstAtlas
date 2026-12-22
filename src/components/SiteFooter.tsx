@@ -24,7 +24,18 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <NewsletterForm locale={locale} source="footer" />
       </section>
       <div className="flex flex-wrap items-center gap-4 py-7 text-sm text-zinc-600">
-        <strong className="text-zinc-950">{t.site.brand}</strong>
+        <strong className="flex items-center gap-1.5 text-zinc-950">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Static SVG needs no image optimization. */}
+          <img
+            src="/brand/firstatlas-icon-light.svg"
+            alt=""
+            aria-hidden="true"
+            width={20}
+            height={20}
+            className="shrink-0 size-5"
+          />
+          {t.site.brand}
+        </strong>
         <p className="mr-auto">{t.footer.disclaimer}</p>
         <a href="/llms.txt">llms.txt</a>
         <a href="/sitemap.xml">sitemap.xml</a>
