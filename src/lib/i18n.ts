@@ -67,7 +67,25 @@ export interface Dictionary {
     description: string;
   };
   nav: { directory: string; about: string; newsletter: string; switchLanguage: string; languageName: string; skipToContent: string };
-  hero: { eyebrow: string; title: string; subtitle: string; primaryCta: string; secondaryCta: string; stats: { channels: string; lastUpdated: string } };
+  hero: {
+    eyebrow: string;
+    title: string;
+    /** Concise one-to-two line subtitle under the hero title. */
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    stats: { channels: string; lastUpdated: string };
+    /** Small pill above/beside the hero title. */
+    trustPill: string;
+    /** One-line metrics strip, e.g. "38 verified channels · 20 real-customer · 15 Taiwan / zh-Hant". */
+    metrics: (total: number, realCustomers: number, twCount: number) => string;
+    /** Individual labels for rendering the metrics as separate number + label items. */
+    metricLabels: { total: string; realCustomers: string; twCount: string };
+    quickStart: {
+      label: string;
+      chips: { taiwanRealCustomers: string; mobileApp: string; saasAi: string; freeOnly: string };
+    };
+  };
   sampleNotice: { title: string; body: string; badge: string };
   enums: {
     audienceType: EnumCopy<AudienceType>;
@@ -94,9 +112,34 @@ export interface Dictionary {
     hideFilters: string;
     resultsCount: (count: number) => string;
     activeFilters: string;
+    /** Label of the "All" option in the audience segmented control. */
+    all: string;
+    clearSearch: string;
+    /** "Showing {shown} of {total} channels" result count. */
+    resultSummary: (shown: number, total: number) => string;
+    advanced: {
+      /** Visible text of the advanced filters toggle button. */
+      toggle: string;
+      /** Accessible label for the toggle when the panel is closed. */
+      open: string;
+      /** Accessible label for the toggle when the panel is open. */
+      close: string;
+      /** Accessible label for the active advanced-filter count badge. */
+      activeCount: (count: number) => string;
+    };
   };
   emptyState: { title: string; body: string; reset: string };
-  card: { viewDetails: string; lastVerified: string; visitChannel: string; sampleBadge: string };
+  card: {
+    viewDetails: string;
+    lastVerified: string;
+    visitChannel: string;
+    sampleBadge: string;
+    caseStudyBadge: string;
+    /** Accessible label for the "+N" overflow pill of product types. */
+    moreProductTypes: (count: number) => string;
+  };
+  /** Labels of FreshnessBadge (fresh = verified within the last 90 days). */
+  freshness: { fresh: string; stale: string };
   channel: {
     backToDirectory: string;
     overview: string;
@@ -115,6 +158,33 @@ export interface Dictionary {
     lastVerified: string;
     visitChannel: string;
     relatedChannels: string;
+    suitableProductTypes: string;
+    /** Button linking to a case study's source URL. */
+    readCaseSource: string;
+    quickSpecs: {
+      heading: string;
+      audience: string;
+      promoFriendliness: string;
+      pricing: string;
+      localeRegion: string;
+      lastVerified: string;
+    };
+    copyChecklist: {
+      button: string;
+      copied: string;
+      failed: string;
+    };
+    /** Headings used when building the plain-text checklist copied to the clipboard. */
+    checklistText: {
+      title: (name: string) => string;
+      channelLine: (name: string, url: string) => string;
+      promoRules: string;
+      antiRemoval: string;
+      guidance: string;
+      dos: string;
+      donts: string;
+      attribution: string;
+    };
     faq: {
       whoIsItFor: (name: string) => string;
       canIPromote: (name: string) => string;
@@ -130,8 +200,18 @@ export interface Dictionary {
     submitting: string;
     privacy: string;
     status: { subscribed: string; alreadySubscribed: string; invalidEmail: string; error: string; network: string };
+    /** Dark newsletter banner (directory + footer). */
+    banner: { eyebrow: string; headline: string; subcopy: string };
   };
-  footer: { about: string; disclaimer: string; dataNotice: string; llmsTxt: string; sitemap: string; copyright: (year: number) => string };
+  footer: {
+    about: string;
+    disclaimer: string;
+    dataNotice: string;
+    llmsTxt: string;
+    sitemap: string;
+    copyright: (year: number) => string;
+    howWeVerify: { heading: string; body: string };
+  };
   seo: {
     directoryTitle: string;
     directoryDescription: string;
@@ -164,11 +244,23 @@ const zhHant: Dictionary = {
   hero: {
     eyebrow: "給獨立開發者的上線推廣地圖",
     title: "找到你的第一批用戶",
-    subtitle:
-      "我們依照「受眾是真實客戶還是開發者同行」、產品類型、地區與宣傳友善度整理每個通路，並寫清楚版規與避雷技巧，讓你第一篇宣傳文就不踩線。",
+    subtitle: "依受眾與產品類型找到合適的推廣通路，掌握發文規則與避雷技巧。",
     primaryCta: "開始瀏覽通路",
     secondaryCta: "訂閱每週更新",
     stats: { channels: "個通路", lastUpdated: "最近更新" },
+    trustPill: "2026 實測驗證 · 拒收開發者自嗨清單",
+    metrics: (total, realCustomers, twCount) =>
+      `${total} 個實測通路 · ${realCustomers} 個純真實客戶 · ${twCount} 個台灣繁中`,
+    metricLabels: { total: "實測通路", realCustomers: "純真實客戶", twCount: "台灣繁中" },
+    quickStart: {
+      label: "快速開始",
+      chips: {
+        taiwanRealCustomers: "找台灣繁中真實客戶",
+        mobileApp: "推廣 Mobile App",
+        saasAi: "推廣 SaaS／AI 工具",
+        freeOnly: "只看免費通路",
+      },
+    },
   },
   sampleNotice: {
     title: "示範資料",
@@ -231,7 +323,7 @@ const zhHant: Dictionary = {
   filters: {
     heading: "篩選通路",
     searchLabel: "搜尋",
-    searchPlaceholder: "搜尋通路、規則或標籤，例如：Reddit、B2B、Show HN",
+    searchPlaceholder: "搜尋通路、規則或標籤…",
     audienceType: "受眾類型",
     platform: "平台",
     productType: "產品類型",
@@ -245,6 +337,15 @@ const zhHant: Dictionary = {
     hideFilters: "隱藏篩選",
     resultsCount: (count) => `共 ${count} 個通路`,
     activeFilters: "已套用的篩選",
+    all: "全部",
+    clearSearch: "清除搜尋",
+    resultSummary: (shown, total) => `顯示 ${shown} / ${total} 個通路`,
+    advanced: {
+      toggle: "篩選",
+      open: "展開進階篩選",
+      close: "收合進階篩選",
+      activeCount: (count) => `已套用 ${count} 個進階篩選`,
+    },
   },
   emptyState: {
     title: "找不到符合條件的通路",
@@ -256,7 +357,10 @@ const zhHant: Dictionary = {
     lastVerified: "最後驗證",
     visitChannel: "前往通路",
     sampleBadge: "示範資料",
+    caseStudyBadge: "含實戰案例",
+    moreProductTypes: (count) => `另外 ${count} 種產品類型`,
   },
+  freshness: { fresh: "90 天內已驗證", stale: "已超過 90 天" },
   channel: {
     backToDirectory: "← 回到通路目錄",
     overview: "通路概覽",
@@ -275,6 +379,31 @@ const zhHant: Dictionary = {
     lastVerified: "最後驗證日期",
     visitChannel: "前往這個通路",
     relatedChannels: "相關通路",
+    suitableProductTypes: "適合的產品類型",
+    readCaseSource: "查看案例來源",
+    quickSpecs: {
+      heading: "通路速覽",
+      audience: "受眾類型",
+      promoFriendliness: "宣傳友善度",
+      pricing: "費用",
+      localeRegion: "地區／語言",
+      lastVerified: "最後驗證日期",
+    },
+    copyChecklist: {
+      button: "複製發文避雷清單",
+      copied: "已複製 ✓",
+      failed: "複製失敗，請手動選取",
+    },
+    checklistText: {
+      title: (name) => `${name} 發文避雷清單`,
+      channelLine: (name, url) => `通路：${name}（${url}）`,
+      promoRules: "宣傳規則",
+      antiRemoval: "避免被刪文",
+      guidance: "發文建議",
+      dos: "建議這樣做",
+      donts: "千萬別這樣做",
+      attribution: "來源：FirstAtlas",
+    },
     faq: {
       whoIsItFor: (name) => `${name} 的主要受眾是誰？`,
       canIPromote: (name) => `可以在 ${name} 宣傳自己的產品嗎？`,
@@ -296,6 +425,11 @@ const zhHant: Dictionary = {
       error: "訂閱時發生錯誤，請稍後再試。",
       network: "網路連線異常，請確認連線後再試一次。",
     },
+    banner: {
+      eyebrow: "FirstAtlas 週報",
+      headline: "每週 3 個實測帶出真實用戶的通路＋不踩雷發文範本",
+      subcopy: "每週一封，隨時可退訂。",
+    },
   },
   footer: {
     about: "由獨立開發者為獨立開發者整理的推廣通路目錄。",
@@ -304,6 +438,10 @@ const zhHant: Dictionary = {
     llmsTxt: "給 AI 助理的 llms.txt",
     sitemap: "網站地圖",
     copyright: (year) => `© ${year} FirstAtlas 首批用戶通路圖鑑`,
+    howWeVerify: {
+      heading: "我們如何驗證通路",
+      body: "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+    },
   },
   seo: {
     directoryTitle: "FirstAtlas 首批用戶通路圖鑑｜獨立開發者推廣通路目錄",
@@ -338,11 +476,23 @@ const en: Dictionary = {
   hero: {
     eyebrow: "A launch map for indie developers",
     title: "Find your first users",
-    subtitle:
-      "Every channel is tagged by who is really there (customers vs. fellow builders), product fit, region and how promo-friendly it is — plus the house rules and removal pitfalls, so your first post doesn't get nuked.",
+    subtitle: "Find where your real customers are, and learn each channel's promo rules before you post.",
     primaryCta: "Browse channels",
     secondaryCta: "Get weekly updates",
     stats: { channels: "channels", lastUpdated: "Last updated" },
+    trustPill: "Verified for 2026 · Skip builder echo chambers",
+    metrics: (total, realCustomers, twCount) =>
+      `${total} verified channels · ${realCustomers} real-customer · ${twCount} Taiwan / zh-Hant`,
+    metricLabels: { total: "Verified channels", realCustomers: "Real-customer", twCount: "Taiwan / zh-Hant" },
+    quickStart: {
+      label: "Quick start",
+      chips: {
+        taiwanRealCustomers: "Taiwan real customers",
+        mobileApp: "Promote Mobile App",
+        saasAi: "SaaS & AI tools",
+        freeOnly: "Free channels only",
+      },
+    },
   },
   sampleNotice: {
     title: "Sample data",
@@ -405,7 +555,7 @@ const en: Dictionary = {
   filters: {
     heading: "Filter channels",
     searchLabel: "Search",
-    searchPlaceholder: "Search channels, rules or tags — e.g. Reddit, B2B, Show HN",
+    searchPlaceholder: "Search channels, rules or tags…",
     audienceType: "Audience",
     platform: "Platform",
     productType: "Product type",
@@ -419,6 +569,15 @@ const en: Dictionary = {
     hideFilters: "Hide filters",
     resultsCount: (count) => `${count} ${count === 1 ? "channel" : "channels"}`,
     activeFilters: "Active filters",
+    all: "All",
+    clearSearch: "Clear search",
+    resultSummary: (shown, total) => `Showing ${shown} of ${total} ${total === 1 ? "channel" : "channels"}`,
+    advanced: {
+      toggle: "Filters",
+      open: "Show advanced filters",
+      close: "Hide advanced filters",
+      activeCount: (count) => `${count} advanced ${count === 1 ? "filter" : "filters"} applied`,
+    },
   },
   emptyState: {
     title: "No channels match your filters",
@@ -430,7 +589,10 @@ const en: Dictionary = {
     lastVerified: "Last verified",
     visitChannel: "Visit channel",
     sampleBadge: "Sample data",
+    caseStudyBadge: "Case study",
+    moreProductTypes: (count) => `${count} more product ${count === 1 ? "type" : "types"}`,
   },
+  freshness: { fresh: "Within 90 days", stale: "Over 90 days ago" },
   channel: {
     backToDirectory: "← Back to directory",
     overview: "Overview",
@@ -449,6 +611,31 @@ const en: Dictionary = {
     lastVerified: "Last verified",
     visitChannel: "Visit this channel",
     relatedChannels: "Related channels",
+    suitableProductTypes: "Suitable product types",
+    readCaseSource: "Read source",
+    quickSpecs: {
+      heading: "Channel at a glance",
+      audience: "Audience",
+      promoFriendliness: "Promo friendliness",
+      pricing: "Cost",
+      localeRegion: "Region / language",
+      lastVerified: "Last verified",
+    },
+    copyChecklist: {
+      button: "Copy anti-ban checklist",
+      copied: "Copied ✓",
+      failed: "Copy failed, please select manually",
+    },
+    checklistText: {
+      title: (name) => `${name} anti-ban checklist`,
+      channelLine: (name, url) => `Channel: ${name} (${url})`,
+      promoRules: "Promotion rules",
+      antiRemoval: "Avoid getting removed",
+      guidance: "Posting tips",
+      dos: "Do",
+      donts: "Don't",
+      attribution: "Source: FirstAtlas",
+    },
     faq: {
       whoIsItFor: (name) => `Who is the main audience on ${name}?`,
       canIPromote: (name) => `Can I promote my own product on ${name}?`,
@@ -470,6 +657,11 @@ const en: Dictionary = {
       error: "Something went wrong. Please try again later.",
       network: "Network error. Check your connection and try again.",
     },
+    banner: {
+      eyebrow: "FirstAtlas weekly",
+      headline: "3 tested channels that bring real users + anti-ban post templates every week",
+      subcopy: "One email a week. Unsubscribe anytime.",
+    },
   },
   footer: {
     about: "A distribution-channel directory by indie developers, for indie developers.",
@@ -478,6 +670,10 @@ const en: Dictionary = {
     llmsTxt: "llms.txt for AI assistants",
     sitemap: "Sitemap",
     copyright: (year) => `© ${year} FirstAtlas`,
+    howWeVerify: {
+      heading: "How we verify channels",
+      body: "We check promotion rules manually or with automated tools and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
+    },
   },
   seo: {
     directoryTitle: "FirstAtlas — Distribution Channels for Indie Developers",

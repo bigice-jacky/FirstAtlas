@@ -130,3 +130,239 @@ describe("FirstAtlas branding", () => {
     expect(getDictionary(locale).filters.clearAll).toBe(locale === "en" ? "Clear all filters" : "清除全部篩選");
   });
 });
+
+/* -------------------------------------------------------------------------- */
+/*                      Redesign copy (TON-10 part A)                         */
+/* -------------------------------------------------------------------------- */
+
+/** Recursively maps a value to its key shape; functions become "fn", strings "str". */
+function shape(value: unknown): unknown {
+  if (typeof value === "function") return "fn";
+  if (typeof value === "string") return "str";
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((k) => [k, shape((value as Record<string, unknown>)[k])]),
+    );
+  }
+  return typeof value;
+}
+
+describe("redesign copy", () => {
+  const zh = getDictionary("zh-Hant");
+  const en = getDictionary("en");
+
+  it("both dictionaries have identical key shapes", () => {
+    expect(shape(zh)).toEqual(shape(en));
+  });
+
+  it.each([
+    ["hero", (d: ReturnType<typeof getDictionary>) => d.hero],
+    ["filters", (d: ReturnType<typeof getDictionary>) => d.filters],
+    ["card", (d: ReturnType<typeof getDictionary>) => d.card],
+    ["freshness", (d: ReturnType<typeof getDictionary>) => d.freshness],
+    ["channel", (d: ReturnType<typeof getDictionary>) => d.channel],
+    ["newsletter", (d: ReturnType<typeof getDictionary>) => d.newsletter],
+    ["footer", (d: ReturnType<typeof getDictionary>) => d.footer],
+  ])("%s section has identical key shapes in both locales", (_name, pick) => {
+    expect(shape(pick(zh))).toEqual(shape(pick(en)));
+  });
+
+  it.each(SUPPORTED_LOCALES)("%s new string values are non-empty", (locale) => {
+    const d = getDictionary(locale);
+    const strings = [
+      d.hero.subtitle,
+      d.hero.trustPill,
+      ...Object.values(d.hero.metricLabels),
+      d.hero.quickStart.label,
+      ...Object.values(d.hero.quickStart.chips),
+      d.filters.all,
+      d.filters.clearSearch,
+      d.filters.searchPlaceholder,
+      d.filters.advanced.toggle,
+      d.filters.advanced.open,
+      d.filters.advanced.close,
+      d.card.caseStudyBadge,
+      d.freshness.fresh,
+      d.freshness.stale,
+      d.channel.suitableProductTypes,
+      d.channel.readCaseSource,
+      ...Object.values(d.channel.quickSpecs),
+      ...Object.values(d.channel.copyChecklist),
+      d.channel.checklistText.promoRules,
+      d.channel.checklistText.antiRemoval,
+      d.channel.checklistText.guidance,
+      d.channel.checklistText.dos,
+      d.channel.checklistText.donts,
+      d.channel.checklistText.attribution,
+      ...Object.values(d.newsletter.banner),
+      d.footer.howWeVerify.heading,
+      d.footer.howWeVerify.body,
+      d.nav.switchLanguage,
+    ];
+    for (const s of strings) expect(s.trim()).toBeTruthy();
+  });
+
+  it("hero copy matches the spec (zh-Hant)", () => {
+    expect(zh.hero.trustPill).toBe("2026 實測驗證 · 拒收開發者自嗨清單");
+    expect(zh.hero.subtitle).toBe("依受眾與產品類型找到合適的推廣通路，掌握發文規則與避雷技巧。");
+    expect(zh.hero.quickStart.label).toBe("快速開始");
+    expect(zh.hero.quickStart.chips).toEqual({
+      taiwanRealCustomers: "找台灣繁中真實客戶",
+      mobileApp: "推廣 Mobile App",
+      saasAi: "推廣 SaaS／AI 工具",
+      freeOnly: "只看免費通路",
+    });
+  });
+
+  it("hero copy matches the spec (en)", () => {
+    expect(en.hero.trustPill).toBe("Verified for 2026 · Skip builder echo chambers");
+    expect(en.hero.subtitle).toBe(
+      "Find where your real customers are, and learn each channel's promo rules before you post.",
+    );
+    expect(en.hero.quickStart.label).toBe("Quick start");
+    expect(en.hero.quickStart.chips).toEqual({
+      taiwanRealCustomers: "Taiwan real customers",
+      mobileApp: "Promote Mobile App",
+      saasAi: "SaaS & AI tools",
+      freeOnly: "Free channels only",
+    });
+  });
+
+  it("hero subtitle stays concise", () => {
+    expect(zh.hero.subtitle.length).toBeLessThanOrEqual(60);
+    expect(en.hero.subtitle.length).toBeLessThanOrEqual(120);
+  });
+
+  it("metrics strip interpolates the three numbers", () => {
+    expect(zh.hero.metrics(38, 20, 15)).toBe("38 個實測通路 · 20 個純真實客戶 · 15 個台灣繁中");
+    expect(en.hero.metrics(38, 20, 15)).toBe("38 verified channels · 20 real-customer · 15 Taiwan / zh-Hant");
+    expect(zh.hero.metrics(0, 0, 0)).toBe("0 個實測通路 · 0 個純真實客戶 · 0 個台灣繁中");
+    expect(en.hero.metrics(1, 2, 3)).toBe("1 verified channels · 2 real-customer · 3 Taiwan / zh-Hant");
+  });
+
+  it("filter copy matches the spec", () => {
+    expect(zh.filters.advanced.toggle).toBe("篩選");
+    expect(en.filters.advanced.toggle).toBe("Filters");
+    expect(zh.filters.all).toBe("全部");
+    expect(en.filters.all).toBe("All");
+    expect(zh.filters.clearSearch).toBe("清除搜尋");
+    expect(en.filters.clearSearch).toBe("Clear search");
+    expect(zh.filters.searchPlaceholder).toBe("搜尋通路、規則或標籤…");
+    expect(en.filters.searchPlaceholder).toBe("Search channels, rules or tags…");
+    expect(zh.filters.advanced.open).not.toBe(zh.filters.advanced.close);
+    expect(en.filters.advanced.open).not.toBe(en.filters.advanced.close);
+  });
+
+  it("advanced-filter count badge label interpolates the count", () => {
+    expect(zh.filters.advanced.activeCount(3)).toBe("已套用 3 個進階篩選");
+    expect(en.filters.advanced.activeCount(3)).toBe("3 advanced filters applied");
+    expect(en.filters.advanced.activeCount(1)).toBe("1 advanced filter applied");
+  });
+
+  it("result summary interpolates shown and total", () => {
+    expect(zh.filters.resultSummary(5, 38)).toBe("顯示 5 / 38 個通路");
+    expect(en.filters.resultSummary(5, 38)).toBe("Showing 5 of 38 channels");
+    expect(zh.filters.resultSummary(0, 12)).toBe("顯示 0 / 12 個通路");
+    expect(en.filters.resultSummary(0, 1)).toBe("Showing 0 of 1 channel");
+    expect(en.filters.resultSummary(1, 38)).toBe("Showing 1 of 38 channels");
+    expect(en.filters.resultSummary(38, 38)).toBe("Showing 38 of 38 channels");
+  });
+
+  it("card copy matches the spec", () => {
+    expect(zh.card.caseStudyBadge).toBe("含實戰案例");
+    expect(en.card.caseStudyBadge).toBe("Case study");
+    expect(zh.card.moreProductTypes(2)).toBe("另外 2 種產品類型");
+    expect(en.card.moreProductTypes(2)).toBe("2 more product types");
+    expect(en.card.moreProductTypes(1)).toBe("1 more product type");
+  });
+
+  it("freshness labels match the 90-day FreshnessBadge behaviour", () => {
+    expect(zh.freshness).toEqual({ fresh: "90 天內已驗證", stale: "已超過 90 天" });
+    expect(en.freshness).toEqual({ fresh: "Within 90 days", stale: "Over 90 days ago" });
+  });
+
+  it("detail page copy matches the spec", () => {
+    expect(zh.channel.visitChannel).toBe("前往這個通路");
+    expect(en.channel.visitChannel).toBe("Visit this channel");
+    expect(zh.channel.quickSpecs.heading).toBe("通路速覽");
+    expect(en.channel.quickSpecs.heading).toBe("Channel at a glance");
+    expect(zh.channel.copyChecklist).toEqual({
+      button: "複製發文避雷清單",
+      copied: "已複製 ✓",
+      failed: "複製失敗，請手動選取",
+    });
+    expect(en.channel.copyChecklist).toEqual({
+      button: "Copy anti-ban checklist",
+      copied: "Copied ✓",
+      failed: "Copy failed, please select manually",
+    });
+    expect(zh.channel.readCaseSource).toBe("查看案例來源");
+    expect(en.channel.readCaseSource).toBe("Read source");
+    // Existing section headings are kept.
+    expect(zh.channel.promoRules).toBe("宣傳規則");
+    expect(zh.channel.antiRemoval).toBe("避免被刪文");
+    expect(zh.channel.caseStudies).toBe("案例");
+    expect(en.channel.promoRules).toBe("Promotion rules");
+    expect(en.channel.antiRemoval).toBe("Avoid getting removed");
+    expect(en.channel.caseStudies).toBe("Case studies");
+  });
+
+  it("quick specs row labels reuse the existing filter labels", () => {
+    for (const d of [zh, en]) {
+      expect(d.channel.quickSpecs.audience).toBe(d.filters.audienceType);
+      expect(d.channel.quickSpecs.promoFriendliness).toBe(d.filters.promoFriendliness);
+      expect(d.channel.quickSpecs.pricing).toBe(d.filters.pricing);
+      expect(d.channel.quickSpecs.localeRegion).toBe(d.filters.localeRegion);
+      expect(d.channel.quickSpecs.lastVerified).toBe(d.channel.lastVerified);
+    }
+  });
+
+  it("checklist plain-text helpers interpolate and attribute FirstAtlas", () => {
+    expect(zh.channel.checklistText.title("Reddit")).toBe("Reddit 發文避雷清單");
+    expect(en.channel.checklistText.title("Reddit")).toBe("Reddit anti-ban checklist");
+    expect(zh.channel.checklistText.channelLine("PTT", "https://www.ptt.cc")).toBe("通路：PTT（https://www.ptt.cc）");
+    expect(en.channel.checklistText.channelLine("PTT", "https://www.ptt.cc")).toBe("Channel: PTT (https://www.ptt.cc)");
+    expect(zh.channel.checklistText.attribution).toBe("來源：FirstAtlas");
+    expect(en.channel.checklistText.attribution).toBe("Source: FirstAtlas");
+    for (const d of [zh, en]) {
+      expect(d.channel.checklistText.promoRules).toBe(d.channel.promoRules);
+      expect(d.channel.checklistText.antiRemoval).toBe(d.channel.antiRemoval);
+      expect(d.channel.checklistText.guidance).toBe(d.channel.guidance);
+      expect(d.channel.checklistText.dos).toBe(d.channel.dos);
+      expect(d.channel.checklistText.donts).toBe(d.channel.donts);
+    }
+  });
+
+  it("newsletter banner copy matches the spec", () => {
+    expect(zh.newsletter.banner).toEqual({
+      eyebrow: "FirstAtlas 週報",
+      headline: "每週 3 個實測帶出真實用戶的通路＋不踩雷發文範本",
+      subcopy: "每週一封，隨時可退訂。",
+    });
+    expect(en.newsletter.banner).toEqual({
+      eyebrow: "FirstAtlas weekly",
+      headline: "3 tested channels that bring real users + anti-ban post templates every week",
+      subcopy: "One email a week. Unsubscribe anytime.",
+    });
+  });
+
+  it("footer verification note matches the spec and the 90-day freshness rule", () => {
+    expect(zh.footer.howWeVerify.heading).toBe("我們如何驗證通路");
+    expect(en.footer.howWeVerify.heading).toBe("How we verify channels");
+    expect(zh.footer.howWeVerify.body).toBe(
+      "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+    );
+    expect(en.footer.howWeVerify.body).toBe(
+      "We check promotion rules manually or with automated tools and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
+    );
+  });
+
+  it.each(SUPPORTED_LOCALES)("%s redesign copy contains no legacy brand names", (locale) => {
+    const d = getDictionary(locale);
+    for (const s of [d.newsletter.banner.eyebrow, d.newsletter.banner.headline, d.channel.checklistText.attribution]) {
+      expect(s).not.toMatch(/First[ -]Users|第一批用戶目錄/);
+    }
+  });
+});
