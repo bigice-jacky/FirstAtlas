@@ -85,7 +85,7 @@ function MapView({
         const rows = Math.max(9, folds[i].length),
           rh = (0.93 - (rows - 1) * 0.014) / rows;
         return (
-          <g key={i}>
+          <g key={i} data-fold={i + 1}>
             <polygon
               points={rect()}
               fill={i ? "#FFFFFF" : "#FFF7ED"}
@@ -145,6 +145,7 @@ function MapView({
                       </text>
                       {sourced && (
                         <polygon
+                          data-case-mark="true"
                           points={rect(
                             0.905,
                             v + rh * 0.32,

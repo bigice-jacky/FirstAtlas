@@ -136,3 +136,13 @@ Cross-bot review spec approved by ice big (copy/trust, EN navbar, cards, detail 
   - Verification: import 27 unchanged, validate 27/27, typecheck, lint, build PASS; unit 280/280; Playwright e2e 260 passed, 6 skipped (viewport-specific), 0 failed.
   - Screenshot 02 now `/en?audience=real-customers`; 04 reframed to show title + jump link + rules card + full sidebar form.
 - **Open decisions**: detail "看實戰案例 ↓" appears on every channel because every channel has a case-study entry (17 are "no verifiable case study" notes), while the card marker only shows for the 10 with a source link. Mobile chip row has no scroll affordance beyond the cut-off chip. Not deployed.
+
+## Phase 7 — Plan B "摺頁地圖" (Folded Map) Frontend Rebuild (2026-12-22)
+- **Direction**: Approved by ice big (Plan B template at `/workspace/firstatlas-plan-b/`). Local only — not deployed.
+- **Stage 1 (i18n & folded-map helpers)**: Written by **Claude Code**, reviewed by **Codex**, fixed by **Claude Code** — commit `4e84469`.
+  - Added `src/lib/folded-map.ts` (dynamic fold partitioning 9 TW / 18 Global EN, dynamic stats, same-fold neighbors, curated one-line key rules, prototype-safe `Map` lookups) and full zh-Hant + EN `foldedMap` copy in `src/lib/i18n.ts`.
+- **Stage 2 (Plan B Frontend UI)**: Written by **Codex**, reviewed by **Claude Code**, fixed by **Codex** — commit `696198b`.
+  - Rebuilt home, detail, navbar, orange newsletter banner, dark footer, interactive 3-fold SVG map (`FoldedMapSvg.tsx`), and brutalist thick-black-border / offset-shadow design system with normal sans-serif typography for all numbers (no pixel font). Kept Fantasy Concept C logo (`firstatlas-icon-light.svg` / `firstatlas-icon-dark.svg` / `icon.svg`), URL-synced search & filters, locale switching, newsletter API, and SEO/hreflang/sitemap/llms.txt.
+- **Stage 3 (Tests, Screenshots & Semantic SVG Hooks)**: Written by **Claude Code**, reviewed by **Codex**, fixed by **Claude Code**.
+  - Added `tests/unit/folded-map.test.ts` (35 unit tests), updated `tests/e2e/directory.spec.ts`, replaced pre-Plan-B specs with `tests/e2e/plan-b.spec.ts` (including all-27-channel detail sweep & keyboard traversal), and captured 7 review screenshots in `screenshots-plan-b/`.
+- **Verification**: `validate:data` 27/27, `typecheck`, `lint`, `build` pass; Vitest **315/315** pass; Playwright E2E **190/190** pass (0 failed, 0 flaky); zero horizontal overflow at 390px and 1440px.

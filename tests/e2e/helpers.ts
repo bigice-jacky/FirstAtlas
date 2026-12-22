@@ -11,9 +11,9 @@ export function statusText(locale: Locale, shown: number, total = TOTAL) {
     : `顯示 ${shown} / ${total} 個通路`;
 }
 
-/** Channel cards rendered in the directory grid. */
+/** Index cards rendered in the "All channels" (#dir) grid. */
 export function cards(page: Page, locale: Locale) {
-  return page.locator(`main .cards > a[href^="/${locale}/channels/"]`);
+  return page.locator(`main #dir .dgrid > a[href^="/${locale}/channels/"]`);
 }
 
 /** A single directory card, located by its visible (localized) channel name. */
@@ -21,21 +21,45 @@ export function card(page: Page, locale: Locale, name: string) {
   return cards(page, locale).filter({ has: page.getByRole("heading", { name, exact: true }) });
 }
 
-/** The card's 2-line summary: the first paragraph (the 1-line key-rule snippet follows it). */
-export function cardSummary(cardLocator: Locator) {
-  return cardLocator.locator("p").first();
+/** The card's one-line key rule (Plan B index cards show this instead of a summary). */
+export function cardRule(cardLocator: Locator) {
+  return cardLocator.locator(".rule");
 }
 
-/** The card's 1-line key rule / anti-ban snippet, identified by its screen-reader label. */
-export function cardRule(cardLocator: Locator, locale: Locale) {
-  return cardLocator.locator("p").filter({ hasText: getDictionary(locale).card.keyRule });
+/** Below `md` (768px) the header collapses into the hamburger drawer. */
+export function isMobileNav(page: Page) {
+  return (page.viewportSize()?.width ?? 0) < 768;
 }
 
-/** The header's newsletter CTA. Its accessible name is the visible text: short on mobile (< sm), full on desktop. */
+/** The header's newsletter CTA: the short "週報 / Weekly" link on mobile, the full button from md up. */
 export function headerNewsletterLink(page: Page, locale: Locale) {
   const nav = getDictionary(locale).nav;
-  const mobile = (page.viewportSize()?.width ?? 0) < 640;
-  return page.getByRole("banner").getByRole("link", { name: mobile ? nav.newsletterShort : nav.newsletter, exact: true });
+  return page
+    .getByRole("banner")
+    .getByRole("link", { name: isMobileNav(page) ? nav.newsletterShort : nav.newsletter, exact: true });
+}
+
+/** The hamburger toggle (mobile only). */
+export function menuButton(page: Page, locale: Locale) {
+  return page.getByRole("banner").getByRole("button", { name: getDictionary(locale).foldedMap.nav.menuLabel });
+}
+
+/**
+ * The visible header language switcher. On mobile it lives in the hamburger drawer, so the
+ * drawer is opened first (clicking a link inside it closes it again).
+ */
+export async function languageNav(page: Page, locale: Locale) {
+  if (isMobileNav(page)) {
+    const toggle = menuButton(page, locale);
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    await expect(page.locator("#drawer")).toBeVisible();
+  }
+  return page.getByRole("banner").getByRole("navigation", { name: getDictionary(locale).nav.switchLanguage });
+}
+
+/** The "quick filter" chip row above the toolbar (All / Real customers / Mixed / Builders / Taiwan). */
+export function quickFilters(page: Page, locale: Locale) {
+  return page.getByRole("group", { name: getDictionary(locale).hero.quickStart.label });
 }
 
 /** Waits until the interactive (client) directory replaced the SSR fallback. */

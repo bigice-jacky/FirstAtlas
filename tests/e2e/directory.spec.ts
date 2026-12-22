@@ -1,8 +1,22 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { getChannelBySlug, getRelatedChannels } from "../../src/lib/channels";
+import { getChannelBySlug } from "../../src/lib/channels";
 import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
+import { getKeyRuleLine, getSameFoldNeighbors, hasRealCaseStudy } from "../../src/lib/folded-map";
 import { getDictionary, pickLocalized, pickLocalizedList, type Locale } from "../../src/lib/i18n";
-import { card, cards, cardSummary, channels, openAdvanced, searchOf, statusText, TOTAL, waitForDirectory } from "./helpers";
+import {
+  card,
+  cardRule,
+  cards,
+  channels,
+  expectNoHorizontalOverflow,
+  languageNav,
+  openAdvanced,
+  quickFilters,
+  searchOf,
+  statusText,
+  TOTAL,
+  waitForDirectory,
+} from "./helpers";
 
 const zh = getDictionary("zh-Hant");
 const en = getDictionary("en");
@@ -15,6 +29,16 @@ async function pickFacet(page: Page, locale: Locale, facet: "localeRegion", valu
   const checkbox = group.getByRole("checkbox", { name: dict.enums[facet][value].label });
   await checkbox.check();
   await expect(checkbox).toBeChecked();
+}
+
+/**
+ * The results-row "clear all filters" button. The advanced panel carries its own copy of the
+ * button (always rendered, hidden while the panel is closed), so it is excluded here.
+ */
+function clearAllButtons(page: Page, locale: Locale) {
+  return page
+    .locator("main #dir button:not(#advanced-filters button)")
+    .filter({ hasText: getDictionary(locale).filters.clearAll });
 }
 
 test.describe("directory", () => {
@@ -44,11 +68,10 @@ test.describe("directory", () => {
     await page.goto("/zh-Hant");
     await waitForDirectory(page, "zh-Hant");
 
-    // 1) audience = real-customers
-    await page
-      .getByRole("group", { name: zh.filters.audienceType })
-      .getByRole("button", { name: zh.enums.audienceType["real-customers"].label })
-      .click();
+    // 1) audience = real-customers via the "真實客戶 9" quick filter
+    const realChip = quickFilters(page, "zh-Hant").getByRole("button", { name: zh.foldedMap.index.filterReal(9), exact: true });
+    await realChip.click();
+    await expect(realChip).toHaveAttribute("aria-pressed", "true");
     let expected = { ...emptyFilterParams(), audienceType: ["real-customers" as const] };
     let count = filterChannels(channels, expected).length;
     // Independent oracle: hand-checked against data/channels/*.json, not derived from filterChannels.
@@ -94,7 +117,7 @@ test.describe("directory", () => {
     await expect(page.getByText(statusText("zh-Hant", matches.length))).toBeVisible();
 
     // 4) reset
-    await page.getByRole("button", { name: zh.filters.clearAll }).click();
+    await clearAllButtons(page, "zh-Hant").click();
     await expect(page.getByText(statusText("zh-Hant", TOTAL))).toBeVisible();
     await expect(cards(page, "zh-Hant")).toHaveCount(TOTAL);
     await expect(card(page, "zh-Hant", "AlternativeTo")).toBeVisible();
@@ -113,7 +136,7 @@ test.describe("directory", () => {
 
     await page.goto(`/zh-Hant?${query}`);
     await waitForDirectory(page, "zh-Hant");
-    const nav = page.getByRole("navigation", { name: zh.nav.switchLanguage });
+    const nav = await languageNav(page, "zh-Hant");
     const enLink = nav.getByRole("link", { name: "EN" });
     // The SSR fallback renders links without the query; wait for the hydrated version.
     await expect(enLink).toHaveAttribute("href", `/en?${query}`);
@@ -124,14 +147,11 @@ test.describe("directory", () => {
     await expect(page.getByText(statusText("en", count))).toBeVisible();
 
     // Change filters client-side, then switch back: the new query must carry over.
-    // The audience segmented control is single-select, so "Builders" replaces "Real customers".
-    await page
-      .getByRole("group", { name: en.filters.audienceType })
-      .getByRole("button", { name: en.enums.audienceType.builders.label })
-      .click();
+    // The audience quick filters are single-select, so "Builders" replaces "Real customers".
+    await quickFilters(page, "en").getByRole("button", { name: en.foldedMap.index.filterBuild(12), exact: true }).click();
     const next = "audience=builders&region=zh-TW";
     await expect.poll(() => new URL(page.url()).search).toBe(`?${next}`);
-    const enNav = page.getByRole("navigation", { name: en.nav.switchLanguage });
+    const enNav = await languageNav(page, "en");
     await expect(enNav.getByRole("link", { name: "繁中" })).toHaveAttribute("href", `/zh-Hant?${next}`);
     await enNav.getByRole("link", { name: "繁中" }).click();
     await expect(page).toHaveURL(`/zh-Hant?${next}`);
@@ -143,14 +163,14 @@ test.describe("directory", () => {
     await page.goto("/zh-Hant/channels/ptt-ios");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(channel.name.zhHant);
 
-    const enLink = page.getByRole("navigation", { name: zh.nav.switchLanguage }).getByRole("link", { name: "EN" });
+    const enLink = (await languageNav(page, "zh-Hant")).getByRole("link", { name: "EN" });
     await expect(enLink).toHaveAttribute("href", "/en/channels/ptt-ios");
     await enLink.click();
     await expect(page).toHaveURL("/en/channels/ptt-ios");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(channel.name.en);
 
-    await page.getByRole("navigation", { name: en.nav.switchLanguage }).getByRole("link", { name: "繁中" }).click();
+    await (await languageNav(page, "en")).getByRole("link", { name: "繁中" }).click();
     await expect(page).toHaveURL("/zh-Hant/channels/ptt-ios");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(channel.name.zhHant);
   });
@@ -344,20 +364,20 @@ test.describe("logo, app icons & manifest", () => {
   }
 });
 
-const BRAND_LOGO_PATH = "/brand/firstatlas-icon-light.svg";
+const HEADER_LOGO_PATH = "/brand/firstatlas-icon-light.svg";
+const FOOTER_LOGO_PATH = "/brand/firstatlas-icon-dark.svg";
 
-/** Asserts `img` is the decorative, decoded, square folded-map logo sized within [min, max] px. */
-async function expectBrandLogo(img: Locator, min: number, max: number) {
+/** Asserts `img` is the decorative (alt=""), decoded, square folded-map logo at `path`, sized within [min, max] px. */
+async function expectBrandLogo(img: Locator, path: string, min: number, max: number) {
   await expect(img).toBeVisible();
   await expect(img).toHaveAttribute("alt", "");
-  await expect(img).toHaveAttribute("aria-hidden", "true");
   const info = await img.evaluate(async (el: HTMLImageElement) => {
     await el.decode();
     return { src: el.currentSrc || el.src, naturalWidth: el.naturalWidth, naturalHeight: el.naturalHeight };
   });
   const url = new URL(info.src);
   expect(url.origin).toBe(new URL(img.page().url()).origin);
-  expect(url.pathname).toBe(BRAND_LOGO_PATH);
+  expect(url.pathname).toBe(path);
   expect(info.naturalWidth).toBeGreaterThan(0);
   expect(info.naturalHeight).toBeGreaterThan(0);
   const box = (await img.boundingBox())!;
@@ -384,23 +404,20 @@ test.describe("navbar & footer brand logo", () => {
         await expect(brandLink).toHaveAttribute("href", `/${locale}`);
         const headerImgs = brandLink.locator("img");
         await expect(headerImgs).toHaveCount(1);
-        await expectBrandLogo(headerImgs.first(), 24, 36);
+        await expectBrandLogo(headerImgs.first(), HEADER_LOGO_PATH, 30, 44);
         // The retired lucide Layers icon (or any inline svg) must not come back as a fallback.
         await expect(brandLink.locator("svg.lucide-layers")).toHaveCount(0);
         await expect(brandLink.locator("svg")).toHaveCount(0);
 
-        const footerBrand = page.getByRole("contentinfo").locator("strong").filter({ hasText: brand });
+        const footerBrand = page.getByRole("contentinfo").getByRole("link", { name: brand });
+        await expect(footerBrand).toHaveAttribute("href", `/${locale}`);
         const footerImgs = footerBrand.locator("img");
         await expect(footerImgs).toHaveCount(1);
         await footerBrand.scrollIntoViewIfNeeded();
-        await expectBrandLogo(footerImgs.first(), 16, 28);
+        await expectBrandLogo(footerImgs.first(), FOOTER_LOGO_PATH, 24, 36);
         await expect(footerBrand.locator("svg")).toHaveCount(0);
 
-        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-        }));
-        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        await expectNoHorizontalOverflow(page);
       });
     }
   }
@@ -410,74 +427,136 @@ test.describe("channel detail", () => {
   const channel = getChannelBySlug("ptt-ios")!;
   const locale: Locale = "zh-Hant";
   const path = `/${locale}/channels/${channel.slug}`;
+  const t = zh.foldedMap.detail;
+
+  /** A `.detail-block` main-column section, located by its h2. */
+  const block = (page: Page, heading: string) =>
+    page
+      .locator("main section.detail-block")
+      .filter({ has: page.getByRole("heading", { level: 2, name: heading, exact: true }) });
 
   test("renders all required fields", async ({ page }) => {
     await page.goto(path);
     const main = page.locator("main");
 
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(pickLocalized(channel.name, locale));
+    await expect(main.locator(".dhero .sum")).toHaveText(pickLocalized(channel.summary, locale));
 
     const external = main.getByRole("link", { name: new RegExp(zh.channel.visitChannel) });
+    await expect(external).toHaveCount(1);
     await expect(external).toHaveAttribute("href", channel.url);
     await expect(external).toHaveAttribute("target", "_blank");
     await expect(external).toHaveAttribute("rel", "noopener noreferrer");
 
-    // Platform label sits above the title; the remaining specs moved into the sticky sidebar.
-    const header = main.locator("header");
-    await expect(header.getByText(zh.enums.platform[channel.platform].label, { exact: true })).toBeVisible();
-    const sidebar = main
-      .locator("aside")
-      .filter({ has: page.getByRole("link", { name: new RegExp(zh.channel.visitChannel) }) });
-    await expect(sidebar.getByRole("heading", { name: zh.channel.quickSpecs.heading })).toBeVisible();
-    for (const [term, value] of [
-      [zh.channel.quickSpecs.audience, zh.enums.audienceType[channel.audienceType].label],
-      [zh.channel.quickSpecs.promoFriendliness, zh.enums.promoFriendliness[channel.promoFriendliness].label],
-      [zh.channel.quickSpecs.pricing, zh.enums.pricing[channel.pricing].label],
-      [zh.channel.quickSpecs.localeRegion, zh.enums.localeRegion[channel.localeRegion].label],
+    // Chips under the title: audience, promo friendliness, platform, region, pricing and last verified.
+    const chips = main.locator(".dhero .chips");
+    for (const label of [
+      zh.enums.audienceType[channel.audienceType].label,
+      zh.enums.platform[channel.platform].label,
+      zh.enums.localeRegion[channel.localeRegion].label,
+      zh.enums.pricing[channel.pricing].label,
     ]) {
-      const row = sidebar.locator("dl > div").filter({ has: page.locator("dt", { hasText: term }) });
-      await expect(row.locator("dd")).toBeVisible();
-      await expect(row.locator("dd")).toContainText(value);
+      await expect(chips.getByText(label, { exact: true })).toBeVisible();
     }
-
-    await expect(main.getByRole("heading", { name: zh.channel.targetAudience })).toBeVisible();
-    await expect(main.getByText(pickLocalized(channel.targetAudience, locale))).toBeVisible();
-    for (const p of channel.productTypes) {
-      await expect(main.locator(".detail section").first().getByText(zh.enums.productType[p].label, { exact: true })).toBeVisible();
-    }
-
-    await expect(main.getByRole("heading", { name: zh.channel.promoRules })).toBeVisible();
-    for (const rule of pickLocalizedList(channel.promoRules, locale)) {
-      await expect(main.getByRole("listitem").filter({ hasText: rule })).toBeVisible();
-    }
-
-    await expect(main.getByRole("heading", { name: zh.channel.antiRemoval })).toBeVisible();
-    for (const tip of pickLocalizedList(channel.antiRemovalTips.guidance!, locale)) {
-      await expect(main.getByRole("listitem").filter({ hasText: tip })).toBeVisible();
-    }
-
-    await expect(main.getByRole("heading", { name: zh.channel.caseStudies, exact: true })).toBeVisible();
-    const caseStudy = main.locator("article").filter({ hasText: pickLocalized(channel.caseStudies[0]!.summary, locale) });
-    await expect(caseStudy).toBeVisible();
-    await expect(caseStudy.getByRole("link", { name: new RegExp(zh.channel.source) })).toHaveAttribute(
-      "rel",
-      "noopener noreferrer",
+    await expect(chips.getByText(zh.enums.promoFriendliness[channel.promoFriendliness].label, { exact: false })).toBeVisible();
+    await expect(chips.locator(`time[datetime="${channel.lastVerifiedAt}"]`)).toHaveText(
+      zh.foldedMap.zoom.verifiedMeta(channel.lastVerifiedAt),
     );
+
+    // Promotion rules (numbered) + who is here.
+    const rules = block(page, t.promoRulesTitle);
+    await expect(rules).toBeVisible();
+    const ruleList = pickLocalizedList(channel.promoRules, locale);
+    await expect(rules.locator("ol.rules > li")).toHaveCount(ruleList.length);
+    for (const [i, rule] of ruleList.entries()) {
+      const li = rules.locator("ol.rules > li").nth(i);
+      await expect(li).toContainText(rule);
+      await expect(li.locator(".n")).toHaveText(String(i + 1));
+    }
+    await expect(rules).toContainText(t.whoIsHerePrefix + pickLocalized(channel.targetAudience, locale));
+
+    // Anti-removal tips.
+    const tips = block(page, t.tipsTitle);
+    await expect(tips.getByRole("heading", { level: 3, name: zh.channel.guidance })).toBeVisible();
+    for (const tip of pickLocalizedList(channel.antiRemovalTips.guidance!, locale)) {
+      await expect(tips.getByRole("listitem").filter({ hasText: tip })).toBeVisible();
+    }
+
+    // Sourced case study with an external source link.
+    expect(hasRealCaseStudy(channel)).toBe(true);
+    const cases = block(page, t.caseStudySourcedTitle);
+    await expect(cases).toHaveAttribute("id", "case-study");
+    const caseStudy = cases.locator("article").filter({ hasText: pickLocalized(channel.caseStudies[0]!.summary, locale) });
+    await expect(caseStudy).toBeVisible();
+    const source = caseStudy.getByRole("link", { name: new RegExp(t.sourceLinkPrefix) });
+    await expect(source).toHaveAttribute("href", channel.caseStudies[0]!.sourceUrl!);
+    await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(source).toHaveAttribute("target", "_blank");
     await expect(main.getByText(zh.channel.caseStudyExample)).toHaveCount(0);
 
-    const verifiedRow = sidebar
-      .locator("dl > div")
-      .filter({ has: page.locator("dt", { hasText: zh.channel.quickSpecs.lastVerified }) });
-    await expect(verifiedRow.locator(`time[datetime="${channel.lastVerifiedAt}"]`)).toBeVisible();
+    // Spec box.
+    const spec = main.locator("aside.side section.spec");
+    for (const [term, value] of [
+      [t.specAudience, zh.enums.audienceType[channel.audienceType].label],
+      [t.specFriendliness, zh.enums.promoFriendliness[channel.promoFriendliness].label],
+      [t.specPricing, zh.enums.pricing[channel.pricing].label],
+      [t.specVerified, channel.lastVerifiedAt],
+    ]) {
+      const row = spec.locator("> div").filter({ has: page.locator("span", { hasText: term }) });
+      await expect(row.locator("b")).toHaveText(value);
+    }
 
-    await expect(main.getByRole("heading", { name: zh.channel.relatedChannels })).toBeVisible();
-    const related = getRelatedChannels(channel, 3);
-    expect(related.length).toBeGreaterThan(0);
+    // Same-fold neighbors.
+    const near = main.locator("aside.side section.near");
+    await expect(near.getByRole("heading", { name: t.nearbyTitle })).toBeVisible();
+    const related = getSameFoldNeighbors(channel, channels, 3);
+    expect(related.length).toBe(3);
+    await expect(near.locator("a")).toHaveCount(related.length);
     for (const r of related) {
-      await expect(main.locator(`a[href="/${locale}/channels/${r.slug}"]`)).toBeVisible();
+      await expect(near.locator(`a[href="/${locale}/channels/${r.slug}"]`)).toBeVisible();
     }
 
     await expect(page.locator('aside[role="note"]')).toHaveCount(0);
+  });
+
+  test("checklist lists every rule and tip; copy button copies a plain-text checklist", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+    await page.goto(path);
+    const check = page.locator("aside.side section.check");
+    await expect(check.getByRole("heading", { name: t.checklistTitle })).toBeVisible();
+    const rules = pickLocalizedList(channel.promoRules, locale);
+    const tips = pickLocalizedList(channel.antiRemovalTips.guidance!, locale);
+    await expect(check.getByRole("checkbox")).toHaveCount(rules.length + tips.length);
+    for (const rule of rules) await expect(check.getByRole("checkbox", { name: rule, exact: true })).toBeVisible();
+    for (const tip of tips) {
+      await expect(check.getByRole("checkbox", { name: zh.channel.guidance + zh.format.colon + tip, exact: true })).toBeVisible();
+    }
+    // Items are tickable.
+    const first = check.getByRole("checkbox").first();
+    await first.check();
+    await expect(first).toBeChecked();
+
+    const button = check.getByRole("button", { name: zh.channel.copyChecklist.button });
+    const status = check.getByRole("status");
+    await expect(status).toHaveText("");
+    await button.click();
+    await expect(status).toHaveText(zh.channel.copyChecklist.copied);
+
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    const name = pickLocalized(channel.name, locale);
+    const c = zh.channel.checklistText;
+    expect(text).toContain(c.title(name));
+    expect(text).toContain(c.channelLine(name, channel.url));
+    expect(text).toContain(c.promoRules);
+    for (const rule of rules) expect(text).toContain(`- [ ] ${rule}`);
+    expect(text).toContain(c.antiRemoval);
+    for (const tip of tips) expect(text).toContain(`- [ ] ${tip}`);
+    expect(text).toContain(c.attribution);
+    expect(text).not.toMatch(/<[a-z][^>]*>/i); // plain text, no markup
   });
 
   test("has valid JSON-LD, canonical and hreflang links", async ({ page }) => {
@@ -542,6 +621,16 @@ test.describe("machine-readable endpoints", () => {
       expect(txt).toContain(`- channel link: ${c.url}`);
     }
   });
+
+  test("/llms.txt carries no legacy weekly promise (每週 3 個 / 3 channels)", async ({ request }) => {
+    const res = await request.get("/llms.txt");
+    expect(res.status()).toBe(200);
+    const txt = await res.text();
+    expect(txt).not.toMatch(/每週\s*3\s*個/);
+    // Lookbehind so "13 channels" / "23 channels" style counts are not false positives.
+    expect(txt).not.toMatch(/(?<!\d)3\s+channels/i);
+    expect(txt).not.toMatch(/3 tested channels|3 channels (a|per|every) week/i);
+  });
 });
 
 test.describe("newsletter", () => {
@@ -594,6 +683,68 @@ test.describe("newsletter", () => {
       await expect(form.getByRole("alert")).toHaveCount(0);
     });
   }
+
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`maps mocked API responses to localized feedback and posts the right payload (${locale})`, async ({ page }) => {
+      const dict = getDictionary(locale).newsletter;
+      const queue: ({ status: number } | "abort")[] = [{ status: 201 }, { status: 200 }, { status: 400 }, { status: 500 }, "abort"];
+      const bodies: unknown[] = [];
+      await page.route("**/api/newsletter/subscribe", async (route) => {
+        bodies.push(route.request().postDataJSON());
+        const next = queue.shift()!;
+        if (next === "abort") return route.abort("failed");
+        return route.fulfill({ status: next.status, contentType: "application/json", body: "{}" });
+      });
+      await page.goto(`/${locale}`);
+      const form = page.locator("#newsletter-signup form");
+      const input = form.getByRole("textbox", { name: dict.emailLabel });
+      const submit = form.getByRole("button", { name: dict.submit });
+      await input.scrollIntoViewIfNeeded();
+
+      // Empty and malformed input never reach the API.
+      await submit.click();
+      await expect(form.getByRole("alert")).toHaveText(dict.status.invalidEmail);
+      await input.fill("a@b");
+      await submit.click();
+      await expect(form.getByRole("alert")).toHaveText(dict.status.invalidEmail);
+      expect(bodies).toEqual([]);
+
+      const expectations: [string, "status" | "alert"][] = [
+        [dict.status.subscribed, "status"],
+        [dict.status.alreadySubscribed, "status"],
+        [dict.status.invalidEmail, "alert"],
+        [dict.status.error, "alert"],
+        [dict.status.network, "alert"],
+      ];
+      for (const [i, [message, role]] of expectations.entries()) {
+        await input.fill(`  mock-${i}@example.com `);
+        await submit.click();
+        await expect(form.getByRole(role).filter({ hasText: message })).toHaveText(message);
+        await expect(input).toHaveAttribute("aria-invalid", role === "alert" ? "true" : "false");
+        if (role === "status") await expect(form.getByRole("alert")).toHaveCount(0);
+        await expect(submit).toBeEnabled();
+      }
+      expect(bodies).toEqual(
+        expectations.map((_, i) => ({ email: `mock-${i}@example.com`, locale, source: "directory" })),
+      );
+    });
+  }
+
+  test("detail-page banner posts with source \"footer\"", async ({ page }) => {
+    const bodies: unknown[] = [];
+    await page.route("**/api/newsletter/subscribe", async (route) => {
+      bodies.push(route.request().postDataJSON());
+      await route.fulfill({ status: 201, contentType: "application/json", body: "{}" });
+    });
+    const dict = en.newsletter;
+    await page.goto("/en/channels/product-hunt");
+    await expect(page.locator("#newsletter-signup")).toHaveCount(1);
+    const form = page.locator("#newsletter-signup form");
+    await form.getByRole("textbox", { name: dict.emailLabel }).fill("detail@example.com");
+    await form.getByRole("button", { name: dict.submit }).click();
+    await expect(form.getByRole("status")).toHaveText(dict.status.subscribed);
+    expect(bodies).toEqual([{ email: "detail@example.com", locale: "en", source: "footer" }]);
+  });
 });
 
 /** Legacy brand names that must not appear in rendered chrome/titles (case-sensitive: "first users" is ordinary prose). */
@@ -644,7 +795,7 @@ test.describe("FirstAtlas branding", () => {
       const otherSubtitle = locale === "zh-Hant" ? "First-User Channel Atlas" : "首批用戶通路圖鑑";
       await expect(logo).not.toContainText(otherSubtitle);
 
-      const footerBrand = page.getByRole("contentinfo").locator("strong");
+      const footerBrand = page.getByRole("contentinfo").locator("a.brand");
       await expect(footerBrand).toBeVisible();
       await expect(footerBrand).toHaveText(dict.site.brand, { useInnerText: true });
       await expect(footerBrand).toHaveText("FirstAtlas", { useInnerText: true });
@@ -672,7 +823,7 @@ test.describe("FirstAtlas branding", () => {
       const subtitle = logo.getByText(getDictionary(locale).site.brandSubtitle, { exact: true });
       if ((page.viewportSize()?.width ?? 0) >= 640) await expect(subtitle).toBeVisible();
       else await expect(subtitle).toBeHidden();
-      const footerBrand = page.getByRole("contentinfo").locator("strong");
+      const footerBrand = page.getByRole("contentinfo").locator("a.brand");
       await expect(footerBrand).toBeVisible();
       await expect(footerBrand).toHaveText("FirstAtlas", { useInnerText: true });
 
@@ -698,14 +849,16 @@ test.describe("FirstAtlas branding", () => {
 test.describe("clear-all filters button", () => {
   const clearAll = (page: Page, locale: Locale) =>
     page.getByRole("button", { name: getDictionary(locale).filters.clearAll, exact: true });
-  /** DOM-level lookup (includes CSS/ARIA-hidden nodes): the contract is conditional rendering, not hiding. */
-  const clearAllInDom = (page: Page, locale: Locale) =>
-    page.locator("main button").filter({ hasText: getDictionary(locale).filters.clearAll });
+  /**
+   * DOM-level lookup (includes CSS/ARIA-hidden nodes): the contract is conditional rendering, not hiding.
+   * Only the advanced panel's own (hidden while closed) reset button may remain in the DOM.
+   */
   async function expectClearAllNotRendered(page: Page, locale: Locale) {
-    await expect(clearAllInDom(page, locale)).toHaveCount(0);
+    await expect(clearAllButtons(page, locale)).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: getDictionary(locale).filters.clearAll, exact: true, includeHidden: true }),
-    ).toHaveCount(0);
+    ).toHaveCount(1);
+    await expect(page.locator("#advanced-filters")).toBeHidden();
   }
 
   for (const locale of ["zh-Hant", "en"] as const) {
@@ -718,9 +871,8 @@ test.describe("clear-all filters button", () => {
       await expectClearAllNotRendered(page, locale);
 
       // Facet filter → visible; clicking it resets and hides it.
-      await page
-        .getByRole("group", { name: dict.filters.audienceType })
-        .getByRole("button", { name: dict.enums.audienceType.builders.label })
+      await quickFilters(page, locale)
+        .getByRole("button", { name: dict.foldedMap.index.filterBuild(12), exact: true })
         .click();
       await expect(clearAll(page, locale)).toBeVisible();
       await clearAll(page, locale).click();
@@ -785,72 +937,27 @@ test.describe("clear-all filters button", () => {
   }
 });
 
-/**
- * Runs in the browser. Measures a card summary that is clamped to two lines with CSS:
- * returns the computed clamp, its line metrics, and whether ancestors clip the visible lines.
- */
-function summaryMetrics(el: Element) {
-  const style = getComputedStyle(el);
-  const rect = el.getBoundingClientRect();
-  const lineHeight = parseFloat(style.lineHeight);
-  const clips: string[] = [];
-  if (el.scrollWidth > el.clientWidth + 1) clips.push(`own overflow ${el.scrollWidth}>${el.clientWidth}`);
-  for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
-    const { overflowX, overflowY } = getComputedStyle(a);
-    const r = a.getBoundingClientRect();
-    if (overflowY !== "visible" && (rect.top < r.top - 1 || rect.bottom > r.bottom + 1)) clips.push("vertical: " + a.tagName);
-    if (overflowX !== "visible" && (rect.left < r.left - 1 || rect.right > r.right + 1)) clips.push(`<${a.tagName.toLowerCase()}>`);
-  }
-  return {
-    lineClamp: style.webkitLineClamp,
-    overflow: style.overflow,
-    visible: style.display !== "none" && style.visibility === "visible" && rect.width > 0 && rect.height > 0,
-    lineHeight,
-    clientHeight: el.clientHeight,
-    scrollHeight: el.scrollHeight,
-    clips,
-  };
-}
-
-test.describe("card summaries are clamped to two lines with CSS", () => {
-  test("EN PTT EZsoft: full text is in the DOM (no JS truncation) but only two lines show", async ({ page }) => {
-    const ezsoft = getChannelBySlug("ptt-ezsoft")!;
-    await page.goto("/en");
-    await waitForDirectory(page, "en");
-    const summary = cardSummary(card(page, "en", ezsoft.name.en));
-    await expect(summary).toHaveCount(1);
-    await expect(summary).toHaveText(ezsoft.summary.en);
-    const text = (await summary.textContent())!;
-    expect(text.endsWith("under the [自製] tag.")).toBe(true);
-    expect(text).not.toMatch(/…|\.\.\.$/);
-    await expect(summary).toBeVisible();
-    const m = await summary.evaluate(summaryMetrics);
-    expect(m.lineClamp).toBe("2");
-    expect(m.overflow).toBe("hidden");
-    expect(m.clientHeight).toBeLessThanOrEqual(Math.ceil(2 * m.lineHeight) + 1);
-    // This summary is longer than two lines, so the clamp actually hides the rest.
-    expect(m.scrollHeight).toBeGreaterThan(m.clientHeight);
-    expect(m.clips).toEqual([]);
-  });
-
+test.describe("index cards", () => {
   for (const locale of ["zh-Hant", "en"] as const) {
-    test(`every card summary on /${locale} is the full text, line-clamp-2, at most two lines tall`, async ({
+    test(`every card on /${locale} links to its channel with name, audience, meta and one-line key rule`, async ({
       page,
     }) => {
+      const dict = getDictionary(locale);
       await page.goto(`/${locale}`);
       await waitForDirectory(page, locale);
       await expect(cards(page, locale)).toHaveCount(TOTAL);
       for (const c of channels) {
-        const summary = cardSummary(card(page, locale, pickLocalized(c.name, locale)));
-        await expect(summary).toHaveCount(1);
-        await expect(summary).toHaveText(pickLocalized(c.summary, locale));
-        const m = await summary.evaluate(summaryMetrics);
-        expect(m.visible, c.slug).toBe(true);
-        expect(m.lineClamp, c.slug).toBe("2");
-        expect(m.clientHeight, c.slug).toBeLessThanOrEqual(Math.ceil(2 * m.lineHeight) + 1);
-        // Reserved height keeps one-line summaries from shrinking the card.
-        expect(m.clientHeight, c.slug).toBeGreaterThanOrEqual(Math.floor(2 * m.lineHeight) - 1);
-        expect(m.clips, c.slug).toEqual([]);
+        const el = card(page, locale, pickLocalized(c.name, locale));
+        await expect(el, c.slug).toHaveCount(1);
+        await expect(el).toHaveAttribute("href", `/${locale}/channels/${c.slug}`);
+        await expect(el.locator(".aud")).toHaveText(dict.enums.audienceType[c.audienceType].label);
+        const meta = el.locator(".meta");
+        await expect(meta).toContainText(dict.enums.platform[c.platform].label);
+        await expect(meta).toContainText(dict.enums.pricing[c.pricing].label);
+        if (hasRealCaseStudy(c)) await expect(meta).toContainText(dict.foldedMap.index.hasCaseBadge);
+        else await expect(meta).not.toContainText(dict.foldedMap.index.hasCaseBadge);
+        const rule = cardRule(el);
+        await expect(rule).toHaveText(getKeyRuleLine(c, locale));
       }
     });
   }
