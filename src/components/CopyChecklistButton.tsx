@@ -47,7 +47,7 @@ export default function CopyChecklistButton({
       <button
         type="button"
         onClick={handleCopy}
-        className="primary w-full border border-stone-200 bg-stone-50 text-zinc-900 hover:border-orange-300"
+        className="primary w-full border border-stone-200 bg-stone-50 text-zinc-900 hover:border-stone-400"
       >
         <Copy size={16} />
         {labels.button}

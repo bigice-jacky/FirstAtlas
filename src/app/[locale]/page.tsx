@@ -48,17 +48,19 @@ export default async function DirectoryPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildDirectoryJsonLd(locale, channels)) }}
       />
-      <header className="pt-6 pb-4 text-center sm:pt-11 sm:pb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800">
+      <header className="pt-4 pb-1 text-center sm:pt-11 sm:pb-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-700">
           <ShieldCheck size={15} />
           {dict.hero.trustPill}
         </span>
-        <h1 className="my-3 text-[clamp(1.55rem,8.7vw,3.5rem)] leading-tight font-extrabold tracking-tight">
+        <h1 className="my-2 sm:my-3 text-[clamp(1.55rem,8.7vw,3.5rem)] leading-tight font-extrabold tracking-tight">
           {dict.hero.title}
-          <span className="text-orange-600">.</span>
+          <span className="ml-[0.06em] inline-block size-[0.18em] rounded-full bg-orange-600 align-baseline">
+            <span className="sr-only">.</span>
+          </span>
         </h1>
         <p className="text-sm leading-relaxed text-balance text-stone-700 sm:text-lg">{dict.hero.subtitle}</p>
-        <p className="mt-3 text-[clamp(10px,2.95vw,14px)] font-medium text-stone-600 sm:text-sm">{metrics}</p>
+        <p className="mt-2 sm:mt-3 text-[clamp(10px,2.95vw,14px)] font-medium text-stone-600 sm:text-sm">{metrics}</p>
       </header>
       {channels.some((c) => c.sampleData) ? (
         <aside
@@ -75,7 +77,7 @@ export default async function DirectoryPage({ params }: Props) {
         fallback={
           <>
             {/* Heights mirror DirectoryClient's presets, toolbar and result row to avoid layout shift. */}
-            <div aria-hidden="true" className="h-24 sm:h-28 md:h-[66px]" />
+            <div aria-hidden="true" className="h-[52px] sm:h-28 md:h-[66px]" />
             <div aria-hidden="true" className="toolbar h-[106px] lg:h-[66px]" />
             <div aria-hidden="true" className="h-[52px]" />
             <DirectoryGrid locale={locale} channels={channels} />

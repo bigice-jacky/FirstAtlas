@@ -11,7 +11,7 @@ export default function NewsletterForm({
 }: {
   locale: Locale;
   source: string;
-  variant?: "light" | "dark";
+  variant?: "light" | "dark" | "compact";
 }) {
   const inputId = useId();
   const feedbackId = useId();
@@ -48,7 +48,7 @@ export default function NewsletterForm({
       <label htmlFor={inputId} className="sr-only">
         {t.emailLabel}
       </label>
-      <div className="grid gap-2 sm:flex">
+      <div className={variant === "compact" ? "grid gap-2" : "grid gap-2 sm:flex"}>
         <input
           id={inputId}
           type="email"
@@ -60,9 +60,9 @@ export default function NewsletterForm({
           aria-describedby={feedbackId}
           readOnly={state === "loading"}
           onChange={() => setState("idle")}
-          className="min-w-0 flex-1 w-full sm:w-0 rounded-lg border border-stone-300 px-3 py-2"
+          className="min-w-0 flex-1 w-full rounded-lg border border-stone-300 px-3 py-2"
         />
-        <button className="primary bg-orange-700" disabled={state === "loading"}>
+        <button className="primary bg-orange-600" disabled={state === "loading"}>
           {state === "loading" ? t.submitting : t.submit}
         </button>
       </div>

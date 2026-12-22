@@ -22,7 +22,7 @@ function LanguageLinks({ locale, query = "" }: { locale: Locale; query?: string 
             lang={lang}
             hrefLang={lang}
             aria-current={lang === locale ? "page" : undefined}
-            className="aria-[current]:text-orange-700 hover:underline"
+            className="text-stone-500 aria-[current]:text-zinc-900 hover:underline"
             href={path.replace(/^\/[^/]+/, "/" + lang) + (query ? "?" + query : "")}
           >
             {lang === "en" ? "EN" : "繁中"}
@@ -36,11 +36,11 @@ function LanguageLinks({ locale, query = "" }: { locale: Locale; query?: string 
 export default function SiteHeader({ locale }: { locale: Locale }) {
   const { site, nav } = getDictionary(locale);
   return (
-    <header className="sticky top-0 z-30 h-14 sm:h-16 border-b border-stone-200 bg-white">
+    <header className="sticky top-0 z-30 h-16 border-b border-stone-200 bg-white">
       <div className="wrap flex h-full items-center gap-3 sm:gap-6">
         <Link
           href={"/" + locale}
-          className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-2xl"
+          className="mr-auto flex items-center gap-2.5 text-lg font-extrabold tracking-tight sm:text-2xl"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- Static SVG needs no image optimization. */}
           <img
@@ -53,9 +53,9 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           />
           <span>
             {site.brand}
-            {locale === "zh-Hant" && (
-              <span className="block text-xs font-medium tracking-normal text-zinc-600">{site.brandSubtitle}</span>
-            )}
+            <span className="hidden text-[11px] font-medium tracking-normal text-zinc-400 sm:block">
+              {site.brandSubtitle}
+            </span>
           </span>
         </Link>
         <Suspense fallback={<LanguageLinks locale={locale} />}>
@@ -63,8 +63,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         </Suspense>
         <a
           href="#newsletter-signup"
-          className="primary"
-          aria-label={nav.newsletter}
+          className="primary max-sm:px-2.5"
+          title={nav.newsletter}
           onClick={(event) => {
             event.preventDefault();
             document.getElementById("newsletter-signup")?.scrollIntoView({
@@ -75,7 +75,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
               ?.focus({ preventScroll: true });
           }}
         >
-          <Mail size={17} />
+          <Mail size={17} aria-hidden="true" />
+          <span className="sm:hidden">{nav.newsletterShort}</span>
           <span className="hidden sm:inline">{nav.newsletter}</span>
         </a>
       </div>

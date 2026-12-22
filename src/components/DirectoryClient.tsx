@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import {
   Box,
   MapPin,
+  Users,
   Smartphone,
   Layers,
   Ticket,
@@ -45,8 +46,10 @@ const facets = [
   ["promoFriendliness", PROMO_FRIENDLINESS, Megaphone],
   ["platform", PLATFORMS, Monitor],
 ] as const;
-const presets = [
-  ["taiwanRealCustomers", { audience: "real-customers", region: "zh-TW" }, MapPin],
+const presets = (locale: Locale) => [
+  locale === "zh-Hant"
+    ? (["taiwanZh", { region: "zh-TW" }, MapPin] as const)
+    : (["realCustomersOnly", { audience: "real-customers" }, Users] as const),
   ["mobileApp", { product: "mobile-app" }, Smartphone],
   ["saasAi", { product: "saas,ai-tool" }, Layers],
   ["freeOnly", { pricing: "free" }, Ticket],
@@ -131,16 +134,16 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
         data-presets
         role="group"
         aria-label={t.hero.quickStart.label}
-        className="grid grid-cols-2 items-center justify-center gap-2 pb-5 sm:flex sm:flex-wrap sm:pb-7"
+        className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap px-1.5 pt-1.5 pb-3 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-7 [&::-webkit-scrollbar]:hidden"
       >
         <span className="mr-1 hidden text-sm font-medium text-stone-600 lg:inline">{t.hero.quickStart.label}</span>
-        {presets.map(([key, params, Icon]) => {
+        {presets(locale).map(([key, params, Icon]) => {
           const next = parseFilterParams(params);
           const matched = current === serializeFilterParams(next);
           return (
             <button
               key={key}
-              className="pill bg-white text-xs aria-pressed:bg-orange-50 sm:text-sm"
+              className="pill shrink-0 text-xs sm:text-sm"
               aria-pressed={matched}
               onClick={() => (matched ? reset() : update(next))}
             >
@@ -152,7 +155,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
       </div>
       <section aria-label={t.filters.heading} className="toolbar">
         <div className="flex flex-wrap items-center gap-2 lg:gap-4">
-          <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 focus-within:border-orange-600">
+          <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 focus-within:ring-2 focus-within:ring-zinc-900">
             <Search size={18} className="text-stone-500" />
             <input
               inputMode="search"
@@ -192,7 +195,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
           </div>
           <button
             ref={trigger}
-            className="flex h-10 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-sm font-semibold hover:border-orange-300 aria-expanded:border-orange-500"
+            className="flex h-10 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-sm font-semibold hover:border-stone-400 aria-expanded:border-zinc-900"
             aria-expanded={open}
             aria-controls="advanced-filters"
             aria-label={(open ? advanced.close : advanced.open) + (count ? " · " + advanced.activeCount(count) : "")}
@@ -225,11 +228,11 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
                 {values.map((value) => (
                   <label
                     key={value}
-                    className="flex cursor-pointer items-center gap-2 rounded-md bg-stone-100 px-2 py-1.5 text-sm has-checked:bg-orange-100"
+                    className="flex cursor-pointer items-center gap-2 rounded-md bg-stone-100 px-2 py-1.5 text-sm has-checked:bg-zinc-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-zinc-900 has-focus-visible:ring-offset-2"
                   >
                     <input
                       type="checkbox"
-                      className="accent-zinc-900"
+                      className="accent-white"
                       checked={(filters[key] as string[]).includes(value)}
                       onChange={() => toggle(key, value)}
                     />
@@ -244,14 +247,14 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
       {active && (
         <div role="group" aria-label={t.filters.activeFilters} className="mt-3 flex flex-wrap gap-2">
           {filters.q.trim() && (
-            <button className="pill min-w-0 wrap-anywhere" onClick={clear}>
+            <button className="pill active-filter min-w-0 wrap-anywhere" onClick={clear}>
               {filters.q}
               <X size={14} />
             </button>
           )}
           {(["audienceType", ...facets.map(([key]) => key)] as Field[]).flatMap((key) =>
             filters[key].map((value) => (
-              <button key={key + value} className="pill" onClick={() => toggle(key, value)}>
+              <button key={key + value} className="pill active-filter" onClick={() => toggle(key, value)}>
                 {label(key, value)}
                 <X size={14} />
               </button>

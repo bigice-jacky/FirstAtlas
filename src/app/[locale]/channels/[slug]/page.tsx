@@ -1,3 +1,4 @@
+import NewsletterForm from "@/components/NewsletterForm";
 import CopyChecklistButton from "@/components/CopyChecklistButton";
 import { ArrowUpRight, ShieldCheck, TriangleAlert, Users } from "lucide-react";
 import FreshnessBadge from "@/components/FreshnessBadge";
@@ -53,6 +54,7 @@ export default async function ChannelPage({ params }: Props) {
 
   const dict = getDictionary(locale);
   const related = getRelatedChannels(channel, 3);
+  const studies = channel.caseStudies.filter((study) => pickLocalized(study.summary, locale).trim());
   const spec = dict.channel.quickSpecs;
   const copy = dict.channel.checklistText;
   const name = pickLocalized(channel.name, locale);
@@ -92,13 +94,18 @@ export default async function ChannelPage({ params }: Props) {
       </Link>
       <div className="mt-5 grid gap-x-8 lg:grid-cols-[2fr_1fr]">
         <header className="mb-5">
-          <p className="mb-2 text-sm font-semibold text-orange-800">{e.platform[channel.platform].label}</p>
+          <p className="mb-2 text-sm font-semibold text-zinc-600">{e.platform[channel.platform].label}</p>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{name}</h1>
           <p className="mt-3 leading-relaxed text-balance text-stone-700 sm:text-lg">
             {pickLocalized(channel.summary, locale)}
           </p>
+          {studies.length > 0 && (
+            <a href="#case-study" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+              {dict.channel.jumpToCaseStudy}
+            </a>
+          )}
         </header>
-        <aside className="panel lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+        <aside className="panel min-w-0 lg:sticky lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <a
             href={channel.url}
             target="_blank"
@@ -126,6 +133,11 @@ export default async function ChannelPage({ params }: Props) {
             ))}
           </dl>
           <CopyChecklistButton text={checklist} labels={dict.channel.copyChecklist} />
+          <section className="mt-5 border-t border-stone-200 pt-4">
+            <h2 className="font-bold">{dict.newsletter.compact.heading}</h2>
+            <p className="mt-1 mb-3 text-sm text-stone-600">{dict.newsletter.compact.subcopy}</p>
+            <NewsletterForm locale={locale} source="channel-sidebar" variant="compact" />
+          </section>
         </aside>
         <div className="detail min-w-0 lg:col-start-1">
           {channel.sampleData ? (
@@ -147,9 +159,9 @@ export default async function ChannelPage({ params }: Props) {
             <Products channel={channel} locale={locale} />
           </section>
 
-          <section className="border-l-4 border-l-amber-500 bg-amber-50/50">
+          <section className="border-l-2 border-l-orange-500">
             <h2 className="flex items-center gap-2">
-              <TriangleAlert className="text-amber-700" size={21} />
+              <TriangleAlert className="text-orange-500" size={21} />
               {dict.channel.promoRules}
             </h2>
             <ul className="mt-2 list-disc pl-5">
@@ -159,7 +171,7 @@ export default async function ChannelPage({ params }: Props) {
             </ul>
           </section>
 
-          <section className="border-l-4 border-l-emerald-600 bg-emerald-50/40 marker:text-emerald-700">
+          <section className="border-l-2 border-l-emerald-600 marker:text-emerald-700">
             <h2 className="flex items-center gap-2">
               <ShieldCheck className="text-emerald-700" size={21} />
               {dict.channel.antiRemoval}
@@ -176,38 +188,40 @@ export default async function ChannelPage({ params }: Props) {
             ))}
           </section>
 
-          <section>
-            <h2>{dict.channel.caseStudies}</h2>
-            {channel.caseStudies.map((cs, i) => (
-              <article key={i} className="mt-4 border-l-4 border-zinc-900 bg-orange-50 p-5">
-                {cs.isExample === true ? (
-                  <p className="badge border-amber-200 bg-amber-50">{dict.channel.caseStudyExample}</p>
-                ) : null}
-                {cs.title ? <h3 className="font-medium">{pickLocalized(cs.title, locale)}</h3> : null}
-                <p className="mt-1 text-sm">{pickLocalized(cs.summary, locale)}</p>
-                {cs.takeaway ? (
-                  <p className="mt-2 text-sm">
-                    <strong>
-                      {dict.channel.takeaway}
-                      {dict.format.colon}
-                    </strong>
-                    {pickLocalized(cs.takeaway, locale)}
-                  </p>
-                ) : null}
-                {cs.sourceUrl ? (
-                  <a
-                    href={cs.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-semibold hover:border-orange-300"
-                  >
-                    {dict.channel.readCaseSource}
-                    <ArrowUpRight size={16} />
-                  </a>
-                ) : null}
-              </article>
-            ))}
-          </section>
+          {studies.length > 0 && (
+            <section id="case-study" className="scroll-mt-24">
+              <h2>{dict.channel.caseStudies}</h2>
+              {studies.map((cs, i) => (
+                <article key={i} className="mt-4 border-l-4 border-zinc-900 bg-stone-50 p-5">
+                  {cs.isExample === true ? (
+                    <p className="badge border-amber-200 bg-amber-50">{dict.channel.caseStudyExample}</p>
+                  ) : null}
+                  {cs.title ? <h3 className="font-medium">{pickLocalized(cs.title, locale)}</h3> : null}
+                  <p className="mt-1 text-sm">{pickLocalized(cs.summary, locale)}</p>
+                  {cs.takeaway ? (
+                    <p className="mt-2 text-sm">
+                      <strong>
+                        {dict.channel.takeaway}
+                        {dict.format.colon}
+                      </strong>
+                      {pickLocalized(cs.takeaway, locale)}
+                    </p>
+                  ) : null}
+                  {cs.sourceUrl ? (
+                    <a
+                      href={cs.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-semibold hover:border-stone-400"
+                    >
+                      {dict.channel.readCaseSource}
+                      <ArrowUpRight size={16} />
+                    </a>
+                  ) : null}
+                </article>
+              ))}
+            </section>
+          )}
 
           <section>
             <h2>{dict.channel.tags}</h2>
