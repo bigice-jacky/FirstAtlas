@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import DirectoryClient from "@/components/DirectoryClient";
-import ChannelCard from "@/components/ChannelCard";
+import DirectoryClient, { DirectoryGrid } from "@/components/DirectoryClient";
+import { ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getAllChannels } from "@/lib/channels";
 import { SUPPORTED_LOCALES, getDictionary, isValidLocale } from "@/lib/i18n";
@@ -37,41 +37,28 @@ export default async function DirectoryPage({ params }: Props) {
   if (!isValidLocale(locale)) notFound();
   const dict = getDictionary(locale);
   const channels = getAllChannels();
-  const en = locale === "en";
-  const stats = [
-    [channels.length, en ? "Channels" : "收錄通路"],
-    [
-      channels.filter((c) => c.audienceType === "real-customers").length,
-      dict.enums.audienceType["real-customers"].label,
-    ],
-    [channels.filter((c) => c.localeRegion !== "global-en").length, en ? "Taiwan" : "台灣繁中"],
-  ] as const;
+  const metrics = dict.hero.metrics(
+    channels.length,
+    channels.filter((c) => c.audienceType === "real-customers").length,
+    channels.filter((c) => c.localeRegion !== "global-en").length,
+  );
   return (
     <main id="main" className="mx-auto wrap">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildDirectoryJsonLd(locale, channels)) }}
       />
-      <header className="flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-            {dict.hero.title}
-            <span className="text-orange-600">.</span>
-          </h1>
-          <p className="mt-3 text-zinc-700">
-            {en
-              ? "Discover where to reach potential customers, get feedback, and share your product."
-              : "依受眾與產品類型找到合適的推廣通路，掌握發文規則與避雷技巧。"}
-          </p>
-        </div>
-        <dl className="flex shrink-0 justify-center divide-x divide-stone-300">
-          {stats.map(([n, label]) => (
-            <div key={label} className="flex flex-col-reverse px-4 text-center sm:px-6">
-              <dt className="text-sm text-zinc-600">{label}</dt>
-              <dd className="text-3xl font-bold">{n}</dd>
-            </div>
-          ))}
-        </dl>
+      <header className="pt-6 pb-4 text-center sm:pt-11 sm:pb-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800">
+          <ShieldCheck size={15} />
+          {dict.hero.trustPill}
+        </span>
+        <h1 className="my-3 text-[clamp(1.55rem,8.7vw,3.5rem)] leading-tight font-extrabold tracking-tight">
+          {dict.hero.title}
+          <span className="text-orange-600">.</span>
+        </h1>
+        <p className="text-sm leading-relaxed text-balance text-stone-700 sm:text-lg">{dict.hero.subtitle}</p>
+        <p className="mt-3 text-[clamp(10px,2.95vw,14px)] font-medium text-stone-600 sm:text-sm">{metrics}</p>
       </header>
       {channels.some((c) => c.sampleData) ? (
         <aside
@@ -87,32 +74,11 @@ export default async function DirectoryPage({ params }: Props) {
       <Suspense
         fallback={
           <>
-            <div aria-hidden="true">
-              <div className="panel space-y-4">
-                <div className="h-[50px] rounded-lg bg-stone-100" />
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <strong className="mr-1 text-sm">{dict.filters.audienceType}</strong>
-                  <span className="pill">{en ? "All" : "全部"}</span>
-                  {(["real-customers", "mixed", "builders"] as const).map((value) => (
-                    <span key={value} className="pill">
-                      <span className="size-2.5 rounded-full bg-stone-300" />
-                      {dict.enums.audienceType[value].label}
-                    </span>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <div key={i} className="h-11 rounded-lg bg-stone-100 last:col-span-2 md:last:col-span-1" />
-                  ))}
-                </div>
-              </div>
-              <div className="h-15" />
-            </div>
-            <div className="cards">
-              {channels.map((channel) => (
-                <ChannelCard key={channel.slug} channel={channel} locale={locale} />
-              ))}
-            </div>
+            {/* Heights mirror DirectoryClient's presets, toolbar and result row to avoid layout shift. */}
+            <div aria-hidden="true" className="h-24 sm:h-28 md:h-[66px]" />
+            <div aria-hidden="true" className="toolbar h-[106px] lg:h-[66px]" />
+            <div aria-hidden="true" className="h-[52px]" />
+            <DirectoryGrid locale={locale} channels={channels} />
           </>
         }
       >

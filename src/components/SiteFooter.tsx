@@ -1,45 +1,55 @@
-import { Mail } from "lucide-react";
+import Link from "next/link";
 import { getDictionary, type Locale } from "@/lib/i18n";
-import NewsletterForm from "./NewsletterForm";
+import NewsletterBanner from "./NewsletterBanner";
 
 export default function SiteFooter({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
+  const other = locale === "en" ? "zh-Hant" : "en";
   return (
-    <footer className="wrap mt-12">
-      <section
-        id="newsletter-signup"
-        className="panel flex scroll-mt-20 flex-col gap-5 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <div className="flex gap-4">
-          <Mail className="shrink-0 text-orange-600" size={32} />
+    <div className="wrap mt-8">
+      <NewsletterBanner footer locale={locale} />
+      <footer className="mt-10 border-t border-stone-200 py-8 text-sm leading-relaxed text-stone-600">
+        <div className="grid gap-6 md:grid-cols-2">
           <div>
-            <h2 className="text-xl font-bold">
-              {locale === "en"
-                ? "Weekly 3 tested channels + post templates"
-                : "每週精選 3 個實測有效通路＋發文模板"}
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600">{t.newsletter.privacy}</p>
+            <strong className="flex items-center gap-1.5 text-zinc-950">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Static SVG needs no image optimization. */}
+              <img
+                src="/brand/firstatlas-icon-light.svg"
+                alt=""
+                aria-hidden="true"
+                width={20}
+                height={20}
+                className="shrink-0 size-5"
+              />
+              {t.site.brand}
+            </strong>
+            <p className="my-2">{t.site.tagline}</p>
+            <Link
+              href={"/" + other}
+              hrefLang={other}
+              lang={other}
+              aria-label={t.nav.switchLanguage}
+              className="font-semibold hover:underline"
+            >
+              {other === "en" ? "EN" : "繁中"}
+            </Link>
+          </div>
+          <div>
+            <h2 className="font-bold text-zinc-900">{t.footer.howWeVerify.heading}</h2>
+            <p className="mt-2">{t.footer.howWeVerify.body}</p>
           </div>
         </div>
-        <NewsletterForm locale={locale} source="footer" />
-      </section>
-      <div className="flex flex-wrap items-center gap-4 py-7 text-sm text-zinc-600">
-        <strong className="flex items-center gap-1.5 text-zinc-950">
-          {/* eslint-disable-next-line @next/next/no-img-element -- Static SVG needs no image optimization. */}
-          <img
-            src="/brand/firstatlas-icon-light.svg"
-            alt=""
-            aria-hidden="true"
-            width={20}
-            height={20}
-            className="shrink-0 size-5"
-          />
-          {t.site.brand}
-        </strong>
-        <p className="mr-auto">{t.footer.disclaimer}</p>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/sitemap.xml">sitemap.xml</a>
-      </div>
-    </footer>
+        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-stone-200 pt-5 text-xs">
+          <span>{t.footer.copyright(new Date().getFullYear())}</span>
+          <p className="mr-auto">{t.footer.disclaimer}</p>
+          <a className="hover:underline" href="/llms.txt">
+            {t.footer.llmsTxt}
+          </a>
+          <a className="hover:underline" href="/sitemap.xml">
+            {t.footer.sitemap}
+          </a>
+        </div>
+      </footer>
+    </div>
   );
 }

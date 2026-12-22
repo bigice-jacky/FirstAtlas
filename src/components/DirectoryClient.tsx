@@ -2,7 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Box, ChevronDown, Coins, Globe, Megaphone, Monitor, RotateCcw, Search, X } from "lucide-react";
+import {
+  Box,
+  MapPin,
+  Smartphone,
+  Layers,
+  Ticket,
+  SlidersHorizontal,
+  Coins,
+  Globe,
+  Megaphone,
+  Monitor,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import {
   emptyFilterParams,
   filterChannels,
@@ -21,6 +35,7 @@ import {
   PLATFORMS,
   type Channel,
 } from "@/lib/schema";
+import NewsletterBanner from "./NewsletterBanner";
 import ChannelCard from "./ChannelCard";
 
 const facets = [
@@ -30,20 +45,39 @@ const facets = [
   ["promoFriendliness", PROMO_FRIENDLINESS, Megaphone],
   ["platform", PLATFORMS, Monitor],
 ] as const;
-const dots = { "real-customers": "bg-emerald-600", mixed: "bg-amber-500", builders: "bg-indigo-500" };
+const presets = [
+  ["taiwanRealCustomers", { audience: "real-customers", region: "zh-TW" }, MapPin],
+  ["mobileApp", { product: "mobile-app" }, Smartphone],
+  ["saasAi", { product: "saas,ai-tool" }, Layers],
+  ["freeOnly", { pricing: "free" }, Ticket],
+] as const;
+
+export function DirectoryGrid({ channels, locale }: { channels: Channel[]; locale: Locale }) {
+  const cards = channels.map((channel) => <ChannelCard key={channel.slug} channel={channel} locale={locale} />);
+  return (
+    <div className="cards">
+      {cards.slice(0, 6)}
+      <NewsletterBanner locale={locale} />
+      {cards.slice(6)}
+    </div>
+  );
+}
 type Field = Exclude<keyof ChannelFilterParams, "q">;
 
 export default function DirectoryClient({ locale, channels }: { locale: Locale; channels: Channel[] }) {
-  const panel = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    function closeOutside(event: PointerEvent) {
-      const menu = panel.current?.querySelector<HTMLDetailsElement>('details[name="facets"][open]');
-      if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    if (!open) return;
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      // Only pull focus back when it was inside the panel; don't jump from elsewhere on the page.
+      if (document.getElementById("advanced-filters")?.contains(document.activeElement)) trigger.current?.focus();
     }
-    document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
-  }, []);
-
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [open]);
   const search = useSearchParams().toString();
   const [filters, setFilters] = useState(() => parseFilterParams(new URLSearchParams(search)));
   const lastWritten = useRef(search);
@@ -80,7 +114,9 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
     update({ ...filters, [key]: values.includes(value) ? values.filter((v) => v !== value) : [...values, value] });
   }
   const t = getDictionary(locale);
-  const en = locale === "en";
+  const advanced = t.filters.advanced;
+  const count = facets.reduce((sum, [key]) => sum + filters[key].length, 0);
+  const current = serializeFilterParams(filters);
   const active = hasActiveFilters(filters);
   const results = filterChannels(channels, filters);
   const reset = () => update(emptyFilterParams());
@@ -91,81 +127,105 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
   }
   return (
     <>
-      <section
-        ref={panel}
-        aria-label={t.filters.heading}
-        className="panel space-y-4"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            const menu = event.target instanceof Element && event.target.closest("details");
-            if (menu) {
-              menu.open = false;
-              menu.querySelector("summary")?.focus();
-            }
-          }
-        }}
+      <div
+        data-presets
+        role="group"
+        aria-label={t.hero.quickStart.label}
+        className="grid grid-cols-2 items-center justify-center gap-2 pb-5 sm:flex sm:flex-wrap sm:pb-7"
       >
-        <div className="flex items-center gap-3 rounded-lg border border-stone-300 px-3 focus-within:border-orange-600">
-          <Search size={20} />
-          <input
-            aria-label={t.filters.searchLabel}
-            placeholder={en ? "Search channels, rules or tags…" : "搜尋通路、規則或標籤…"}
-            className="min-w-0 flex-1 py-3 outline-none!"
-            value={filters.q}
-            maxLength={MAX_QUERY_LENGTH}
-            onChange={(event) => update({ ...filters, q: event.target.value }, true)}
-          />
-          {filters.q && (
-            <button onClick={clear} aria-label={en ? "Clear search" : "清除搜尋"}>
-              <X size={18} />
+        <span className="mr-1 hidden text-sm font-medium text-stone-600 lg:inline">{t.hero.quickStart.label}</span>
+        {presets.map(([key, params, Icon]) => {
+          const next = parseFilterParams(params);
+          const matched = current === serializeFilterParams(next);
+          return (
+            <button
+              key={key}
+              className="pill bg-white text-xs aria-pressed:bg-orange-50 sm:text-sm"
+              aria-pressed={matched}
+              onClick={() => (matched ? reset() : update(next))}
+            >
+              <Icon size={15} />
+              {t.hero.quickStart.chips[key]}
             </button>
-          )}
+          );
+        })}
+      </div>
+      <section aria-label={t.filters.heading} className="toolbar">
+        <div className="flex flex-wrap items-center gap-2 lg:gap-4">
+          <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 focus-within:border-orange-600">
+            <Search size={18} className="text-stone-500" />
+            <input
+              inputMode="search"
+              aria-label={t.filters.searchLabel}
+              placeholder={t.filters.searchPlaceholder}
+              className="min-w-0 flex-1 outline-none! placeholder:text-[13px] sm:text-sm sm:placeholder:text-sm"
+              value={filters.q}
+              maxLength={MAX_QUERY_LENGTH}
+              onChange={(event) => update({ ...filters, q: event.target.value }, true)}
+            />
+            {filters.q && (
+              <button onClick={clear} aria-label={t.filters.clearSearch}>
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          <div
+            role="group"
+            aria-label={t.filters.audienceType}
+            className="segments order-last flex w-full rounded-lg bg-stone-100 p-1 lg:order-none lg:w-auto"
+          >
+            <button
+              aria-pressed={!filters.audienceType.length}
+              onClick={() => update({ ...filters, audienceType: [] })}
+            >
+              {t.filters.all}
+            </button>
+            {(["real-customers", "mixed", "builders"] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={filters.audienceType.includes(value)}
+                onClick={() => update({ ...filters, audienceType: [value] })}
+              >
+                {label("audienceType", value)}
+              </button>
+            ))}
+          </div>
+          <button
+            ref={trigger}
+            className="flex h-10 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-sm font-semibold hover:border-orange-300 aria-expanded:border-orange-500"
+            aria-expanded={open}
+            aria-controls="advanced-filters"
+            aria-label={(open ? advanced.close : advanced.open) + (count ? " · " + advanced.activeCount(count) : "")}
+            onClick={() => setOpen(!open)}
+          >
+            <SlidersHorizontal size={16} />
+            {advanced.toggle}
+            {count > 0 && (
+              <span
+                aria-hidden="true"
+                className="rounded-full bg-zinc-900 px-1.5 text-xs leading-5 text-white"
+              >
+                {count}
+              </span>
+            )}
+          </button>
         </div>
         <div
-          role="group"
-          aria-label={t.filters.audienceType}
-          className="flex flex-wrap items-center gap-2 sm:gap-3"
+          id="advanced-filters"
+          hidden={!open}
+          className="mt-3 max-h-[45dvh] overflow-auto rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
         >
-          <strong className="mr-1 text-sm">{t.filters.audienceType}</strong>
-          <button
-            className="pill"
-            aria-pressed={!filters.audienceType.length}
-            onClick={() => update({ ...filters, audienceType: [] })}
-          >
-            {en ? "All" : "全部"}
-          </button>
-          {(["real-customers", "mixed", "builders"] as const).map((value) => (
-            <button
-              key={value}
-              className="pill"
-              aria-pressed={filters.audienceType.includes(value)}
-              onClick={() => toggle("audienceType", value)}
-            >
-              <span className={"size-2.5 rounded-full " + dots[value]} />
-              {label("audienceType", value)}
-            </button>
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
           {facets.map(([key, values, Icon]) => (
-            <details
-              name="facets"
-              key={key}
-              className="relative last:col-span-2 md:last:col-span-1"
-              onBlur={(event) => {
-                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-              }}
-            >
-              <summary className="flex h-full min-h-11 list-none [&::-webkit-details-marker]:hidden items-center gap-2 rounded-lg border border-stone-300 px-2 text-sm font-medium hover:border-zinc-600 sm:px-3">
-                <Icon size={17} />
-                {t.filters[key]}{filters[key].length > 0 && ` (${filters[key].length})`}
-                <ChevronDown className="ml-auto" size={16} />
-              </summary>
-              <div className="absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-stone-200 bg-white p-1 shadow-lg">
+            <fieldset key={key} className="mb-4 last:mb-0">
+              <legend className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                <Icon size={16} />
+                {t.filters[key]}
+              </legend>
+              <div className="flex flex-wrap gap-1.5">
                 {values.map((value) => (
                   <label
                     key={value}
-                    className="flex cursor-pointer items-center gap-2 rounded p-2 text-sm hover:bg-stone-100"
+                    className="flex cursor-pointer items-center gap-2 rounded-md bg-stone-100 px-2 py-1.5 text-sm has-checked:bg-orange-100"
                   >
                     <input
                       type="checkbox"
@@ -177,34 +237,30 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
                   </label>
                 ))}
               </div>
-            </details>
+            </fieldset>
           ))}
         </div>
-        {active && (
-          <div role="group" aria-label={t.filters.activeFilters} className="flex flex-wrap gap-2">
-            {filters.q.trim() && (
-              <button className="pill min-w-0 wrap-anywhere" onClick={clear}>
-                {filters.q}
+      </section>
+      {active && (
+        <div role="group" aria-label={t.filters.activeFilters} className="mt-3 flex flex-wrap gap-2">
+          {filters.q.trim() && (
+            <button className="pill min-w-0 wrap-anywhere" onClick={clear}>
+              {filters.q}
+              <X size={14} />
+            </button>
+          )}
+          {(["audienceType", ...facets.map(([key]) => key)] as Field[]).flatMap((key) =>
+            filters[key].map((value) => (
+              <button key={key + value} className="pill" onClick={() => toggle(key, value)}>
+                {label(key, value)}
                 <X size={14} />
               </button>
-            )}
-            {(["audienceType", ...facets.map(([key]) => key)] as Field[]).flatMap((key) =>
-              filters[key].map((value) => (
-                <button key={key + value} className="pill" onClick={() => toggle(key, value)}>
-                  {label(key, value)}
-                  <X size={14} />
-                </button>
-              )),
-            )}
-          </div>
-        )}
-      </section>
-      <div className="flex items-center justify-between gap-2 py-5 text-sm text-zinc-700">
-        <p role="status">
-          {en
-            ? "Showing " + results.length + " of " + channels.length + " channels"
-            : "顯示 " + results.length + " / " + channels.length + " 個通路"}
-        </p>
+            )),
+          )}
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-2 py-4 text-sm text-zinc-700">
+        <p role="status">{t.filters.resultSummary(results.length, channels.length)}</p>
         {active && (
           <button className="flex items-center gap-1.5 hover:underline" onClick={reset}>
             <RotateCcw size={15} />
@@ -212,13 +268,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
           </button>
         )}
       </div>
-      {results.length ? (
-        <div className="cards">
-          {results.map((channel) => (
-            <ChannelCard key={channel.slug} channel={channel} locale={locale} />
-          ))}
-        </div>
-      ) : (
+      {!results.length && (
         <div className="panel space-y-4 text-center">
           <h2 className="text-xl font-bold">{t.emptyState.title}</h2>
           <p>{t.emptyState.body}</p>
@@ -227,6 +277,7 @@ export default function DirectoryClient({ locale, channels }: { locale: Locale; 
           </button>
         </div>
       )}
+      <DirectoryGrid channels={results} locale={locale} />
     </>
   );
 }

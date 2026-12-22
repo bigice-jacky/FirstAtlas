@@ -36,8 +36,8 @@ function LanguageLinks({ locale, query = "" }: { locale: Locale; query?: string 
 export default function SiteHeader({ locale }: { locale: Locale }) {
   const { site, nav } = getDictionary(locale);
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
-      <div className="wrap flex h-16 items-center gap-3 sm:gap-6">
+    <header className="sticky top-0 z-30 h-14 sm:h-16 border-b border-stone-200 bg-white">
+      <div className="wrap flex h-full items-center gap-3 sm:gap-6">
         <Link
           href={"/" + locale}
           className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight sm:text-2xl"
@@ -54,9 +54,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           <span>
             {site.brand}
             {locale === "zh-Hant" && (
-              <span className="block text-xs font-medium tracking-normal text-zinc-600">
-                {site.brandSubtitle}
-              </span>
+              <span className="block text-xs font-medium tracking-normal text-zinc-600">{site.brandSubtitle}</span>
             )}
           </span>
         </Link>
@@ -69,11 +67,9 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           aria-label={nav.newsletter}
           onClick={(event) => {
             event.preventDefault();
-            document
-              .getElementById("newsletter-signup")
-              ?.scrollIntoView({
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-              });
+            document.getElementById("newsletter-signup")?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            });
             document
               .querySelector<HTMLInputElement>("#newsletter-signup input[type='email']")
               ?.focus({ preventScroll: true });
