@@ -4,6 +4,7 @@ import {
   DEFAULT_SITE_URL,
   buildAlternates,
   buildChannelJsonLd,
+  buildSocialMetadata,
   buildDirectoryJsonLd,
   generateLlmsTxt,
   getSiteUrl,
@@ -18,6 +19,12 @@ afterEach(() => {
 });
 
 describe("getSiteUrl", () => {
+  it("defaults to the FirstAtlas placeholder origin", () => {
+    expect(DEFAULT_SITE_URL).toBe("https://firstatlas.example.com");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
+    expect(getSiteUrl()).toBe("https://firstatlas.example.com");
+  });
+
   it("falls back to the default when unset or blank", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
     expect(getSiteUrl()).toBe(DEFAULT_SITE_URL);
@@ -144,5 +151,38 @@ describe("with a configured site URL", () => {
     ]);
     expect(txt).toContain("Note:");
     expect(txt).toContain("[illustrative example]");
+  });
+
+  describe("FirstAtlas branding", () => {
+    const LEGACY = /First[ -]Users|第一批用戶目錄/;
+    const ORG = { "@type": "Organization", "@id": `${SITE}/#organization`, name: "FirstAtlas", url: SITE };
+
+    it.each(["zh-Hant", "en"] as const)("directory JSON-LD (%s) publisher is the FirstAtlas Organization", (locale) => {
+      const ld = buildDirectoryJsonLd(locale, getAllChannels());
+      expect(ld.publisher).toEqual(ORG);
+      expect(ld.name).toMatch(/^FirstAtlas/);
+      expect(ld.isPartOf.name).toMatch(/^FirstAtlas/);
+      expect(JSON.stringify(ld)).not.toMatch(LEGACY);
+    });
+
+    it.each(["zh-Hant", "en"] as const)("channel JSON-LD (%s) author/publisher is FirstAtlas", (locale) => {
+      const ld = buildChannelJsonLd(locale, getAllChannels().find((c) => c.slug === "ptt-ios")!);
+      const article = ld["@graph"].find((n) => n["@type"] === "Article");
+      expect(article).toBeDefined();
+      expect(article).toMatchObject({ author: ORG, publisher: ORG });
+      expect(JSON.stringify(ld)).not.toMatch(LEGACY);
+    });
+
+    it("buildSocialMetadata uses the localized FirstAtlas site name", () => {
+      const common = { title: "t", description: "d", url: `${SITE}/en`, type: "website" as const };
+      expect(buildSocialMetadata({ ...common, locale: "en" }).openGraph.siteName).toBe("FirstAtlas");
+      expect(buildSocialMetadata({ ...common, locale: "zh-Hant" }).openGraph.siteName).toBe("FirstAtlas 首批用戶通路圖鑑");
+    });
+
+    it("generateLlmsTxt starts with the FirstAtlas heading and has no legacy brand", () => {
+      const txt = generateLlmsTxt(getAllChannels());
+      expect(txt.split("\n")[0]).toBe("# FirstAtlas (首批用戶通路圖鑑)");
+      expect(txt).not.toMatch(LEGACY);
+    });
   });
 });

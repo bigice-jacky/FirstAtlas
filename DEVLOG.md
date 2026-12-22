@@ -71,3 +71,16 @@ Development workflow followed ice big's standing CLI split:
 - `npm run build`: **PASS** (static generation clean, including `/icon.svg`)
 - `E2E_SKIP_BUILD=1 npm run test:e2e`: **PASS** (40/40 Playwright E2E tests across desktop & mobile)
 - `npm run screenshots`: **PASS** (4 PNGs captured and visually inspected)
+
+## Phase 4 — Rebrand to FirstAtlas & UI Polish (2026-12-22)
+- **Backend / i18n / SEO / docs**: Claude Code (`.prompts/10-rebrand-backend-claude.md`), reviewed by Codex (`.prompts/11-rebrand-backend-review-codex.md`), fixes by Claude Code (`.prompts/12-rebrand-backend-fixes-claude.md`) → commit `024f537`.
+  - Added `site.brand` ("FirstAtlas") and `site.brandSubtitle` (zh-Hant "首批用戶通路圖鑑"; en "Distribution Channels for Indie Developers"). Updated site titles, shortTitle, copyright, directory titles, JSON-LD Organization name, `/llms.txt` heading (`# FirstAtlas (首批用戶通路圖鑑)`), `icon.svg` title, `DEFAULT_SITE_URL` → `https://firstatlas.example.com`, and `data/channels.schema.json` `$id`/description.
+  - Codex findings fixed: shortened long EN/zh homepage SEO titles; title template now appends only ` | FirstAtlas`; de-duplicated `/llms.txt` heading.
+- **Frontend**: Codex (`.prompts/13-frontend-codex.md`), reviewed by Claude Code (`.prompts/14-frontend-review-claude.md`), fixes by Codex (`.prompts/15-frontend-fixes-codex.md`) → commit `b5868d5`.
+  - Header/footer logo text now `FirstAtlas` from the dictionary; zh-Hant header shows subtitle "首批用戶通路圖鑑" under the logo.
+  - Card summaries: there was no JS truncation; the "[..." on EN PTT EZsoft came from the `line-clamp-3` CSS ellipsis landing after "[". Codex first moved to `line-clamp-4`, but review found other EN cards still clipped by ~1 word, so the clamp was removed entirely: summaries render in full, and grid rows stay equal height. Verified 324/324 summary renders (27 channels × 2 locales × 6 widths) are not clipped.
+  - "清除全部篩選" / "Clear all filters" now renders only when `hasActiveFilters(filters)` is true.
+- **Tests**: Claude Code (`.prompts/16-tests-claude.md`), reviewed by Codex (`.prompts/17-tests-review-codex.md`), fixes by Claude Code (`.prompts/18-tests-fixes-claude.md`).
+  - Added brand assertions (titles, header/footer visibility, JSON-LD, `/llms.txt`, no legacy brand), clear-all visibility lifecycle (incl. direct filtered URLs and reset before debounce), and full/unclipped card summary checks.
+- **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 223/223; Playwright e2e 66/66 (desktop + mobile).
+- **Not done**: no deployment (per instruction).

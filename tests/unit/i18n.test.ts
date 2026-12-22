@@ -84,3 +84,49 @@ describe("dictionary enum labels", () => {
     );
   });
 });
+
+describe("FirstAtlas branding", () => {
+  const LEGACY_BRANDS = /First[ -]Users|第一批用戶目錄/;
+
+  it("zh-Hant dictionary carries the FirstAtlas brand and Chinese subtitle", () => {
+    const d = getDictionary("zh-Hant");
+    expect(d.site.brand).toBe("FirstAtlas");
+    expect(d.site.brandSubtitle).toBe("首批用戶通路圖鑑");
+    expect(d.site.title).toBe("FirstAtlas 首批用戶通路圖鑑｜獨立開發者通路目錄");
+    expect(d.site.shortTitle).toBe("FirstAtlas 首批用戶通路圖鑑");
+    expect(d.seo.directoryTitle).toBe("FirstAtlas 首批用戶通路圖鑑｜獨立開發者推廣通路目錄");
+    expect(d.footer.copyright(2026)).toBe("© 2026 FirstAtlas 首批用戶通路圖鑑");
+  });
+
+  it("en dictionary carries the FirstAtlas brand", () => {
+    const d = getDictionary("en");
+    expect(d.site.brand).toBe("FirstAtlas");
+    expect(d.site.brandSubtitle).toBe("Distribution Channels for Indie Developers");
+    expect(d.site.title).toBe("FirstAtlas — Distribution Channels for Indie Developers");
+    expect(d.site.shortTitle).toBe("FirstAtlas");
+    expect(d.seo.directoryTitle).toBe("FirstAtlas — Distribution Channels for Indie Developers");
+    expect(d.footer.copyright(2026)).toBe("© 2026 FirstAtlas");
+  });
+
+  it.each(SUPPORTED_LOCALES)("%s brand-bearing strings contain no legacy brand names", (locale) => {
+    const d = getDictionary(locale);
+    for (const s of [
+      d.site.brand,
+      d.site.brandSubtitle,
+      d.site.title,
+      d.site.shortTitle,
+      d.site.description,
+      d.seo.directoryTitle,
+      d.seo.directoryDescription,
+      d.seo.channelTitle("X"),
+      d.footer.copyright(2026),
+      d.footer.disclaimer,
+    ]) {
+      expect(s).not.toMatch(LEGACY_BRANDS);
+    }
+  });
+
+  it.each(SUPPORTED_LOCALES)("%s clear-all label is the expected copy", (locale) => {
+    expect(getDictionary(locale).filters.clearAll).toBe(locale === "en" ? "Clear all filters" : "清除全部篩選");
+  });
+});

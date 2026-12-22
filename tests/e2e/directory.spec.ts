@@ -469,3 +469,244 @@ test.describe("newsletter", () => {
     });
   }
 });
+
+/** Legacy brand names that must not appear in rendered chrome/titles (case-sensitive: "first users" is ordinary prose). */
+const LEGACY_BRAND = /First[ -]Users|第一批用戶目錄/;
+const EXPECTED_ORG = { "@type": "Organization", name: "FirstAtlas" };
+
+async function jsonLdNodes(page: Page) {
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  return scripts.map((s) => JSON.parse(s) as Record<string, unknown>);
+}
+
+async function expectNoLegacyBrandInChrome(page: Page) {
+  expect(await page.title()).not.toMatch(LEGACY_BRAND);
+  expect(await page.getByRole("banner").innerText()).not.toMatch(LEGACY_BRAND);
+  expect(await page.getByRole("contentinfo").innerText()).not.toMatch(LEGACY_BRAND);
+}
+
+test.describe("FirstAtlas branding", () => {
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`directory (${locale}) title, header, footer and JSON-LD use FirstAtlas`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      await page.goto(`/${locale}`);
+      await waitForDirectory(page, locale);
+
+      await expect(page).toHaveTitle(
+        locale === "en"
+          ? "FirstAtlas — Distribution Channels for Indie Developers"
+          : "FirstAtlas 首批用戶通路圖鑑｜獨立開發者推廣通路目錄",
+      );
+
+      const logo = page.getByRole("banner").getByRole("link").first();
+      await expect(logo).toHaveAttribute("href", `/${locale}`);
+      await expect(logo).toBeVisible();
+      const brand = logo.getByText("FirstAtlas", { exact: false }).first();
+      await expect(brand).toBeVisible();
+      await expect(logo).toContainText("FirstAtlas", { useInnerText: true });
+      const subtitle = logo.getByText("首批用戶通路圖鑑", { exact: true });
+      if (locale === "zh-Hant") {
+        await expect(subtitle).toBeVisible();
+        await expect(subtitle).toHaveText("首批用戶通路圖鑑", { useInnerText: true });
+        await expect(logo).toContainText("首批用戶通路圖鑑", { useInnerText: true });
+      } else {
+        await expect(subtitle).toHaveCount(0);
+        await expect(logo).not.toContainText("首批用戶通路圖鑑");
+      }
+
+      const footerBrand = page.getByRole("contentinfo").locator("strong");
+      await expect(footerBrand).toBeVisible();
+      await expect(footerBrand).toHaveText(dict.site.brand, { useInnerText: true });
+      await expect(footerBrand).toHaveText("FirstAtlas", { useInnerText: true });
+
+      const ld = (await jsonLdNodes(page)).find((n) => n["@type"] === "CollectionPage") as
+        | { publisher: Record<string, unknown> }
+        | undefined;
+      expect(ld?.publisher).toMatchObject(EXPECTED_ORG);
+
+      await expectNoLegacyBrandInChrome(page);
+    });
+  }
+
+  test("channel detail title ends with ' | FirstAtlas' and JSON-LD names the FirstAtlas org", async ({ page }) => {
+    const channel = getChannelBySlug("ptt-ios")!;
+    for (const locale of ["zh-Hant", "en"] as const) {
+      await page.goto(`/${locale}/channels/${channel.slug}`);
+      const title = await page.title();
+      expect(title).toBe(`${getDictionary(locale).seo.channelTitle(pickLocalized(channel.name, locale))} | FirstAtlas`);
+      expect(title.endsWith(" | FirstAtlas")).toBe(true);
+
+      const logo = page.getByRole("banner").getByRole("link").first();
+      await expect(logo).toBeVisible();
+      await expect(logo).toContainText("FirstAtlas", { useInnerText: true });
+      if (locale === "zh-Hant") {
+        const subtitle = logo.getByText("首批用戶通路圖鑑", { exact: true });
+        await expect(subtitle).toBeVisible();
+        await expect(subtitle).toHaveText("首批用戶通路圖鑑", { useInnerText: true });
+      }
+      const footerBrand = page.getByRole("contentinfo").locator("strong");
+      await expect(footerBrand).toBeVisible();
+      await expect(footerBrand).toHaveText("FirstAtlas", { useInnerText: true });
+
+      const graph = (await jsonLdNodes(page)).find((n) => Array.isArray(n["@graph"]))!["@graph"] as Record<
+        string,
+        unknown
+      >[];
+      const article = graph.find((n) => n["@type"] === "Article")!;
+      expect(article.author).toMatchObject(EXPECTED_ORG);
+      expect(article.publisher).toMatchObject(EXPECTED_ORG);
+
+      await expectNoLegacyBrandInChrome(page);
+    }
+  });
+
+  test("/llms.txt opens with the FirstAtlas heading", async ({ request }) => {
+    const txt = await (await request.get("/llms.txt")).text();
+    expect(txt.split("\n")[0]).toBe("# FirstAtlas (首批用戶通路圖鑑)");
+    expect(txt).not.toMatch(LEGACY_BRAND);
+  });
+});
+
+test.describe("clear-all filters button", () => {
+  const clearAll = (page: Page, locale: Locale) =>
+    page.getByRole("button", { name: getDictionary(locale).filters.clearAll, exact: true });
+  /** DOM-level lookup (includes CSS/ARIA-hidden nodes): the contract is conditional rendering, not hiding. */
+  const clearAllInDom = (page: Page, locale: Locale) =>
+    page.locator("main button").filter({ hasText: getDictionary(locale).filters.clearAll });
+  async function expectClearAllNotRendered(page: Page, locale: Locale) {
+    await expect(clearAllInDom(page, locale)).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: getDictionary(locale).filters.clearAll, exact: true, includeHidden: true }),
+    ).toHaveCount(0);
+  }
+
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`(${locale}) hidden initially, shown for a facet or a query, hidden again after reset`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      await page.goto(`/${locale}`);
+      await waitForDirectory(page, locale);
+      await expect(page.getByText(statusText(locale, TOTAL))).toBeVisible();
+      await expectClearAllNotRendered(page, locale);
+
+      // Facet filter → visible; clicking it resets and hides it.
+      await page
+        .getByRole("group", { name: dict.filters.audienceType })
+        .getByRole("button", { name: dict.enums.audienceType.builders.label })
+        .click();
+      await expect(clearAll(page, locale)).toBeVisible();
+      await clearAll(page, locale).click();
+      await expectClearAllNotRendered(page, locale);
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+      await expect.poll(() => searchOf(page)).toBe("");
+
+      // Search query only → visible; reset hides it and clears the textbox.
+      // Wait for the 250ms debounce to write ?q=ptt and for the results to narrow before resetting.
+      const search = page.getByRole("textbox", { name: dict.filters.searchLabel });
+      const pttCount = filterChannels(channels, { ...emptyFilterParams(), q: "ptt" }).length;
+      expect(pttCount).toBeGreaterThan(0);
+      expect(pttCount).toBeLessThan(TOTAL);
+      await search.fill("ptt");
+      await expect.poll(() => searchOf(page)).toBe("q=ptt");
+      await expect(cards(page, locale)).toHaveCount(pttCount);
+      await expect(page.getByText(statusText(locale, pttCount))).toBeVisible();
+      await expect(clearAll(page, locale)).toBeVisible();
+      await clearAll(page, locale).click();
+      await expectClearAllNotRendered(page, locale);
+      await expect(search).toHaveValue("");
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+      await expect.poll(() => searchOf(page)).toBe("");
+      // Well past the debounce window: nothing may re-write the query.
+      await page.waitForTimeout(600);
+      expect(searchOf(page)).toBe("");
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+    });
+
+    test(`(${locale}) reset before the search debounce fires leaves the URL empty`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      await page.goto(`/${locale}`);
+      await waitForDirectory(page, locale);
+      const search = page.getByRole("textbox", { name: dict.filters.searchLabel });
+      await search.fill("ptt");
+      await clearAll(page, locale).click();
+      await expectClearAllNotRendered(page, locale);
+      await expect(search).toHaveValue("");
+      // A stale debounce timer would restore ?q=ptt after 250ms.
+      await page.waitForTimeout(600);
+      expect(searchOf(page)).toBe("");
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+      await expectClearAllNotRendered(page, locale);
+    });
+
+    test(`(${locale}) visible when landing directly on a filtered URL`, async ({ page }) => {
+      await page.goto(`/${locale}?region=zh-TW`);
+      await waitForDirectory(page, locale);
+      await expect(clearAll(page, locale)).toBeVisible();
+      await clearAll(page, locale).click();
+      await expectClearAllNotRendered(page, locale);
+      await expect.poll(() => searchOf(page)).toBe("");
+
+      await page.goto(`/${locale}?q=ptt`);
+      await waitForDirectory(page, locale);
+      await expect(clearAll(page, locale)).toBeVisible();
+    });
+  }
+});
+
+/**
+ * Runs in the browser. Returns a list of reasons the element's text is not fully visible:
+ * hidden/zero-size, own vertical/horizontal overflow, or cropped by an ancestor whose overflow clips.
+ */
+function clipProblems(el: Element): string[] {
+  const problems: string[] = [];
+  const style = getComputedStyle(el);
+  const rect = el.getBoundingClientRect();
+  if (style.display === "none" || style.visibility !== "visible") problems.push(`hidden (${style.display}/${style.visibility})`);
+  if (rect.width <= 0 || rect.height <= 0) problems.push(`zero size ${rect.width}x${rect.height}`);
+  if (el.scrollHeight > el.clientHeight + 1) problems.push(`vertical overflow ${el.scrollHeight}>${el.clientHeight}`);
+  if (el.scrollWidth > el.clientWidth + 1) problems.push(`horizontal overflow ${el.scrollWidth}>${el.clientWidth}`);
+  for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    const clipX = s.overflowX !== "visible";
+    const clipY = s.overflowY !== "visible";
+    if (!clipX && !clipY) continue;
+    const r = a.getBoundingClientRect();
+    if (clipX && (rect.left < r.left - 1 || rect.right > r.right + 1))
+      problems.push(`clipped horizontally by <${a.tagName.toLowerCase()} class="${a.className}">`);
+    if (clipY && (rect.top < r.top - 1 || rect.bottom > r.bottom + 1))
+      problems.push(`clipped vertically by <${a.tagName.toLowerCase()} class="${a.className}">`);
+  }
+  return problems;
+}
+
+test.describe("card summaries render in full", () => {
+  test("EN PTT EZsoft summary is complete and not clipped", async ({ page }) => {
+    const ezsoft = getChannelBySlug("ptt-ezsoft")!;
+    await page.goto("/en");
+    await waitForDirectory(page, "en");
+    const summary = card(page, "en", ezsoft.name.en).locator("p");
+    await expect(summary).toHaveCount(1);
+    await expect(summary).toHaveText(ezsoft.summary.en);
+    const text = (await summary.textContent())!;
+    expect(text.endsWith("under the [自製] tag.")).toBe(true);
+    expect(text).not.toContain("[...");
+    await expect(summary).toBeVisible();
+    expect(await summary.evaluate(clipProblems)).toEqual([]);
+    const lineClamp = await summary.evaluate((el) => getComputedStyle(el).webkitLineClamp);
+    expect(lineClamp).toBe("none");
+  });
+
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`no card summary is visually clipped on /${locale}`, async ({ page }) => {
+      await page.goto(`/${locale}`);
+      await waitForDirectory(page, locale);
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+      for (const c of channels) {
+        const summary = card(page, locale, pickLocalized(c.name, locale)).locator("p");
+        await expect(summary).toHaveCount(1);
+        await expect(summary).toBeVisible();
+        await expect(summary).toHaveText(pickLocalized(c.summary, locale));
+        expect(await summary.evaluate(clipProblems), c.slug).toEqual([]);
+      }
+    });
+  }
+});
