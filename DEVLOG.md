@@ -102,3 +102,19 @@ Approved assets from `/workspace/firstatlas-logo/final/` (Concept C「圖鑑摺�
   - E2E: asset endpoints 200 + content-type, manifest JSON, head icon links, header/footer logo decoded (`naturalWidth > 0`), square, sized, no inline svg fallback, no horizontal overflow. Codex review tightened size bounds on both axes, awaited `decode()`, and scoped selectors to brand text.
 - **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 228/228; Playwright e2e 96/96 (desktop + mobile). Screenshots regenerated; desktop and 390px header and footer inspected visually.
 - **Not done**: no deployment. Viewport `themeColor` stays `#ffffff` (unchanged).
+
+## 2026-12-22 — Frontend UI redesign to public-product quality (local only, not deployed)
+
+Six-point redesign brief (hero, slim sticky filters, cards, 2-column detail, dark newsletter banner + footer, polish). Brand palette and official folded-map logo kept.
+
+- **i18n**: Claude Code (`.prompts/25-redesign-i18n-claude.md`), reviewed by Codex (`.prompts/26-redesign-i18n-review-codex.md`, fixed unsupported manual-verification claims in the footer note and EN result-count plural) → commit `b747483`. Added hero trust pill/metrics/quick-start chips, filter toolbar, card, detail quick-specs/copy-checklist, newsletter banner and footer strings in both locales.
+- **Frontend**: Codex (`.prompts/27-redesign-frontend-codex.md`), reviewed by Claude Code (`.prompts/28-redesign-frontend-review-claude.md`, 7 small fixes: active chip tint, Escape focus jump, loading-placeholder heights, drawer id, empty checklist heading, detail spacing, card footer alignment) → commit `ab5c3b4`.
+  - Hero: trust pill, dynamic metrics strip (27 / 10 / 9), 4 quick-start preset chips (toggle, URL-synced). Old stat boxes removed.
+  - Sticky compact toolbar: search + single-select audience segments + `篩選` button with advanced-filter count; collapsible advanced panel (closed by default). Clear-all only when filters are active.
+  - Cards: letter avatars replaced by warm-stone platform icon tiles; `line-clamp-2` summaries; audience + promo badges; max 3 product pills + `+N`; footer with pricing, verified date and `含實戰案例` / `Case study` badge.
+  - Detail: left 2/3 content + right 1/3 sticky sidebar (visit CTA, quick specs with freshness badge, copy anti-ban checklist button); amber rules card, emerald tips card, editorial case-study cards with source button.
+  - Dark `#18181B` newsletter banner inline after the first 6 cards (after the last card when fewer), and above the footer on detail pages; exactly one `#newsletter-signup` per page. `NewsletterForm` gained `variant="dark"`. Footer: brand, tagline, language link, "how we verify" note, llms.txt/sitemap links.
+  - Decision: when a filter yields 0 results the banner still renders after the empty state, so every page keeps one `#newsletter-signup` target for the header CTA.
+- **Tests & screenshots**: Claude Code (`.prompts/29-redesign-tests-claude.md`), reviewed by Codex (`.prompts/30-redesign-tests-review-codex.md`, tightened clamp/visibility checks, replaced timing sleeps, badge-count test now exercises real controls, screenshot cleanup limited to superseded files).
+- **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 269/269; Playwright e2e 177 passed, 3 skipped (mobile-only first-fold checks skipped on desktop), 0 failed. 5 review screenshots regenerated and inspected; at 390×844 the first card is fully above the fold.
+- **Known minor**: EN card title "PTT EZsoft (small software) board" wraps to two lines, so its summary/badges sit lower than neighbours in the same row (footers still align). Not deployed.

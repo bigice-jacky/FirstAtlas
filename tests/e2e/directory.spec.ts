@@ -1,44 +1,20 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { getAllChannels, getChannelBySlug, getRelatedChannels } from "../../src/lib/channels";
+import { getChannelBySlug, getRelatedChannels } from "../../src/lib/channels";
 import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
 import { getDictionary, pickLocalized, pickLocalizedList, type Locale } from "../../src/lib/i18n";
+import { card, cards, channels, openAdvanced, searchOf, statusText, TOTAL, waitForDirectory } from "./helpers";
 
-const channels = getAllChannels();
-const TOTAL = channels.length;
 const zh = getDictionary("zh-Hant");
 const en = getDictionary("en");
 
-function statusText(locale: Locale, shown: number, total = TOTAL) {
-  return locale === "en" ? `Showing ${shown} of ${total} channels` : `顯示 ${shown} / ${total} 個通路`;
-}
-
-/** Channel cards rendered in the directory grid. */
-function cards(page: Page, locale: Locale) {
-  return page.locator(`main .cards > a[href^="/${locale}/channels/"]`);
-}
-
-/** A single directory card, located by its visible (localized) channel name. */
-function card(page: Page, locale: Locale, name: string) {
-  return cards(page, locale).filter({ has: page.getByRole("heading", { name, exact: true }) });
-}
-
-/** Waits until the interactive (client) directory replaced the SSR fallback. */
-async function waitForDirectory(page: Page, locale: Locale) {
-  const dict = getDictionary(locale);
-  await expect(page.getByRole("textbox", { name: dict.filters.searchLabel })).toBeVisible();
-}
-
 async function pickFacet(page: Page, locale: Locale, facet: "localeRegion", value: "zh-TW") {
   const dict = getDictionary(locale);
-  const panel = page.getByRole("region", { name: dict.filters.heading });
-  await panel.locator("summary", { hasText: dict.filters[facet] }).click();
-  const checkbox = panel.getByRole("checkbox", { name: dict.enums[facet][value].label });
+  // Advanced facets live in the collapsible panel behind the compact toolbar's "篩選 / Filters" button.
+  const panel = await openAdvanced(page);
+  const group = panel.getByRole("group", { name: dict.filters[facet] });
+  const checkbox = group.getByRole("checkbox", { name: dict.enums[facet][value].label });
   await checkbox.check();
   await expect(checkbox).toBeChecked();
-}
-
-function searchOf(page: Page) {
-  return new URL(page.url()).searchParams.toString();
 }
 
 test.describe("directory", () => {
@@ -147,11 +123,12 @@ test.describe("directory", () => {
     await expect(page.getByText(statusText("en", count))).toBeVisible();
 
     // Change filters client-side, then switch back: the new query must carry over.
+    // The audience segmented control is single-select, so "Builders" replaces "Real customers".
     await page
       .getByRole("group", { name: en.filters.audienceType })
       .getByRole("button", { name: en.enums.audienceType.builders.label })
       .click();
-    const next = "audience=real-customers%2Cbuilders&region=zh-TW";
+    const next = "audience=builders&region=zh-TW";
     await expect.poll(() => new URL(page.url()).search).toBe(`?${next}`);
     const enNav = page.getByRole("navigation", { name: en.nav.switchLanguage });
     await expect(enNav.getByRole("link", { name: "繁中" })).toHaveAttribute("href", `/zh-Hant?${next}`);
@@ -444,15 +421,22 @@ test.describe("channel detail", () => {
     await expect(external).toHaveAttribute("target", "_blank");
     await expect(external).toHaveAttribute("rel", "noopener noreferrer");
 
+    // Platform label sits above the title; the remaining specs moved into the sticky sidebar.
     const header = main.locator("header");
-    for (const label of [
-      zh.enums.platform[channel.platform].label,
-      zh.enums.localeRegion[channel.localeRegion].label,
-      zh.enums.pricing[channel.pricing].label,
-      zh.enums.audienceType[channel.audienceType].label,
-      zh.enums.promoFriendliness[channel.promoFriendliness].label,
+    await expect(header.getByText(zh.enums.platform[channel.platform].label, { exact: true })).toBeVisible();
+    const sidebar = main
+      .locator("aside")
+      .filter({ has: page.getByRole("link", { name: new RegExp(zh.channel.visitChannel) }) });
+    await expect(sidebar.getByRole("heading", { name: zh.channel.quickSpecs.heading })).toBeVisible();
+    for (const [term, value] of [
+      [zh.channel.quickSpecs.audience, zh.enums.audienceType[channel.audienceType].label],
+      [zh.channel.quickSpecs.promoFriendliness, zh.enums.promoFriendliness[channel.promoFriendliness].label],
+      [zh.channel.quickSpecs.pricing, zh.enums.pricing[channel.pricing].label],
+      [zh.channel.quickSpecs.localeRegion, zh.enums.localeRegion[channel.localeRegion].label],
     ]) {
-      await expect(header.getByText(label, { exact: true })).toBeVisible();
+      const row = sidebar.locator("dl > div").filter({ has: page.locator("dt", { hasText: term }) });
+      await expect(row.locator("dd")).toBeVisible();
+      await expect(row.locator("dd")).toContainText(value);
     }
 
     await expect(main.getByRole("heading", { name: zh.channel.targetAudience })).toBeVisible();
@@ -480,8 +464,10 @@ test.describe("channel detail", () => {
     );
     await expect(main.getByText(zh.channel.caseStudyExample)).toHaveCount(0);
 
-    await expect(header.getByText(zh.channel.lastVerified)).toBeVisible();
-    await expect(header.locator(`time[datetime="${channel.lastVerifiedAt}"]`)).toBeVisible();
+    const verifiedRow = sidebar
+      .locator("dl > div")
+      .filter({ has: page.locator("dt", { hasText: zh.channel.quickSpecs.lastVerified }) });
+    await expect(verifiedRow.locator(`time[datetime="${channel.lastVerifiedAt}"]`)).toBeVisible();
 
     await expect(main.getByRole("heading", { name: zh.channel.relatedChannels })).toBeVisible();
     const related = getRelatedChannels(channel, 3);
@@ -722,6 +708,7 @@ test.describe("clear-all filters button", () => {
   for (const locale of ["zh-Hant", "en"] as const) {
     test(`(${locale}) hidden initially, shown for a facet or a query, hidden again after reset`, async ({ page }) => {
       const dict = getDictionary(locale);
+      await page.clock.install();
       await page.goto(`/${locale}`);
       await waitForDirectory(page, locale);
       await expect(page.getByText(statusText(locale, TOTAL))).toBeVisible();
@@ -755,22 +742,26 @@ test.describe("clear-all filters button", () => {
       await expect(cards(page, locale)).toHaveCount(TOTAL);
       await expect.poll(() => searchOf(page)).toBe("");
       // Well past the debounce window: nothing may re-write the query.
-      await page.waitForTimeout(600);
+      await page.clock.runFor(600);
       expect(searchOf(page)).toBe("");
       await expect(cards(page, locale)).toHaveCount(TOTAL);
     });
 
     test(`(${locale}) reset before the search debounce fires leaves the URL empty`, async ({ page }) => {
       const dict = getDictionary(locale);
+      await page.clock.install();
       await page.goto(`/${locale}`);
       await waitForDirectory(page, locale);
       const search = page.getByRole("textbox", { name: dict.filters.searchLabel });
+      await page.clock.pauseAt(new Date(Date.now() + 1000));
       await search.fill("ptt");
+      await page.clock.runFor(249);
+      expect(searchOf(page)).toBe("");
       await clearAll(page, locale).click();
       await expectClearAllNotRendered(page, locale);
       await expect(search).toHaveValue("");
       // A stale debounce timer would restore ?q=ptt after 250ms.
-      await page.waitForTimeout(600);
+      await page.clock.runFor(600);
       expect(searchOf(page)).toBe("");
       await expect(cards(page, locale)).toHaveCount(TOTAL);
       await expectClearAllNotRendered(page, locale);
@@ -792,33 +783,34 @@ test.describe("clear-all filters button", () => {
 });
 
 /**
- * Runs in the browser. Returns a list of reasons the element's text is not fully visible:
- * hidden/zero-size, own vertical/horizontal overflow, or cropped by an ancestor whose overflow clips.
+ * Runs in the browser. Measures a card summary that is clamped to two lines with CSS:
+ * returns the computed clamp, its line metrics, and whether ancestors clip the visible lines.
  */
-function clipProblems(el: Element): string[] {
-  const problems: string[] = [];
+function summaryMetrics(el: Element) {
   const style = getComputedStyle(el);
   const rect = el.getBoundingClientRect();
-  if (style.display === "none" || style.visibility !== "visible") problems.push(`hidden (${style.display}/${style.visibility})`);
-  if (rect.width <= 0 || rect.height <= 0) problems.push(`zero size ${rect.width}x${rect.height}`);
-  if (el.scrollHeight > el.clientHeight + 1) problems.push(`vertical overflow ${el.scrollHeight}>${el.clientHeight}`);
-  if (el.scrollWidth > el.clientWidth + 1) problems.push(`horizontal overflow ${el.scrollWidth}>${el.clientWidth}`);
+  const lineHeight = parseFloat(style.lineHeight);
+  const clips: string[] = [];
+  if (el.scrollWidth > el.clientWidth + 1) clips.push(`own overflow ${el.scrollWidth}>${el.clientWidth}`);
   for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
-    const s = getComputedStyle(a);
-    const clipX = s.overflowX !== "visible";
-    const clipY = s.overflowY !== "visible";
-    if (!clipX && !clipY) continue;
+    const { overflowX, overflowY } = getComputedStyle(a);
     const r = a.getBoundingClientRect();
-    if (clipX && (rect.left < r.left - 1 || rect.right > r.right + 1))
-      problems.push(`clipped horizontally by <${a.tagName.toLowerCase()} class="${a.className}">`);
-    if (clipY && (rect.top < r.top - 1 || rect.bottom > r.bottom + 1))
-      problems.push(`clipped vertically by <${a.tagName.toLowerCase()} class="${a.className}">`);
+    if (overflowY !== "visible" && (rect.top < r.top - 1 || rect.bottom > r.bottom + 1)) clips.push("vertical: " + a.tagName);
+    if (overflowX !== "visible" && (rect.left < r.left - 1 || rect.right > r.right + 1)) clips.push(`<${a.tagName.toLowerCase()}>`);
   }
-  return problems;
+  return {
+    lineClamp: style.webkitLineClamp,
+    overflow: style.overflow,
+    visible: style.display !== "none" && style.visibility === "visible" && rect.width > 0 && rect.height > 0,
+    lineHeight,
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+    clips,
+  };
 }
 
-test.describe("card summaries render in full", () => {
-  test("EN PTT EZsoft summary is complete and not clipped", async ({ page }) => {
+test.describe("card summaries are clamped to two lines with CSS", () => {
+  test("EN PTT EZsoft: full text is in the DOM (no JS truncation) but only two lines show", async ({ page }) => {
     const ezsoft = getChannelBySlug("ptt-ezsoft")!;
     await page.goto("/en");
     await waitForDirectory(page, "en");
@@ -827,24 +819,35 @@ test.describe("card summaries render in full", () => {
     await expect(summary).toHaveText(ezsoft.summary.en);
     const text = (await summary.textContent())!;
     expect(text.endsWith("under the [自製] tag.")).toBe(true);
-    expect(text).not.toContain("[...");
+    expect(text).not.toMatch(/…|\.\.\.$/);
     await expect(summary).toBeVisible();
-    expect(await summary.evaluate(clipProblems)).toEqual([]);
-    const lineClamp = await summary.evaluate((el) => getComputedStyle(el).webkitLineClamp);
-    expect(lineClamp).toBe("none");
+    const m = await summary.evaluate(summaryMetrics);
+    expect(m.lineClamp).toBe("2");
+    expect(m.overflow).toBe("hidden");
+    expect(m.clientHeight).toBeLessThanOrEqual(Math.ceil(2 * m.lineHeight) + 1);
+    // This summary is longer than two lines, so the clamp actually hides the rest.
+    expect(m.scrollHeight).toBeGreaterThan(m.clientHeight);
+    expect(m.clips).toEqual([]);
   });
 
   for (const locale of ["zh-Hant", "en"] as const) {
-    test(`no card summary is visually clipped on /${locale}`, async ({ page }) => {
+    test(`every card summary on /${locale} is the full text, line-clamp-2, at most two lines tall`, async ({
+      page,
+    }) => {
       await page.goto(`/${locale}`);
       await waitForDirectory(page, locale);
       await expect(cards(page, locale)).toHaveCount(TOTAL);
       for (const c of channels) {
         const summary = card(page, locale, pickLocalized(c.name, locale)).locator("p");
         await expect(summary).toHaveCount(1);
-        await expect(summary).toBeVisible();
         await expect(summary).toHaveText(pickLocalized(c.summary, locale));
-        expect(await summary.evaluate(clipProblems), c.slug).toEqual([]);
+        const m = await summary.evaluate(summaryMetrics);
+        expect(m.visible, c.slug).toBe(true);
+        expect(m.lineClamp, c.slug).toBe("2");
+        expect(m.clientHeight, c.slug).toBeLessThanOrEqual(Math.ceil(2 * m.lineHeight) + 1);
+        // Reserved height keeps one-line summaries from shrinking the card.
+        expect(m.clientHeight, c.slug).toBeGreaterThanOrEqual(Math.floor(2 * m.lineHeight) - 1);
+        expect(m.clips, c.slug).toEqual([]);
       }
     });
   }

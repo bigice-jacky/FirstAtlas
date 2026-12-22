@@ -14,7 +14,7 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { chromium, type Browser, type BrowserContextOptions } from "@playwright/test";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
 import { resolveChromePath } from "../tests/support/chrome";
 
 const ROOT = process.cwd();
@@ -30,11 +30,41 @@ const MOBILE: BrowserContextOptions = {
   hasTouch: true,
 };
 
-const SHOTS: { file: string; path: string; context: BrowserContextOptions; fullPage: boolean }[] = [
-  { file: "01-directory-zh.png", path: "/zh-Hant", context: DESKTOP, fullPage: false },
-  { file: "02-directory-en-filtered.png", path: "/en?audience=real-customers&region=zh-TW", context: DESKTOP, fullPage: false },
-  { file: "03-channel-detail-zh.png", path: "/zh-Hant/channels/ptt-ios", context: DESKTOP, fullPage: false },
-  { file: "04-mobile-directory-zh.png", path: "/zh-Hant", context: MOBILE, fullPage: false },
+type Shot = {
+  file: string;
+  path: string;
+  context: BrowserContextOptions;
+  /** Optional step run after hydration/fonts/images and before capture (e.g. scrolling). */
+  prepare?: (page: Page) => Promise<void>;
+};
+
+/** Scrolls so the dark newsletter banner is centered in the area below the sticky header + toolbar. */
+async function frameNewsletterBanner(page: Page) {
+  const banner = page.locator("#newsletter-signup");
+  await banner.waitFor({ state: "visible" });
+  await page.evaluate(() => {
+    const el = document.getElementById("newsletter-signup")!;
+    const toolbar = document.querySelector<HTMLElement>("main section.toolbar");
+    const covered = toolbar ? toolbar.getBoundingClientRect().height : 0;
+    const header = document.querySelector("header.sticky")?.getBoundingClientRect().height ?? 0;
+    const top = header + covered;
+    const rect = el.getBoundingClientRect();
+    const free = window.innerHeight - top;
+    window.scrollTo({ top: window.scrollY + rect.top - top - Math.max(0, (free - rect.height) / 2), behavior: "instant" });
+  });
+  // Sticky elements and lazy content settle after the scroll.
+  await page.waitForFunction(() => {
+    const r = document.getElementById("newsletter-signup")!.getBoundingClientRect();
+    return r.top > 0 && r.bottom < window.innerHeight;
+  });
+}
+
+const SHOTS: Shot[] = [
+  { file: "01-directory-zh.png", path: "/zh-Hant", context: DESKTOP },
+  { file: "02-directory-en-filtered.png", path: "/en?audience=real-customers&region=zh-TW", context: DESKTOP },
+  { file: "03-newsletter-banner-zh.png", path: "/zh-Hant", context: DESKTOP, prepare: frameNewsletterBanner },
+  { file: "04-channel-detail-zh.png", path: "/zh-Hant/channels/ptt-ios", context: DESKTOP },
+  { file: "05-mobile-directory-zh.png", path: "/zh-Hant", context: MOBILE },
 ];
 
 /** Asks the OS for a free ephemeral port on 127.0.0.1. */
@@ -119,6 +149,13 @@ async function stopServer(child: ChildProcess): Promise<void> {
   }
 }
 
+/** Only remove the two superseded captures. Other review images may belong to the user. */
+function removeStaleShots() {
+  for (const file of ["03-channel-detail-zh.png", "04-mobile-directory-zh.png"]) {
+    fs.rmSync(path.join(OUT_DIR, file), { force: true });
+  }
+}
+
 async function capture(browser: Browser, baseUrl: string) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const shot of SHOTS) {
@@ -128,19 +165,31 @@ async function capture(browser: Browser, baseUrl: string) {
       const url = new URL(shot.path, baseUrl).toString();
       const res = await page.goto(url, { waitUntil: "networkidle" });
       if (!res || !res.ok()) throw new Error(`GET ${url} → ${res?.status() ?? "no response"}`);
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       // Directory pages: wait for the interactive client to replace the SSR fallback.
       if (!shot.path.includes("/channels/")) {
         await page.locator('main input[maxlength]').first().waitFor({ state: "visible" });
       }
+      // Channel pages: FreshnessBadge renders its status after hydration.
+      if (shot.path.includes("/channels/")) {
+        await page.locator("main aside dl time + span").first().waitFor({ state: "visible" });
+      }
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((img) => {
+          img.loading = "eager";
+          return img.decode();
+        }));
+      });
+      await shot.prepare?.(page);
       await page.waitForLoadState("networkidle");
       const target = path.join(OUT_DIR, shot.file);
-      await page.screenshot({ path: target, fullPage: shot.fullPage, animations: "disabled", caret: "hide" });
+      await page.screenshot({ path: target, fullPage: false, animations: "disabled", caret: "hide" });
       console.log(`✓ ${path.relative(ROOT, target)}  (${url})`);
     } finally {
       await context.close();
     }
   }
+  removeStaleShots();
 }
 
 async function main() {

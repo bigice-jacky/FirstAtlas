@@ -1,0 +1,106 @@
+/** Filter parsing and serialization contracts. Playwright exercises the actual controls. */
+import { describe, expect, it } from "vitest";
+import { getAllChannels } from "@/lib/channels";
+import {
+  emptyFilterParams,
+  filterChannels,
+  hasActiveFilters,
+  parseFilterParams,
+  serializeFilterParams,
+  type ChannelFilterParams,
+} from "@/lib/channel-filters";
+
+/** The four quick-start presets as specified (TON-10 part B, section 1). */
+const PRESETS = {
+  taiwanRealCustomers: "audience=real-customers&region=zh-TW",
+  mobileApp: "product=mobile-app",
+  saasAi: "product=saas,ai-tool",
+  freeOnly: "pricing=free",
+} as const;
+
+const canonical = (query: string) => serializeFilterParams(parseFilterParams(new URLSearchParams(query)));
+const matches = (state: ChannelFilterParams, presetQuery: string) =>
+  serializeFilterParams(state) === canonical(presetQuery);
+
+describe("quick-start presets", () => {
+  it.each(Object.entries(PRESETS))("%s serializes to its exact preset URL", (_, query) => {
+    // URLSearchParams percent-encodes the comma; the decoded query is the preset verbatim.
+    expect(decodeURIComponent(canonical(query))).toBe(query);
+  });
+
+  it("serializes saasAi with an encoded comma (what lands in the address bar)", () => {
+    expect(canonical(PRESETS.saasAi)).toBe("product=saas%2Cai-tool");
+  });
+
+  it("matches regardless of param order, repetition or value order", () => {
+    const state = parseFilterParams(new URLSearchParams("region=zh-TW&audience=real-customers"));
+    expect(matches(state, PRESETS.taiwanRealCustomers)).toBe(true);
+    expect(matches(parseFilterParams(new URLSearchParams("product=ai-tool&product=saas")), PRESETS.saasAi)).toBe(true);
+    expect(matches(parseFilterParams(new URLSearchParams("product=ai-tool,saas,saas")), PRESETS.saasAi)).toBe(true);
+  });
+
+  it("does not match when any extra filter or query is applied", () => {
+    const base = parseFilterParams(new URLSearchParams(PRESETS.freeOnly));
+    expect(matches(base, PRESETS.freeOnly)).toBe(true);
+    expect(matches({ ...base, q: "ptt" }, PRESETS.freeOnly)).toBe(false);
+    expect(matches({ ...base, platform: ["forum"] }, PRESETS.freeOnly)).toBe(false);
+    expect(matches({ ...base, pricing: ["free", "paid"] }, PRESETS.freeOnly)).toBe(false);
+  });
+
+  it("does not match a subset of a multi-value preset", () => {
+    expect(matches(parseFilterParams(new URLSearchParams("product=saas")), PRESETS.saasAi)).toBe(false);
+    expect(matches(parseFilterParams(new URLSearchParams("audience=real-customers")), PRESETS.taiwanRealCustomers)).toBe(
+      false,
+    );
+  });
+
+  it("at most one preset matches any state, and the empty state matches none", () => {
+    const queries = Object.values(PRESETS);
+    expect(queries.filter((q) => matches(emptyFilterParams(), q))).toEqual([]);
+    for (const q of queries) {
+      const state = parseFilterParams(new URLSearchParams(q));
+      expect(queries.filter((other) => matches(state, other))).toEqual([q]);
+      expect(hasActiveFilters(state)).toBe(true);
+    }
+  });
+
+  it("every preset narrows to a non-empty set of real channels", () => {
+    const channels = getAllChannels();
+    const count = (q: string) => filterChannels(channels, parseFilterParams(new URLSearchParams(q))).length;
+    // Hand-checked against data/channels/*.json.
+    expect(count(PRESETS.taiwanRealCustomers)).toBe(4);
+    expect(count(PRESETS.mobileApp)).toBe(13);
+    expect(count(PRESETS.saasAi)).toBe(26);
+    expect(count(PRESETS.freeOnly)).toBe(20);
+  });
+});
+
+describe("filter URL round trips", () => {
+  it("preserves a single audience alongside the region", () => {
+    expect(canonical("region=zh-TW&audience=builders")).toBe("audience=builders&region=zh-TW");
+  });
+
+  it("omits empty audience values while retaining search and pricing", () => {
+    expect(canonical("audience=&pricing=free&q=ptt")).toBe("q=ptt&pricing=free");
+  });
+
+  it("keeps search and audience separate from the five advanced facets", () => {
+    expect(parseFilterParams(new URLSearchParams("q=ptt&audience=builders"))).toEqual({
+      ...emptyFilterParams(), q: "ptt", audienceType: ["builders"],
+    });
+  });
+
+  it("preserves valid selections across all facets and drops unknown values", () => {
+    expect(canonical("product=saas,ai-tool,bogus&region=zh-TW&pricing=free&promo=high&platform=forum,reddit"))
+      .toBe("platform=reddit%2Cforum&product=saas%2Cai-tool&region=zh-TW&pricing=free&promo=high");
+  });
+});
+
+describe("hero metrics (computed from data)", () => {
+  it("counts 27 channels, 10 real-customer, 9 Taiwan / zh-Hant", () => {
+    const channels = getAllChannels();
+    expect(channels).toHaveLength(27);
+    expect(channels.filter((c) => c.audienceType === "real-customers")).toHaveLength(10);
+    expect(channels.filter((c) => c.localeRegion !== "global-en")).toHaveLength(9);
+  });
+});
