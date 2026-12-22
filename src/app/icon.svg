@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>FirstAtlas</title>
-  <rect width="32" height="32" rx="7" fill="#fff7ed"/>
-  <g transform="translate(4 4)" fill="none" stroke="#ea580c" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" fill="#ea580c"/>
-    <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/>
-    <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="7" fill="#fff7ed"/><g fill="#18181b"><polygon points="5.08,8.59 11.32,6.25 11.32,23.41 5.08,25.75"/><polygon points="12.88,6.25 19.12,8.59 19.12,25.75 12.88,23.41"/><polygon points="20.68,8.59 26.92,6.25 26.92,23.41 20.68,25.75"/></g><circle cx="16" cy="16" r="2.535" fill="#ea580c"/></svg>

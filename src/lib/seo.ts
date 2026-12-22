@@ -116,8 +116,17 @@ export function safeJsonLd(data: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+/** Site-relative path of the square brand avatar (1024×1024 PNG) used as the Organization logo. */
+export const ORG_LOGO_PATH = "/brand/firstatlas-avatar-light.png";
+
 function orgNode() {
-  return { "@type": "Organization", "@id": `${getSiteUrl()}/#organization`, name: getDictionary("en").site.brand, url: getSiteUrl() };
+  return {
+    "@type": "Organization",
+    "@id": `${getSiteUrl()}/#organization`,
+    name: getDictionary("en").site.brand,
+    url: getSiteUrl(),
+    logo: `${getSiteUrl()}${ORG_LOGO_PATH}`,
+  };
 }
 
 export function buildDirectoryJsonLd(locale: Locale, channels: readonly Channel[]) {
