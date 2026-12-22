@@ -253,7 +253,382 @@ export interface Dictionary {
     notFoundTitle: string;
     notFoundBody: string;
   };
+  /** Plan B "摺頁地圖" (Folded Map) UI copy. Counts / dates are passed in from `getDirectoryStats`. */
+  foldedMap: FoldedMapCopy;
 }
+
+export interface FoldedMapFeaturedCase {
+  slug: string;
+  headlineBefore: string;
+  headlineHighlight: string;
+  headlineAfter: string;
+  sourceHost: string;
+}
+
+export interface FoldedMapCopy {
+  nav: { foldedMap: string; zoomIn: string; fieldNotes: string; allChannels: string; menuLabel: string };
+  hero: {
+    /** `latestDate` is the most recent `lastVerifiedAt`; omitted from the copy when null. */
+    eyebrow: (total: number, latestDate: string | null) => string;
+    titleLine1: string;
+    titleLine2Before: string;
+    titleHighlight: string;
+    titleLine2After: string;
+    lead: (total: number) => string;
+    ctaOpenMap: string;
+    ctaInspectPtt: string;
+    proofChannelsLabel: string;
+    proofChannelsSub: string;
+    proofRealLabel: string;
+    proofRealSub: (mixed: number, builders: number) => string;
+    proofTwLabel: string;
+    proofTwSub: string;
+    mapAriaLabel: (total: number) => string;
+    foldCaption: (foldNum: number, regionLabel: string, count: number) => string;
+    legendReal: string;
+    legendMix: string;
+    legendBuild: string;
+    legendMarker: (channelName: string) => string;
+    legendCaseMark: string;
+  };
+  howToRead: {
+    kicker: string;
+    heading: string;
+    intro: string;
+    cards: readonly [
+      { num: "01"; title: string; body: (real: number, mix: number, build: number) => string },
+      { num: "02"; title: string; body: string },
+      { num: "03"; title: string; body: string },
+    ];
+  };
+  zoom: {
+    kicker: string;
+    heading: (channelName: string) => string;
+    intro: string;
+    mapNote: (channelName: string) => string;
+    ctaFullRules: string;
+    verifiedMeta: (date: string) => string;
+  };
+  fieldNotes: {
+    kicker: string;
+    heading: string;
+    intro: (withCase: number, withoutCase: number) => string;
+    sourcedBadge: string;
+    ctaInspectPlot: string;
+    featured: readonly FoldedMapFeaturedCase[];
+  };
+  index: {
+    kicker: string;
+    heading: (total: number) => string;
+    filterAll: (n: number) => string;
+    filterReal: (n: number) => string;
+    filterMix: (n: number) => string;
+    filterBuild: (n: number) => string;
+    filterTw: (n: number) => string;
+    hasCaseBadge: string;
+    showAll: (n: number) => string;
+    collapseList: string;
+  };
+  verify: {
+    kicker: string;
+    heading: string;
+    body: string;
+    /** Label under the latest `lastVerifiedAt` stat (channels may have different dates). */
+    statVerifiedSub: string;
+    statSourcedSub: string;
+    statUnsourcedSub: string;
+    statRegionSub: string;
+  };
+  newsletter: { headlineLine1: string; headlineLine2: string; subcopy: string };
+  detail: {
+    crumbRoot: string;
+    crumbFold: (foldNum: number, regionLabel: string) => string;
+    youAreHere: (foldNum: number) => string;
+    backToMap: string;
+    promoRulesTitle: string;
+    tipsTitle: string;
+    caseStudySourcedTitle: string;
+    caseStudyTitle: string;
+    sourceLinkPrefix: string;
+    checklistTitle: string;
+    whoIsHerePrefix: string;
+    specAudience: string;
+    specFriendliness: string;
+    specPricing: string;
+    specVerified: string;
+    nearbyTitle: string;
+  };
+}
+
+const foldedMapZhHant: FoldedMapCopy = {
+  nav: { foldedMap: "摺頁地圖", zoomIn: "放大一塊地", fieldNotes: "實戰案例", allChannels: "全部通路", menuLabel: "選單" },
+  hero: {
+    eyebrow: (total, latestDate) =>
+      latestDate ? `摺頁地圖 · ${total} 個通路 · 最近驗證 ${latestDate}` : `摺頁地圖 · ${total} 個通路`,
+    titleLine1: "第一批用戶",
+    titleLine2Before: "在哪一塊",
+    titleHighlight: "地上",
+    titleLine2After: "？",
+    lead: (total) =>
+      `FirstAtlas 把 ${total} 個能找到第一批用戶的通路畫成一張摺頁地圖。每一塊地是一個通路：顏色告訴你那裡是真實客戶、混合受眾還是開發者同行，翻開來就看得到宣傳規則和避雷寫法。`,
+    ctaOpenMap: "展開摺頁地圖 ↓",
+    ctaInspectPtt: "先看 PTT iOS 板 →",
+    proofChannelsLabel: "個通路",
+    proofChannelsSub: "一塊地一條規則",
+    proofRealLabel: "個真實客戶通路",
+    proofRealSub: (mixed, builders) => `混合 ${mixed} · 同行 ${builders}`,
+    proofTwLabel: "個台灣／繁中",
+    proofTwSub: "在第 1 摺",
+    mapAriaLabel: (total) => `摺頁地圖：${total} 個通路依地區分成三摺，依受眾上色`,
+    foldCaption: (foldNum, regionLabel, count) => `第 ${foldNum} 摺 · ${regionLabel} · ${count}`,
+    legendReal: "真實客戶",
+    legendMix: "混合受眾",
+    legendBuild: "開發者同行",
+    legendMarker: (channelName) => `◎ 標記＝${channelName}`,
+    legendCaseMark: "右端小方塊＝附原文來源的實戰案例",
+  },
+  howToRead: {
+    kicker: "圖例說明 · HOW TO READ",
+    heading: "每一塊地，都回答三件事。",
+    intro: "一般目錄站只給你平台名稱和連結。這張地圖上的每一塊地，翻開來都會回答下面三個問題。",
+    cards: [
+      {
+        num: "01",
+        title: "誰在這裡？",
+        body: (real, mix, build) =>
+          `用顏色標出受眾：真實客戶 ${real} 塊、混合受眾 ${mix} 塊、開發者同行 ${build} 塊。先確認那裡坐的是不是你的用戶。`,
+      },
+      {
+        num: "02",
+        title: "准不准宣傳？",
+        body: "逐條記下板規重點：開放日、帳號門檻、禁止事項和違規後果，並標上宣傳友善度（高、中、低）。",
+      },
+      {
+        num: "03",
+        title: "怎麼發才不被刪？",
+        body: "整理防刪文寫法，做成可以勾選、複製的發文避雷清單；有公開原文的，附上實戰案例來源。",
+      },
+    ],
+  },
+  zoom: {
+    kicker: "放大一塊地 · ZOOM IN",
+    heading: (channelName) => `翻開其中一塊：${channelName}`,
+    intro: "地圖上的 ◎ 標記。點任何一塊地，就會翻到這個通路的完整規則、防刪文寫法和實戰案例。",
+    mapNote: (channelName) => `第 1 摺 · 台灣／繁中 ｜ ◎ ${channelName}`,
+    ctaFullRules: "看完整規則與避雷清單 →",
+    verifiedMeta: (date) => `最後驗證 ${date}`,
+  },
+  fieldNotes: {
+    kicker: "實戰案例 · FIELD NOTES",
+    heading: "別人實際發過，結果是什麼。",
+    intro: (withCase, withoutCase) =>
+      `${withCase} 個通路附有原文來源的實戰案例，好壞結果都照實呈現；其餘 ${withoutCase} 個如實標註「未找到可驗證案例」。`,
+    sourcedBadge: "附原文來源",
+    ctaInspectPlot: "看這塊地 →",
+    featured: [
+      {
+        slug: "reddit-macapps",
+        headlineBefore: "累積 ",
+        headlineHighlight: "21 位",
+        headlineAfter: "付費用戶",
+        sourceHost: "reddit.com/r/macapps",
+      },
+      {
+        slug: "fazier",
+        headlineBefore: "當日第 1 名，",
+        headlineHighlight: "0 下載、0 註冊",
+        headlineAfter: "",
+        sourceHost: "reddit.com/r/SaaS",
+      },
+      {
+        slug: "product-hunt",
+        headlineBefore: "熱鬧一天，但",
+        headlineHighlight: "不會帶來持續客源",
+        headlineAfter: "",
+        sourceHost: "gtmforone.com",
+      },
+    ],
+  },
+  index: {
+    kicker: "地圖索引 · INDEX",
+    heading: (total) => `全部 ${total} 個通路`,
+    filterAll: (n) => `全部 ${n}`,
+    filterReal: (n) => `真實客戶 ${n}`,
+    filterMix: (n) => `混合受眾 ${n}`,
+    filterBuild: (n) => `開發者同行 ${n}`,
+    filterTw: (n) => `台灣繁中 ${n}`,
+    hasCaseBadge: "含實戰案例",
+    showAll: (n) => `查看全部 ${n} 個通路 →`,
+    collapseList: "收合列表",
+  },
+  verify: {
+    kicker: "我們如何驗證 · VERIFIED",
+    heading: "每塊地都標了最後驗證日期。",
+    body: "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+    statVerifiedSub: "最近一次人工驗證日期",
+    statSourcedSub: "個附原文來源的實戰案例",
+    statUnsourcedSub: "個未找到可驗證案例，如實標註",
+    statRegionSub: "台灣／繁中 · 全球英文",
+  },
+  newsletter: {
+    headlineLine1: "每週 1 個通路規則深拆",
+    headlineLine2: "＋不踩雷發文範本",
+    subcopy: "每週一封，隨時可退訂。",
+  },
+  detail: {
+    crumbRoot: "摺頁地圖",
+    crumbFold: (foldNum, regionLabel) => `第 ${foldNum} 摺 · ${regionLabel}`,
+    youAreHere: (foldNum) => `◎ 你在這裡：第 ${foldNum} 摺`,
+    backToMap: "回到地圖",
+    promoRulesTitle: "宣傳規則",
+    tipsTitle: "避免被刪文 · 發文建議",
+    caseStudySourcedTitle: "實戰案例 · 附原文來源",
+    caseStudyTitle: "實戰案例",
+    sourceLinkPrefix: "↗ 原文來源：",
+    checklistTitle: "發文避雷清單 · 可直接複製",
+    whoIsHerePrefix: "誰在這裡：",
+    specAudience: "受眾",
+    specFriendliness: "宣傳友善度",
+    specPricing: "費用",
+    specVerified: "最後驗證",
+    nearbyTitle: "同一摺的鄰近通路",
+  },
+};
+
+const foldedMapEn: FoldedMapCopy = {
+  nav: { foldedMap: "Folded map", zoomIn: "Zoom in", fieldNotes: "Field notes", allChannels: "All channels", menuLabel: "Menu" },
+  hero: {
+    eyebrow: (total, latestDate) =>
+      latestDate ? `Folded map · ${total} channels · Verified through ${latestDate}` : `Folded map · ${total} channels`,
+    titleLine1: "Where on the map",
+    titleLine2Before: "are your ",
+    titleHighlight: "first users",
+    titleLine2After: "?",
+    lead: (total) =>
+      `FirstAtlas charts ${total} channels where you can find your first users as one folded map. Each plot is a channel: its color tells you whether you'll meet real customers, a mixed crowd or fellow builders — unfold it to see the promo rules and how to post without getting removed.`,
+    ctaOpenMap: "Unfold the map ↓",
+    ctaInspectPtt: "Start with PTT iOS →",
+    proofChannelsLabel: "channels",
+    proofChannelsSub: "one plot, one rulebook",
+    proofRealLabel: "real-customer channels",
+    proofRealSub: (mixed, builders) => `${mixed} mixed · ${builders} builders`,
+    proofTwLabel: "Taiwan / zh-Hant",
+    proofTwSub: "all in fold 1",
+    mapAriaLabel: (total) => `Folded map: ${total} channels split into three folds by region, colored by audience`,
+    foldCaption: (foldNum, regionLabel, count) => `Fold ${foldNum} · ${regionLabel} · ${count}`,
+    legendReal: "Real customers",
+    legendMix: "Mixed audience",
+    legendBuild: "Fellow builders",
+    legendMarker: (channelName) => `◎ marks ${channelName}`,
+    legendCaseMark: "Small square at the right end = sourced case study",
+  },
+  howToRead: {
+    kicker: "HOW TO READ THE MAP",
+    heading: "Every plot answers three questions.",
+    intro: "Most directories give you a name and a link. Unfold any plot on this map and it answers the three questions below.",
+    cards: [
+      {
+        num: "01",
+        title: "Who's here?",
+        body: (real, mix, build) =>
+          `Color shows the audience: ${real} real-customer plots, ${mix} mixed, ${build} fellow-builder. Check that your users are actually in the room first.`,
+      },
+      {
+        num: "02",
+        title: "Can I promote?",
+        body: "The key rules, point by point: open days, account requirements, what's banned and what happens if you break it — plus a promo-friendliness rating (high, medium, strict).",
+      },
+      {
+        num: "03",
+        title: "How do I post without getting removed?",
+        body: "Posting tips that keep you on the right side of the mods, turned into a checklist you can tick off and copy — with links to real case studies wherever a public source exists.",
+      },
+    ],
+  },
+  zoom: {
+    kicker: "ZOOM IN",
+    heading: (channelName) => `Unfold one plot: ${channelName}`,
+    intro: "It's the ◎ on the map. Click any plot to flip to that channel's full rules, anti-removal tips and case studies.",
+    mapNote: (channelName) => `Fold 1 · Taiwan / zh-Hant | ◎ ${channelName}`,
+    ctaFullRules: "Full rules & posting checklist →",
+    verifiedMeta: (date) => `Last verified ${date}`,
+  },
+  fieldNotes: {
+    kicker: "FIELD NOTES",
+    heading: "What happened when people actually posted.",
+    intro: (withCase, withoutCase) =>
+      `${withCase} channels have case studies with a linked source, good outcomes and bad alike. The other ${withoutCase} are honestly marked "no verifiable case found."`,
+    sourcedBadge: "Sourced",
+    ctaInspectPlot: "View this plot →",
+    featured: [
+      {
+        slug: "reddit-macapps",
+        headlineBefore: "Grew to ",
+        headlineHighlight: "21 paying users",
+        headlineAfter: "",
+        sourceHost: "reddit.com/r/macapps",
+      },
+      {
+        slug: "fazier",
+        headlineBefore: "#1 of the day — ",
+        headlineHighlight: "0 downloads, 0 signups",
+        headlineAfter: "",
+        sourceHost: "reddit.com/r/SaaS",
+      },
+      {
+        slug: "product-hunt",
+        headlineBefore: "A buzzy day, but ",
+        headlineHighlight: "no lasting customers",
+        headlineAfter: "",
+        sourceHost: "gtmforone.com",
+      },
+    ],
+  },
+  index: {
+    kicker: "MAP INDEX",
+    heading: (total) => `All ${total} channels`,
+    filterAll: (n) => `All ${n}`,
+    filterReal: (n) => `Real customers ${n}`,
+    filterMix: (n) => `Mixed ${n}`,
+    filterBuild: (n) => `Builders ${n}`,
+    filterTw: (n) => `Taiwan ${n}`,
+    hasCaseBadge: "Case study",
+    showAll: (n) => `See all ${n} channels →`,
+    collapseList: "Show fewer",
+  },
+  verify: {
+    kicker: "HOW WE VERIFY",
+    heading: "Every plot shows when it was last verified.",
+    body: "We check each channel's promotion rules manually or with automated tools and record the date. If more than 90 days pass since the last check, the channel page shows a warning.",
+    statVerifiedSub: "Latest manual verification date",
+    statSourcedSub: "case studies with a linked source",
+    statUnsourcedSub: "with no verifiable case — marked as such",
+    statRegionSub: "Taiwan / zh-Hant · Global English",
+  },
+  newsletter: {
+    headlineLine1: "One channel's rules, unpacked weekly",
+    headlineLine2: "+ a post template that won't get removed",
+    subcopy: "One email a week. Unsubscribe anytime.",
+  },
+  detail: {
+    crumbRoot: "Folded map",
+    crumbFold: (foldNum, regionLabel) => `Fold ${foldNum} · ${regionLabel}`,
+    youAreHere: (foldNum) => `◎ You are here: fold ${foldNum}`,
+    backToMap: "Back to map",
+    promoRulesTitle: "Promotion rules",
+    tipsTitle: "Avoid removal · Posting tips",
+    caseStudySourcedTitle: "Case study · Sourced",
+    caseStudyTitle: "Case study",
+    sourceLinkPrefix: "↗ Source: ",
+    checklistTitle: "Posting checklist · Copy & go",
+    whoIsHerePrefix: "Who's here: ",
+    specAudience: "Audience",
+    specFriendliness: "Promo friendliness",
+    specPricing: "Cost",
+    specVerified: "Last verified",
+    nearbyTitle: "Nearby on this fold",
+  },
+};
 
 const zhHant: Dictionary = {
   format: { colon: "：", listSeparator: "、" },
@@ -495,6 +870,7 @@ const zhHant: Dictionary = {
     notFoundTitle: "找不到這個頁面",
     notFoundBody: "這個通路可能已被移除或網址有誤。",
   },
+  foldedMap: foldedMapZhHant,
 };
 
 const en: Dictionary = {
@@ -736,6 +1112,7 @@ const en: Dictionary = {
     notFoundTitle: "Page not found",
     notFoundBody: "This channel may have been removed, or the URL is incorrect.",
   },
+  foldedMap: foldedMapEn,
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { "zh-Hant": zhHant, en };
