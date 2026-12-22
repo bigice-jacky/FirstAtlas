@@ -2,14 +2,14 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { getChannelBySlug, getRelatedChannels } from "../../src/lib/channels";
 import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
 import { getDictionary, pickLocalized, pickLocalizedList, type Locale } from "../../src/lib/i18n";
-import { card, cards, channels, openAdvanced, searchOf, statusText, TOTAL, waitForDirectory } from "./helpers";
+import { card, cards, cardSummary, channels, openAdvanced, searchOf, statusText, TOTAL, waitForDirectory } from "./helpers";
 
 const zh = getDictionary("zh-Hant");
 const en = getDictionary("en");
 
 async function pickFacet(page: Page, locale: Locale, facet: "localeRegion", value: "zh-TW") {
   const dict = getDictionary(locale);
-  // Advanced facets live in the collapsible panel behind the compact toolbar's "篩選 / Filters" button.
+  // Advanced facets live in the collapsible panel behind the compact toolbar's "進階篩選 / More filters" button.
   const panel = await openAdvanced(page);
   const group = panel.getByRole("group", { name: dict.filters[facet] });
   const checkbox = group.getByRole("checkbox", { name: dict.enums[facet][value].label });
@@ -52,9 +52,10 @@ test.describe("directory", () => {
     let expected = { ...emptyFilterParams(), audienceType: ["real-customers" as const] };
     let count = filterChannels(channels, expected).length;
     // Independent oracle: hand-checked against data/channels/*.json, not derived from filterChannels.
-    expect(count).toBe(10);
+    expect(count).toBe(9);
     await expect(card(page, "zh-Hant", "PTT iOS 板")).toBeVisible();
     await expect(card(page, "zh-Hant", "AlternativeTo")).toBeVisible();
+    await expect(card(page, "zh-Hant", "Future Tools")).toHaveCount(0); // calibrated to mixed
     await expect(card(page, "zh-Hant", "Indie Hackers Taiwan")).toHaveCount(0); // builders
     await expect(card(page, "zh-Hant", "Product Hunt")).toHaveCount(0); // mixed
     await expect(page.getByText(statusText("zh-Hant", count))).toBeVisible();
@@ -442,7 +443,7 @@ test.describe("channel detail", () => {
     await expect(main.getByRole("heading", { name: zh.channel.targetAudience })).toBeVisible();
     await expect(main.getByText(pickLocalized(channel.targetAudience, locale))).toBeVisible();
     for (const p of channel.productTypes) {
-      await expect(main.locator("section").first().getByText(zh.enums.productType[p].label, { exact: true })).toBeVisible();
+      await expect(main.locator(".detail section").first().getByText(zh.enums.productType[p].label, { exact: true })).toBeVisible();
     }
 
     await expect(main.getByRole("heading", { name: zh.channel.promoRules })).toBeVisible();
@@ -629,15 +630,19 @@ test.describe("FirstAtlas branding", () => {
       const brand = logo.getByText("FirstAtlas", { exact: false }).first();
       await expect(brand).toBeVisible();
       await expect(logo).toContainText("FirstAtlas", { useInnerText: true });
-      const subtitle = logo.getByText("首批用戶通路圖鑑", { exact: true });
-      if (locale === "zh-Hant") {
+      // Both locales carry a subtitle; it is shown from sm up and hidden on narrow phones.
+      const expectedSubtitle = locale === "zh-Hant" ? "首批用戶通路圖鑑" : "First-User Channel Atlas";
+      expect(dict.site.brandSubtitle).toBe(expectedSubtitle);
+      const subtitle = logo.getByText(expectedSubtitle, { exact: true });
+      await expect(subtitle).toHaveCount(1);
+      if ((page.viewportSize()?.width ?? 0) >= 640) {
         await expect(subtitle).toBeVisible();
-        await expect(subtitle).toHaveText("首批用戶通路圖鑑", { useInnerText: true });
-        await expect(logo).toContainText("首批用戶通路圖鑑", { useInnerText: true });
+        await expect(logo).toContainText(expectedSubtitle, { useInnerText: true });
       } else {
-        await expect(subtitle).toHaveCount(0);
-        await expect(logo).not.toContainText("首批用戶通路圖鑑");
+        await expect(subtitle).toBeHidden();
       }
+      const otherSubtitle = locale === "zh-Hant" ? "First-User Channel Atlas" : "首批用戶通路圖鑑";
+      await expect(logo).not.toContainText(otherSubtitle);
 
       const footerBrand = page.getByRole("contentinfo").locator("strong");
       await expect(footerBrand).toBeVisible();
@@ -664,11 +669,9 @@ test.describe("FirstAtlas branding", () => {
       const logo = page.getByRole("banner").getByRole("link").first();
       await expect(logo).toBeVisible();
       await expect(logo).toContainText("FirstAtlas", { useInnerText: true });
-      if (locale === "zh-Hant") {
-        const subtitle = logo.getByText("首批用戶通路圖鑑", { exact: true });
-        await expect(subtitle).toBeVisible();
-        await expect(subtitle).toHaveText("首批用戶通路圖鑑", { useInnerText: true });
-      }
+      const subtitle = logo.getByText(getDictionary(locale).site.brandSubtitle, { exact: true });
+      if ((page.viewportSize()?.width ?? 0) >= 640) await expect(subtitle).toBeVisible();
+      else await expect(subtitle).toBeHidden();
       const footerBrand = page.getByRole("contentinfo").locator("strong");
       await expect(footerBrand).toBeVisible();
       await expect(footerBrand).toHaveText("FirstAtlas", { useInnerText: true });
@@ -814,7 +817,7 @@ test.describe("card summaries are clamped to two lines with CSS", () => {
     const ezsoft = getChannelBySlug("ptt-ezsoft")!;
     await page.goto("/en");
     await waitForDirectory(page, "en");
-    const summary = card(page, "en", ezsoft.name.en).locator("p");
+    const summary = cardSummary(card(page, "en", ezsoft.name.en));
     await expect(summary).toHaveCount(1);
     await expect(summary).toHaveText(ezsoft.summary.en);
     const text = (await summary.textContent())!;
@@ -838,7 +841,7 @@ test.describe("card summaries are clamped to two lines with CSS", () => {
       await waitForDirectory(page, locale);
       await expect(cards(page, locale)).toHaveCount(TOTAL);
       for (const c of channels) {
-        const summary = card(page, locale, pickLocalized(c.name, locale)).locator("p");
+        const summary = cardSummary(card(page, locale, pickLocalized(c.name, locale)));
         await expect(summary).toHaveCount(1);
         await expect(summary).toHaveText(pickLocalized(c.summary, locale));
         const m = await summary.evaluate(summaryMetrics);

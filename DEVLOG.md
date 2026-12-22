@@ -118,3 +118,21 @@ Six-point redesign brief (hero, slim sticky filters, cards, 2-column detail, dar
 - **Tests & screenshots**: Claude Code (`.prompts/29-redesign-tests-claude.md`), reviewed by Codex (`.prompts/30-redesign-tests-review-codex.md`, tightened clamp/visibility checks, replaced timing sleeps, badge-count test now exercises real controls, screenshot cleanup limited to superseded files).
 - **Verification**: validate:data 27/27, typecheck, lint, build PASS; unit 269/269; Playwright e2e 177 passed, 3 skipped (mobile-only first-fold checks skipped on desktop), 0 failed. 5 review screenshots regenerated and inspected; at 390×844 the first card is fully above the fold.
 - **Known minor**: EN card title "PTT EZsoft (small software) board" wraps to two lines, so its summary/badges sit lower than neighbours in the same row (footers still align). Not deployed.
+
+## 2026-12-22 — Pre-launch refinements, 5 groups (local only, not deployed)
+
+Cross-bot review spec approved by ice big (copy/trust, EN navbar, cards, detail retention + mobile first fold, visual polish + filter count).
+
+- **Data + i18n**: Claude Code (`.prompts/31-refine-data-i18n-claude.md`), reviewed by Codex (`.prompts/32-refine-data-i18n-review-codex.md`, approved; optional 版規/板規 consistency nit not applied since the site mostly uses 版規) → `5046603`.
+  - `future-tools` audience `end_users` → `mixed` ("General users and AI enthusiasts"). `theresanaiforthat` kept `end_users` (own text: "mostly end users" searching by task). Real-customer count 10 → 9. `channels.json` is git-excluded; `data/channels/future-tools.json` regenerated and in sync.
+  - Newsletter headline → `每週 1 個通路規則深拆＋不踩雷發文範本` / `1 channel rule deep-dive + anti-ban post template every week`; honest trust pill; curated metrics strip (EN global view); locale-specific first chip labels; EN navbar subtitle `First-User Channel Atlas`; mobile `週報`/`Weekly`; keys for card rule, case-study jump, compact sidebar newsletter, `進階篩選`/`More filters`.
+- **Frontend**: Codex (`.prompts/33-refine-frontend-codex.md`), reviewed by Claude Code (`.prompts/34-refine-frontend-review-claude.md`, removed card link `aria-label` that hid card contents from screen readers) → `58c662a`.
+  - Fixed `h-16` navbar, EN subtitle, `gap-2.5`, subtitle hidden < sm, mobile newsletter label.
+  - Locale-specific first chip (zh `region=zh-TW`, EN `audience=real-customers`); mobile single-row horizontal-scroll chips; tighter mobile hero.
+  - Cards: → in-site arrow, one-line key-rule snippet, borderless product tags, borderless orange case-study marker, aligned bottoms.
+  - Detail: sidebar compact newsletter form (no `#newsletter-signup`; banner keeps the single id), `看實戰案例 ↓` → `#case-study`, 3 related cards, editorial `border-l-2` rules/tips cards.
+  - All active filter states `#18181B`; zh hero dot aligned; filter button `進階篩選`/`More filters` counting drawer facets only.
+- **Tests & screenshots**: Claude Code (`.prompts/35`, fixes `.prompts/37`), reviewed by Codex (`.prompts/36`, medium: rule-snippet test could pass with hidden/wrong text → fixed and mutation-checked).
+  - Verification: import 27 unchanged, validate 27/27, typecheck, lint, build PASS; unit 280/280; Playwright e2e 260 passed, 6 skipped (viewport-specific), 0 failed.
+  - Screenshot 02 now `/en?audience=real-customers`; 04 reframed to show title + jump link + rules card + full sidebar form.
+- **Open decisions**: detail "看實戰案例 ↓" appears on every channel because every channel has a case-study entry (17 are "no verifiable case study" notes), while the card marker only shows for the 10 with a source link. Mobile chip row has no scroll affordance beyond the cut-off chip. Not deployed.

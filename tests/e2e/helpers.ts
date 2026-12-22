@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { getAllChannels } from "../../src/lib/channels";
 import { getDictionary, type Locale } from "../../src/lib/i18n";
 
@@ -19,6 +19,23 @@ export function cards(page: Page, locale: Locale) {
 /** A single directory card, located by its visible (localized) channel name. */
 export function card(page: Page, locale: Locale, name: string) {
   return cards(page, locale).filter({ has: page.getByRole("heading", { name, exact: true }) });
+}
+
+/** The card's 2-line summary: the first paragraph (the 1-line key-rule snippet follows it). */
+export function cardSummary(cardLocator: Locator) {
+  return cardLocator.locator("p").first();
+}
+
+/** The card's 1-line key rule / anti-ban snippet, identified by its screen-reader label. */
+export function cardRule(cardLocator: Locator, locale: Locale) {
+  return cardLocator.locator("p").filter({ hasText: getDictionary(locale).card.keyRule });
+}
+
+/** The header's newsletter CTA. Its accessible name is the visible text: short on mobile (< sm), full on desktop. */
+export function headerNewsletterLink(page: Page, locale: Locale) {
+  const nav = getDictionary(locale).nav;
+  const mobile = (page.viewportSize()?.width ?? 0) < 640;
+  return page.getByRole("banner").getByRole("link", { name: mobile ? nav.newsletterShort : nav.newsletter, exact: true });
 }
 
 /** Waits until the interactive (client) directory replaced the SSR fallback. */

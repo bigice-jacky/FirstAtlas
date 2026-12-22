@@ -101,7 +101,7 @@ describe("FirstAtlas branding", () => {
   it("en dictionary carries the FirstAtlas brand", () => {
     const d = getDictionary("en");
     expect(d.site.brand).toBe("FirstAtlas");
-    expect(d.site.brandSubtitle).toBe("Distribution Channels for Indie Developers");
+    expect(d.site.brandSubtitle).toBe("First-User Channel Atlas");
     expect(d.site.title).toBe("FirstAtlas — Distribution Channels for Indie Developers");
     expect(d.site.shortTitle).toBe("FirstAtlas");
     expect(d.seo.directoryTitle).toBe("FirstAtlas — Distribution Channels for Indie Developers");
@@ -205,11 +205,13 @@ describe("redesign copy", () => {
   });
 
   it("hero copy matches the spec (zh-Hant)", () => {
-    expect(zh.hero.trustPill).toBe("2026 實測驗證 · 拒收開發者自嗨清單");
+    expect(zh.hero.trustPill).toBe("2026 人工核對板規 · 拒收開發者自嗨清單");
     expect(zh.hero.subtitle).toBe("依受眾與產品類型找到合適的推廣通路，掌握發文規則與避雷技巧。");
     expect(zh.hero.quickStart.label).toBe("快速開始");
     expect(zh.hero.quickStart.chips).toEqual({
-      taiwanRealCustomers: "找台灣繁中真實客戶",
+      taiwanRealCustomers: "找台灣繁中真實客戶", // deprecated, no longer rendered
+      taiwanZh: "台灣繁中通路",
+      realCustomersOnly: "只看真實客戶",
       mobileApp: "推廣 Mobile App",
       saasAi: "推廣 SaaS／AI 工具",
       freeOnly: "只看免費通路",
@@ -217,13 +219,15 @@ describe("redesign copy", () => {
   });
 
   it("hero copy matches the spec (en)", () => {
-    expect(en.hero.trustPill).toBe("Verified for 2026 · Skip builder echo chambers");
+    expect(en.hero.trustPill).toBe("2026 rules manually verified · Skip builder echo chambers");
     expect(en.hero.subtitle).toBe(
       "Find where your real customers are, and learn each channel's promo rules before you post.",
     );
     expect(en.hero.quickStart.label).toBe("Quick start");
     expect(en.hero.quickStart.chips).toEqual({
-      taiwanRealCustomers: "Taiwan real customers",
+      taiwanRealCustomers: "Taiwan real customers", // deprecated, no longer rendered
+      taiwanZh: "Taiwan / zh-Hant",
+      realCustomersOnly: "Real customers only",
       mobileApp: "Promote Mobile App",
       saasAi: "SaaS & AI tools",
       freeOnly: "Free channels only",
@@ -236,15 +240,19 @@ describe("redesign copy", () => {
   });
 
   it("metrics strip interpolates the three numbers", () => {
-    expect(zh.hero.metrics(38, 20, 15)).toBe("38 個實測通路 · 20 個純真實客戶 · 15 個台灣繁中");
-    expect(en.hero.metrics(38, 20, 15)).toBe("38 verified channels · 20 real-customer · 15 Taiwan / zh-Hant");
-    expect(zh.hero.metrics(0, 0, 0)).toBe("0 個實測通路 · 0 個純真實客戶 · 0 個台灣繁中");
-    expect(en.hero.metrics(1, 2, 3)).toBe("1 verified channels · 2 real-customer · 3 Taiwan / zh-Hant");
+    expect(zh.hero.metrics(27, 9, 9)).toBe("精選 27 個有驗證規則的通路 · 9 個純真實客戶 · 9 個台灣繁中");
+    expect(en.hero.metrics(27, 9, 9)).toBe("27 curated channels · 9 real-customer · EN & zh-Hant");
+    expect(zh.hero.metrics(38, 20, 15)).toBe("精選 38 個有驗證規則的通路 · 20 個純真實客戶 · 15 個台灣繁中");
+    expect(zh.hero.metrics(0, 0, 0)).toBe("精選 0 個有驗證規則的通路 · 0 個純真實客戶 · 0 個台灣繁中");
+    // EN names both languages instead of a Taiwan count, so the third number is ignored.
+    expect(en.hero.metrics(1, 2, 3)).toBe("1 curated channels · 2 real-customer · EN & zh-Hant");
+    expect(en.hero.metrics(1, 2, 99)).toBe(en.hero.metrics(1, 2, 3));
   });
 
   it("filter copy matches the spec", () => {
-    expect(zh.filters.advanced.toggle).toBe("篩選");
-    expect(en.filters.advanced.toggle).toBe("Filters");
+    // The badge counts only drawer facets, so the button is labelled "advanced/more".
+    expect(zh.filters.advanced.toggle).toBe("進階篩選");
+    expect(en.filters.advanced.toggle).toBe("More filters");
     expect(zh.filters.all).toBe("全部");
     expect(en.filters.all).toBe("All");
     expect(zh.filters.clearSearch).toBe("清除搜尋");
@@ -338,14 +346,55 @@ describe("redesign copy", () => {
   it("newsletter banner copy matches the spec", () => {
     expect(zh.newsletter.banner).toEqual({
       eyebrow: "FirstAtlas 週報",
-      headline: "每週 3 個實測帶出真實用戶的通路＋不踩雷發文範本",
+      headline: "每週 1 個通路規則深拆＋不踩雷發文範本",
       subcopy: "每週一封，隨時可退訂。",
     });
     expect(en.newsletter.banner).toEqual({
       eyebrow: "FirstAtlas weekly",
-      headline: "3 tested channels that bring real users + anti-ban post templates every week",
+      headline: "1 channel rule deep-dive + anti-ban post template every week",
       subcopy: "One email a week. Unsubscribe anytime.",
     });
+  });
+
+  it("compact sidebar newsletter copy promises one deep-dive, not three channels", () => {
+    expect(zh.newsletter.compact).toEqual({
+      heading: "每週 1 個通路規則深拆",
+      subcopy: "附不踩雷發文範本，每週一封，隨時可退訂。",
+    });
+    expect(en.newsletter.compact).toEqual({
+      heading: "1 channel rule deep-dive every week",
+      subcopy: "Plus an anti-ban post template. One email a week, unsubscribe anytime.",
+    });
+  });
+
+  it("new navbar, card and detail keys match the spec", () => {
+    expect(zh.nav.newsletterShort).toBe("週報");
+    expect(en.nav.newsletterShort).toBe("Weekly");
+    expect(zh.card.keyRule).toBe("關鍵版規");
+    expect(en.card.keyRule).toBe("Key rule");
+    expect(zh.channel.jumpToCaseStudy).toBe("看實戰案例 ↓");
+    expect(en.channel.jumpToCaseStudy).toBe("Jump to case study ↓");
+  });
+
+  it.each(SUPPORTED_LOCALES)("%s dictionary never promises '3 channels a week' or 'tested/verified channels'", (locale) => {
+    const strings: string[] = [];
+    const walk = (v: unknown): void => {
+      if (typeof v === "string") strings.push(v);
+      else if (typeof v === "function") {
+        let out: unknown;
+        try {
+          out = (v as (...a: unknown[]) => unknown)(27, 9, 9);
+        } catch {
+          out = undefined;
+        }
+        if (typeof out === "string") strings.push(out);
+      } else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    walk(getDictionary(locale));
+    expect(strings.length).toBeGreaterThan(100);
+    for (const s of strings) {
+      expect(s).not.toMatch(/每週\s*3|3\s*個實測|實測帶出|實測通路|3 tested|tested channels|verified channels|3 channels/i);
+    }
   });
 
   it("footer verification note matches the spec and the 90-day freshness rule", () => {

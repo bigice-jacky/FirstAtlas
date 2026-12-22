@@ -59,11 +59,39 @@ async function frameNewsletterBanner(page: Page) {
   });
 }
 
+/**
+ * Scrolls the channel page so the title (h1) and its platform label sit just under the sticky header. In frame at
+ * 1280×900: title, the "看實戰案例 ↓" jump link, the full orange promo-rules card, the emerald
+ * tips card's heading (its tail is cut — h1 → end of tips card is ~910px, taller than the
+ * 836px below the header), and the full sticky sidebar incl. the compact newsletter form.
+ */
+async function frameDetailEditorial(page: Page) {
+  await page.evaluate(() => {
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    if (!h1) throw new Error("detail title not found");
+    const header = document.querySelector("header.sticky")?.getBoundingClientRect().height ?? 0;
+    window.scrollTo({ top: window.scrollY + h1.getBoundingClientRect().top - header - 44, behavior: "instant" });
+  });
+  await page.waitForFunction(() => {
+    const header = document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0;
+    const h1 = document.querySelector("main h1");
+    const jump = document.querySelector('main a[href="#case-study"]');
+    const promo = document.querySelector("main .detail section.border-l-orange-500");
+    const tips = document.querySelector("main .detail section.border-l-emerald-600 h2");
+    const form = document.querySelector("main aside form");
+    if (!h1 || !jump || !promo || !tips || !form) return false;
+    return [h1, jump, promo, tips, form]
+      .map((el) => el.getBoundingClientRect())
+      .every((r) => r.top >= header && r.bottom <= window.innerHeight);
+  });
+}
+
 const SHOTS: Shot[] = [
   { file: "01-directory-zh.png", path: "/zh-Hant", context: DESKTOP },
-  { file: "02-directory-en-filtered.png", path: "/en?audience=real-customers&region=zh-TW", context: DESKTOP },
+  // EN first chip "Real customers only" → both the chip and the audience segment show the charcoal active state.
+  { file: "02-directory-en-filtered.png", path: "/en?audience=real-customers", context: DESKTOP },
   { file: "03-newsletter-banner-zh.png", path: "/zh-Hant", context: DESKTOP, prepare: frameNewsletterBanner },
-  { file: "04-channel-detail-zh.png", path: "/zh-Hant/channels/ptt-ios", context: DESKTOP },
+  { file: "04-channel-detail-zh.png", path: "/zh-Hant/channels/ptt-ios", context: DESKTOP, prepare: frameDetailEditorial },
   { file: "05-mobile-directory-zh.png", path: "/zh-Hant", context: MOBILE },
 ];
 

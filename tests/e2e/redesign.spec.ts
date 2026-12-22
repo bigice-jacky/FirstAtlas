@@ -12,9 +12,11 @@ import {
   advancedToggle,
   card,
   cards,
+  cardSummary,
   channels,
   decodedSearchOf,
   expectNoHorizontalOverflow,
+  headerNewsletterLink,
   openAdvanced,
   searchOf,
   statusText,
@@ -25,12 +27,17 @@ import {
 const LOCALES = ["zh-Hant", "en"] as const;
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
-const PRESETS = [
-  ["taiwanRealCustomers", "audience=real-customers&region=zh-TW"],
+type ChipKey = keyof ReturnType<typeof getDictionary>["hero"]["quickStart"]["chips"];
+const SHARED_PRESETS = [
   ["mobileApp", "product=mobile-app"],
   ["saasAi", "product=saas,ai-tool"],
   ["freeOnly", "pricing=free"],
 ] as const;
+/** The first quick-start chip is locale-specific; the remaining three are shared. */
+const PRESETS: Record<Locale, readonly (readonly [ChipKey, string])[]> = {
+  "zh-Hant": [["taiwanZh", "region=zh-TW"], ...SHARED_PRESETS],
+  en: [["realCustomersOnly", "audience=real-customers"], ...SHARED_PRESETS],
+};
 
 const countFor = (query: string) => filterChannels(channels, parseFilterParams(new URLSearchParams(query))).length;
 
@@ -57,12 +64,17 @@ test.describe("hero", () => {
       const total = channels.length;
       const realCustomers = channels.filter((c) => c.audienceType === "real-customers").length;
       const tw = channels.filter((c) => c.localeRegion !== "global-en").length;
-      expect([total, realCustomers, tw]).toEqual([27, 10, 9]);
+      expect([total, realCustomers, tw]).toEqual([27, 9, 9]);
+      expect(dict.hero.trustPill).toBe(
+        locale === "zh-Hant"
+          ? "2026 人工核對板規 · 拒收開發者自嗨清單"
+          : "2026 rules manually verified · Skip builder echo chambers",
+      );
       const metrics = dict.hero.metrics(total, realCustomers, tw);
       expect(metrics).toBe(
         locale === "zh-Hant"
-          ? "27 個實測通路 · 10 個純真實客戶 · 9 個台灣繁中"
-          : "27 verified channels · 10 real-customer · 9 Taiwan / zh-Hant",
+          ? "精選 27 個有驗證規則的通路 · 9 個純真實客戶 · 9 個台灣繁中"
+          : "27 curated channels · 9 real-customer · EN & zh-Hant",
       );
       await expect(hero.getByText(metrics, { exact: true })).toBeVisible();
 
@@ -85,13 +97,16 @@ test.describe("quick-start preset chips", () => {
       await expect(chips).toHaveCount(4);
       for (const chip of await chips.all()) await expect(chip).toHaveAttribute("aria-pressed", "false");
 
-      for (const [key, query] of PRESETS) {
+      // Exact labels in DOM order: locale-specific first chip, then the three shared ones.
+      await expect(chips).toHaveText(PRESETS[locale].map(([key]) => dict.hero.quickStart.chips[key]));
+
+      for (const [key, query] of PRESETS[locale]) {
         const chip = group.getByRole("button", { name: dict.hero.quickStart.chips[key], exact: true });
         await chip.click();
         await expect.poll(() => decodedSearchOf(page)).toBe(query);
         await expect(chip).toHaveAttribute("aria-pressed", "true");
         // Only the matched chip is highlighted.
-        for (const [otherKey] of PRESETS.filter(([k]) => k !== key)) {
+        for (const [otherKey] of PRESETS[locale].filter(([k]) => k !== key)) {
           await expect(
             group.getByRole("button", { name: dict.hero.quickStart.chips[otherKey], exact: true }),
           ).toHaveAttribute("aria-pressed", "false");
@@ -129,15 +144,30 @@ test.describe("quick-start preset chips", () => {
     await expect(group.getByRole("button", { name: chipsT.mobileApp })).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("landing on a preset URL highlights its chip; an extra filter un-highlights it", async ({ page }) => {
-    const dict = getDictionary("en");
+  for (const [locale, query, key] of [
+    ["en", "audience=real-customers", "realCustomersOnly"],
+    ["zh-Hant", "region=zh-TW", "taiwanZh"],
+  ] as const) {
+    test(`(${locale}) landing on the first-chip URL highlights it; an extra filter un-highlights it`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      await page.goto(`/${locale}?${query}`);
+      await waitForDirectory(page, locale);
+      const chip = presetGroup(page, locale).getByRole("button", { name: dict.hero.quickStart.chips[key], exact: true });
+      await expect(chip).toHaveAttribute("aria-pressed", "true");
+      await expect(presetGroup(page, locale).locator('button[aria-pressed="true"]')).toHaveCount(1);
+      const panel = await openAdvanced(page);
+      await panel.getByRole("checkbox", { name: dict.enums.pricing.free.label, exact: true }).check();
+      await expect(chip).toHaveAttribute("aria-pressed", "false");
+    });
+  }
+
+  test("the legacy combined Taiwan real-customers URL highlights no chip", async ({ page }) => {
     await page.goto("/en?region=zh-TW&audience=real-customers");
     await waitForDirectory(page, "en");
-    const chip = presetGroup(page, "en").getByRole("button", { name: dict.hero.quickStart.chips.taiwanRealCustomers });
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
-    const panel = await openAdvanced(page);
-    await panel.getByRole("checkbox", { name: dict.enums.pricing.free.label, exact: true }).check();
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
+    await expect(presetGroup(page, "en").locator('button[aria-pressed="true"]')).toHaveCount(0);
+    await expect(
+      presetGroup(page, "en").getByRole("button", { name: getDictionary("en").hero.quickStart.chips.taiwanRealCustomers }),
+    ).toHaveCount(0);
   });
 });
 
@@ -472,7 +502,9 @@ test.describe("channel detail redesign (/zh-Hant/channels/ptt-ios)", () => {
     const sidebar = sidebarOf(page);
     await expect(sidebar.locator("time + span")).toBeVisible();
     const button = sidebar.getByRole("button", { name: zh.channel.copyChecklist.button });
-    const status = sidebar.getByRole("status");
+    // The copy button's own status region (the sidebar newsletter form has a separate one).
+    const status = button.locator('xpath=following-sibling::*[@role="status"][1]');
+    await expect(sidebar.getByRole("status")).toHaveCount(2);
     await expect(status).toHaveText("");
     await button.click();
     await expect(status).toHaveText(zh.channel.copyChecklist.copied);
@@ -500,17 +532,16 @@ test.describe("channel detail redesign (/zh-Hant/channels/ptt-ios)", () => {
 
     const promo = section(zh.channel.promoRules);
     await expect(promo).toBeVisible();
-    // Amber left-border warning card / emerald tip card (Tailwind 4 reports oklch colors, so match the classes).
-    await expect(promo).toHaveCSS("border-left-width", "4px");
-    await expect(promo).toHaveClass(/border-l-amber-500/);
+    // Light editorial cards: thin orange (rules) / emerald (tips) left border on white / #FAFAF9, no full fill.
+    // Border hue and surface colors are asserted via computed styles in refine.spec.ts (group 4).
+    await expect(promo).toHaveCSS("border-left-width", "2px");
     for (const rule of pickLocalizedList(channel.promoRules, "zh-Hant")) {
       await expect(promo.getByRole("listitem").filter({ hasText: rule })).toBeVisible();
     }
 
     const tips = section(zh.channel.antiRemoval);
     await expect(tips).toBeVisible();
-    await expect(tips).toHaveCSS("border-left-width", "4px");
-    await expect(tips).toHaveClass(/border-l-emerald-600/);
+    await expect(tips).toHaveCSS("border-left-width", "2px");
     for (const tip of pickLocalizedList(channel.antiRemovalTips.guidance!, "zh-Hant")) {
       await expect(tips.getByRole("listitem").filter({ hasText: tip })).toBeVisible();
     }
@@ -615,7 +646,10 @@ test.describe("dark newsletter banner", () => {
       if (kind === "directory") await waitForDirectory(page, "zh-Hant");
       const input = page.locator("#newsletter-signup input[type=email]");
       await expect(input).not.toBeInViewport();
-      await page.getByRole("banner").getByRole("link", { name: zh.nav.newsletter }).click();
+      const cta = headerNewsletterLink(page, "zh-Hant");
+      await expect(cta).toHaveAttribute("href", "#newsletter-signup");
+      expect(zh.nav.newsletter).toBe("訂閱電子報");
+      await cta.click();
       await expect(input).toBeFocused();
       await expect(input).toBeInViewport();
       // Not hidden behind the sticky header.
@@ -713,7 +747,7 @@ test.describe("mobile first fold (390×844)", () => {
     await waitForDirectory(page, "zh-Hant");
     const first = cards(page, "zh-Hant").first();
     await expect(first.getByRole("heading")).toBeInViewport({ ratio: 1 });
-    await expect(first.locator("p")).toBeInViewport({ ratio: 1 });
+    await expect(cardSummary(first)).toBeInViewport({ ratio: 1 });
   });
 });
 
