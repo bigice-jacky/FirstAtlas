@@ -1,0 +1,5 @@
+Fix accepted Codex review findings on the uncommitted stage-3 tests in /workspace/first-users-directory. LOCAL ONLY: do not commit, deploy or push. Review log: .prompts/48-audit-tests-review-codex.log.
+1. (Medium) tests/e2e/plan-b.spec.ts ~464-476: facet option expectations are derived from getAvailableFacetValues, the same helper the frontend uses. Derive expected values independently (from channel JSON data on disk / canonical enum lists) or add explicit unit expectations for productType, pricing, promoFriendliness, platform and localeRegion.
+2. (Low) tests/e2e/audit-fix.spec.ts: add request-level case "en;q=0.5, zh-HK;q=0.8" expecting 307 /zh-Hant.
+3. (Low) tests/e2e/plan-b.spec.ts ~183-189: CTA checks switched to positional CSS selectors; keep order/href assertions and add accessible-name assertions for the primary CTA in both locales and the secondary CTA.
+Then rerun: npm run validate:data, typecheck, lint, npm test, npm run build, E2E_SKIP_BUILD=1 npm run test:e2e. Update DEVLOG counts if they change. Stop servers you start (don't touch port 3123). Do not commit. Summarize with exact counts.

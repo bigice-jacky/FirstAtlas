@@ -1,0 +1,6 @@
+Review the uncommitted stage-3 test/evidence changes in /workspace/first-users-directory (git diff; untracked tests/e2e/audit-fix.spec.ts, screenshots-audit-fix/). Review only: do NOT edit, commit, deploy or push.
+
+Context: audit fixes landed in 74be60f (data/lib/i18n/SEO/middleware) and eec4af5 (frontend). Handoff .prompts/audit-stage2-handoff.md; stage 3 brief .prompts/47-audit-tests-claude.md.
+
+Check that tests were updated for new behavior without weakening kept coverage (compare removed assertions against replacements), that new tests meaningfully assert middleware redirect behavior (status, Location, Vary, cache headers, cookie precedence, Accept-Language q ordering, country fallback, localized paths not redirected, x-default) and the new folds (membership, order, labels, neighbors, breadcrumbs), and that skips are justified. Check redirect-results.txt matches actual behavior if you run the server (use a free port, not 3123; stop servers you start). Run unit tests / typecheck if useful.
+Output findings with severity, file:line, fix, then verdict.

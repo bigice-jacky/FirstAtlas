@@ -41,10 +41,14 @@ function clearAllButtons(page: Page, locale: Locale) {
     .filter({ hasText: getDictionary(locale).filters.clearAll });
 }
 
-test.describe("directory", () => {
-  test("/ redirects to /zh-Hant and lists all 27 real channels without a sample banner", async ({ page }) => {
+test.describe("directory (zh-TW browser)", () => {
+  test.use({ locale: "zh-TW" });
+
+  test("/ redirects a zh-TW browser to /zh-Hant and lists all 27 real channels without a sample banner", async ({ page }) => {
+    // Redirect decision details (cookie / Accept-Language / country / headers) live in audit-fix.spec.ts.
     const response = await page.goto("/");
     expect(response?.ok()).toBe(true);
+    expect(response?.request().redirectedFrom()?.url()).toMatch(/\/$/);
     await expect(page).toHaveURL(/\/zh-Hant$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
 
@@ -63,7 +67,9 @@ test.describe("directory", () => {
       await expect(cards(page, "zh-Hant").filter({ hasText: c.name.zhHant }).first()).toBeVisible();
     }
   });
+});
 
+test.describe("directory", () => {
   test("multi-facet filtering + keyword search updates URL and count; reset restores all", async ({ page }) => {
     await page.goto("/zh-Hant");
     await waitForDirectory(page, "zh-Hant");

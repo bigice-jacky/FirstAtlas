@@ -237,6 +237,19 @@ describe("getMapFolds", () => {
   });
 });
 
+describe("classifyFold", () => {
+  it("classifies by market and channel type", () => {
+    for (const slug of TAIWAN_SLUGS) expect(classifyFold(bySlug(slug)), slug).toBe(1);
+    for (const slug of DIRECTORY_SLUGS) expect(classifyFold(bySlug(slug)), slug).toBe(2);
+    for (const slug of COMMUNITY_SLUGS) expect(classifyFold(bySlug(slug)), slug).toBe(3);
+    expect(classifyFold(makeChannel({ localeRegion: "both", platform: "directory" }))).toBe(1);
+    expect(classifyFold(makeChannel({ localeRegion: "zh-TW", platform: "directory" }))).toBe(1);
+    expect(classifyFold(makeChannel({ localeRegion: "global-en", platform: "directory" }))).toBe(2);
+    expect(classifyFold(makeChannel({ localeRegion: "global-en", platform: "threads" }))).toBe(3);
+    expect(classifyFold(makeChannel({ localeRegion: "global-en", platform: "media" }))).toBe(3);
+  });
+});
+
 describe("getChannelFoldIndex", () => {
   it("maps real channels to their folds", () => {
     expect(getChannelFoldIndex("ptt-ios", channels)).toBe(1);
@@ -283,6 +296,21 @@ describe("getSameFoldNeighbors", () => {
       "alternativeto",
       "uneed",
     ]);
+  });
+
+  it("fold 3 (global communities) neighbors stay in fold 3", () => {
+    expect(getSameFoldNeighbors(bySlug("reddit-macapps"), channels).map((c) => c.slug)).toEqual([
+      "reddit-iosapps",
+      "reddit-sideproject",
+      "reddit-vibecoding",
+    ]);
+    expect(getSameFoldNeighbors(bySlug("hacker-news-show-hn"), channels).map((c) => c.slug)).toEqual([
+      "indie-hackers",
+      "peerlist-launchpad",
+      "reddit-saas",
+    ]);
+    // Fold 2 neighbors are directories only, never communities.
+    for (const n of getSameFoldNeighbors(bySlug("fazier"), channels)) expect(n.platform, n.slug).toBe("directory");
   });
 
   it("honours the limit", () => {

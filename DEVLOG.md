@@ -146,3 +146,41 @@ Cross-bot review spec approved by ice big (copy/trust, EN navbar, cards, detail 
 - **Stage 3 (Tests, Screenshots & Semantic SVG Hooks)**: Written by **Claude Code**, reviewed by **Codex**, fixed by **Claude Code**.
   - Added `tests/unit/folded-map.test.ts` (35 unit tests), updated `tests/e2e/directory.spec.ts`, replaced pre-Plan-B specs with `tests/e2e/plan-b.spec.ts` (including all-27-channel detail sweep & keyboard traversal), and captured 7 review screenshots in `screenshots-plan-b/`.
 - **Verification**: `validate:data` 27/27, `typecheck`, `lint`, `build` pass; Vitest **315/315** pass; Playwright E2E **190/190** pass (0 failed, 0 flaky); zero horizontal overflow at 390px and 1440px.
+
+## 2026-12-23 — Audit fixes, 3 stages (local only, not deployed, not committed)
+
+Audit spec: folds by market + channel type, root `/` locale redirect, Threads platform, hidden empty facets, EN featured channel, EN CJK hygiene, copy consistency.
+
+- **Stage 1 (data / lib / i18n / SEO / middleware)**: written by **Claude Code**, reviewed by **Codex** → `74be60f`.
+  - Folds: fold 1 台灣／繁中 (9), fold 2 全球發表目錄 / Global Directories (9), fold 3 全球討論社群 / Global Communities (9), via `classifyFold` and `getFoldLabel`.
+  - `src/middleware.ts` + `src/lib/locale-redirect.ts`: `/` → 307 to `/zh-Hant` or `/en`, decided by cookie `fa_locale` → Accept-Language → `cf-ipcountry` / `x-vercel-ip-country` TW/HK/MO → en. Sends `Vary: Accept-Language, Cookie` and `Cache-Control: private, no-store`. x-default → `/en`.
+  - Also: Threads platform, `getAvailableFacetValues`, `countAdvancedFilters`, `getFeaturedChannel`, plus EN copy and SEO / llms.txt cleanup.
+- **Stage 2 (frontend wiring)**: written by **Codex**, reviewed by **Claude Code** → `eec4af5`.
+  - New fold captions and breadcrumbs (EN uses `/`); EN home features Reddit r/MacApps; hero primary CTA → `#dir`; data-driven filter options; language links write `fa_locale`.
+- **Stage 3 (tests, verification, screenshots, redirect evidence)**: written by **Claude Code** (`.prompts/47-audit-tests-claude.md`). Reviewed by **Codex** (`.prompts/48-audit-tests-review-codex.log`). Fixes by **Claude Code** (`.prompts/49-audit-tests-fixes-claude.md`).
+  - Unit:
+    - `middleware.test.ts` has a 16-case decision matrix (cookie / Accept-Language / country / none / invalid cookie), keeps the query string, and passes detail paths through.
+    - `folded-map.test.ts` adds `classifyFold` and fold 3 neighbors.
+  - E2E: new `tests/e2e/audit-fix.spec.ts`.
+    - Request-level `/` redirects with `maxRedirects: 0` (status, Location, Vary, Cache-Control).
+    - `/zh-Hant`, `/en` and detail pages are never redirected; x-default checked in the HTML.
+    - `fa_locale` cookie set by the language switch and honored by `/`, tested under both zh-TW and en-US browser locales.
+    - Threads filter, hidden empty options (and a URL-only `?platform=discord` that can still be unticked), advanced badge after the quick region filter.
+    - EN featured channel, no CJK on the EN home + all 27 EN detail pages, hero CTA → `#dir`, EN h1 "map are".
+  - Updated `plan-b.spec.ts`:
+    - Fold membership, captions and ◎ per locale; proof stat 3 per locale.
+    - CTAs and zoom follow the featured channel. CTA order, href and accessible name are checked in both locales.
+    - Advanced options are pinned literally and cross-checked against the raw `data/channels/*.json` in canonical enum order, not taken from `getAvailableFacetValues`. The detail breadcrumb uses `getFoldLabel` and the locale separator; new reddit-macapps (fold 3) detail case.
+  - `directory.spec.ts`: the `/` test now runs as a zh-TW browser. Chromium ignores `setExtraHTTPHeaders` Accept-Language on navigations, so `test.use({ locale })` is used instead.
+- **Verification**:
+  - import 27 unchanged; validate 27/27; typecheck and lint pass; build passes.
+  - Vitest **354/354**.
+  - Playwright **240 passed, 24 skipped, 0 failed**. The 24 skipped are request-level / server-text checks that run on desktop only by design. Before stage 3: 166 passed, 24 failed.
+- **Artifacts**: `screenshots-audit-fix/01-05*.png` (inspected), `screenshots-audit-fix/redirect-results.txt` (curl evidence, 13 `/` cases + 12 no-redirect checks + x-default).
+- **Codex review fixes**:
+  - (Medium) Facet expectations are now independent of the app helper. They use the pinned lists plus the disk cross-check. `audit-stage1.test.ts` also pins `productType`, `pricing` and `promoFriendliness`; `platform` and `localeRegion` were already pinned.
+  - (Low) New request-level case `en;q=0.5, zh-HK;q=0.8` → 307 `/zh-Hant`. It runs on desktop and is skipped on mobile, which gives +1 passed and +1 skipped.
+  - (Low) Hero CTAs keep the order and href checks and add `toHaveAccessibleName` plus a role/name lookup for both links in both locales.
+- **Open items**:
+  - Under `next start`, the redirect `Location` is absolute with host `localhost:<port>`, whatever the Host header. A relative Location is rejected by Next's middleware adapter (500 `Invalid URL`), so it was reverted. Fine on Vercel; a self-hosted deploy behind a proxy needs a host-aware fix.
+  - Copy nit: EN r/MacApps rules 2–4 start lowercase.

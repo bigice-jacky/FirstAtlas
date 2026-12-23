@@ -4,19 +4,29 @@
  * fonts, the folded-map channel detail page, the mobile drawer + stacked map, and the logo.
  * Runs on both Playwright projects (desktop 1280px and mobile 390px) in zh-Hant and en.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test, type Locator } from "@playwright/test";
 import { getChannelBySlug } from "../../src/lib/channels";
 import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
 import {
   getChannelFoldIndex,
   getDirectoryStats,
+  getFeaturedChannel,
+  getFoldLabel,
   getMapFolds,
   getSameFoldNeighbors,
   hasRealCaseStudy,
   isKeyPromoRule,
 } from "../../src/lib/folded-map";
 import { getDictionary, pickLocalized, pickLocalizedList } from "../../src/lib/i18n";
-import { LOCALE_REGIONS, PLATFORMS, PRICING_TYPES, PRODUCT_TYPES, PROMO_FRIENDLINESS } from "../../src/lib/schema";
+import {
+  LOCALE_REGIONS,
+  PLATFORMS,
+  PRICING_TYPES,
+  PRODUCT_TYPES,
+  PROMO_FRIENDLINESS,
+} from "../../src/lib/schema";
 import {
   advancedToggle,
   cards,
@@ -36,6 +46,9 @@ const LOCALES = ["zh-Hant", "en"] as const;
 const stats = getDirectoryStats(channels);
 const folds = getMapFolds(channels);
 const SOURCED = channels.filter(hasRealCaseStudy);
+/** Home featured channel per locale: ptt-ios (zh-Hant, fold 1) and reddit-macapps (en, fold 3). */
+const FEATURED = { "zh-Hant": "ptt-ios", en: "reddit-macapps" } as const;
+const FEATURED_FOLD = { "zh-Hant": 1, en: 3 } as const;
 
 /** The folded-map SVG that is actually displayed (desktop tri-fold from md up, stacked below). */
 function visibleMap(scope: Locator) {
@@ -59,9 +72,54 @@ function caseMarkers(scope: Locator) {
 }
 const slugOf = (href: string | null) => href?.split("/").pop();
 
+
+/** Advanced-drawer options expected for the current 27-channel dataset, in canonical enum order. */
+const EXPECTED_FACET_OPTIONS = {
+  productType: ["saas", "mobile-app", "ai-tool", "b2b", "devtool", "consumer", "content-creator"],
+  localeRegion: ["zh-TW", "global-en"],
+  pricing: ["free", "paid", "freemium"],
+  promoFriendliness: ["high", "medium", "strict"],
+  platform: ["reddit", "threads", "directory", "forum", "community", "media"],
+} as const;
+
+const CANONICAL_FACET_ORDER = {
+  productType: PRODUCT_TYPES,
+  localeRegion: LOCALE_REGIONS,
+  pricing: PRICING_TYPES,
+  promoFriendliness: PROMO_FRIENDLINESS,
+  platform: PLATFORMS,
+} as const;
+
+/** Facet values present in the raw channel JSON files, read straight from disk. */
+function rawChannelFacets(): Record<keyof typeof EXPECTED_FACET_OPTIONS, Set<string>> {
+  const dir = path.join(process.cwd(), "data", "channels");
+  const out = {
+    productType: new Set<string>(),
+    localeRegion: new Set<string>(),
+    pricing: new Set<string>(),
+    promoFriendliness: new Set<string>(),
+    platform: new Set<string>(),
+  };
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    const c = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as {
+      productTypes: string[];
+      localeRegion: string;
+      pricing: string;
+      promoFriendliness: string;
+      platform: string;
+    };
+    c.productTypes.forEach((v) => out.productType.add(v));
+    out.localeRegion.add(c.localeRegion);
+    out.pricing.add(c.pricing);
+    out.promoFriendliness.add(c.promoFriendliness);
+    out.platform.add(c.platform);
+  }
+  return out;
+}
+
 test.describe("hero tri-fold map", () => {
   for (const locale of LOCALES) {
-    test(`(${locale}) 27 keyboard-reachable links in 3 folds, ◎ on ptt-ios, 10 case markers`, async ({ page }) => {
+    test(`(${locale}) 27 keyboard-reachable links in 3 folds, ◎ on ${FEATURED[locale]}, 10 case markers`, async ({ page }) => {
       const dict = getDictionary(locale);
       const h = dict.foldedMap.hero;
       await page.goto(`/${locale}`);
@@ -79,7 +137,7 @@ test.describe("hero tri-fold map", () => {
       await expect(links).toHaveCount(27);
       expect(new Set(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).size).toBe(27);
 
-      // Fold 1 = the 9 Taiwan channels, folds 2-3 = 18 global English, with localized captions.
+      // Fold 1 = 9 Taiwan / zh-Hant, fold 2 = 9 global directories, fold 3 = 9 global communities.
       const groups = foldGroups(svg);
       await expect(groups).toHaveCount(3);
       expect(await groups.evaluateAll((gs) => gs.map((g) => g.getAttribute("data-fold")))).toEqual(["1", "2", "3"]);
@@ -88,9 +146,15 @@ test.describe("hero tri-fold map", () => {
         const g = foldGroup(svg, (i + 1) as 1 | 2 | 3);
         const hrefs = await g.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
         expect(hrefs).toEqual(fold.map((c) => `/${locale}/channels/${c.slug}`));
-        for (const c of fold) expect(i === 0 ? c.localeRegion !== "global-en" : c.localeRegion === "global-en", c.slug).toBe(true);
-        const region = dict.enums.localeRegion[i === 0 ? "zh-TW" : "global-en"].label;
-        await expect(g.locator("text.cap")).toHaveText(h.foldCaption(i + 1, region, fold.length));
+        for (const c of fold) {
+          const inFold = [c.localeRegion !== "global-en", c.localeRegion === "global-en" && c.platform === "directory",
+            c.localeRegion === "global-en" && c.platform !== "directory"][i];
+          expect(inFold, c.slug).toBe(true);
+        }
+        await expect(g.locator("text.cap")).toHaveText(getFoldLabel((i + 1) as 1 | 2 | 3, locale, fold.length));
+        await expect(g.locator("text.cap")).toHaveText(
+          `${locale === "en" ? `Fold ${i + 1}` : `第 ${i + 1} 摺`} · ${dict.foldedMap.foldNames[i]} · 9`,
+        );
       }
       expect(folds[0].filter((c) => c.localeRegion !== "global-en")).toHaveLength(stats.taiwan);
       expect(folds[1].length + folds[2].length).toBe(stats.globalEn);
@@ -104,9 +168,11 @@ test.describe("hero tri-fold map", () => {
         await expect(link.locator("polygon.t-" + { "real-customers": "real", mixed: "mix", builders: "build" }[c.audienceType])).toHaveCount(1);
       }
 
-      // ◎ marker sits only on ptt-ios.
+      // ◎ marker sits only on the locale's featured channel.
+      expect(getFeaturedChannel(channels, locale)?.slug).toBe(FEATURED[locale]);
       await expect(markerCircles(svg)).toHaveCount(2);
-      await expect(markerCircles(svg.locator(`a[href="/${locale}/channels/ptt-ios"]`))).toHaveCount(2);
+      await expect(markerCircles(svg.locator(`a[href="/${locale}/channels/${FEATURED[locale]}"]`))).toHaveCount(2);
+      await expect(markerCircles(foldGroup(svg, FEATURED_FOLD[locale]))).toHaveCount(2);
 
       // Case-study squares on exactly the 10 sourced channels.
       expect(SOURCED).toHaveLength(10);
@@ -149,21 +215,35 @@ test.describe("hero tri-fold map", () => {
       await expect(hero.locator(".lead")).toHaveText(h.lead(27));
       const proof = hero.locator(".hero-proof > div");
       await expect(proof).toHaveCount(3);
-      await expect(proof.locator("b")).toHaveText(["27", "9", "9"]);
-      expect([stats.total, stats.realCustomers, stats.taiwan]).toEqual([27, 9, 9]);
+      const regionStat = stats[h.proofRegionStat];
+      expect(regionStat).toBe(locale === "en" ? 18 : 9);
+      await expect(proof.locator("b")).toHaveText(["27", "9", String(regionStat)]);
+      expect([stats.total, stats.realCustomers, stats.taiwan, stats.globalEn]).toEqual([27, 9, 9, 18]);
       await expect(proof.nth(0)).toContainText(h.proofChannelsLabel);
       await expect(proof.nth(1)).toContainText(h.proofRealSub(6, 12));
-      await expect(proof.nth(2)).toContainText(h.proofTwLabel);
+      await expect(proof.nth(2)).toContainText(h.proofRegionLabel);
+      await expect(proof.nth(2)).toContainText(h.proofRegionSub);
 
       const legend = hero.locator(".legend li");
       await expect(legend.nth(0)).toContainText(h.legendReal + "9");
       await expect(legend.nth(1)).toContainText(h.legendMix + "6");
       await expect(legend.nth(2)).toContainText(h.legendBuild + "12");
-      await expect(legend.nth(3)).toHaveText(h.legendMarker(pickLocalized(getChannelBySlug("ptt-ios")!.name, locale)));
+      const featuredName = pickLocalized(getChannelBySlug(FEATURED[locale])!.name, locale);
+      await expect(legend.nth(3)).toHaveText(h.legendMarker(featuredName));
 
-      // CTAs.
-      await expect(hero.getByRole("link", { name: h.ctaOpenMap })).toHaveAttribute("href", "#map-canvas");
-      await expect(hero.getByRole("link", { name: h.ctaInspectPtt })).toHaveAttribute("href", "#zoom");
+      // CTAs: primary → all-channels index (#dir), secondary → the featured channel's zoom.
+      const cta = hero.locator(".cta a");
+      await expect(cta).toHaveCount(2);
+      await expect(cta.nth(0)).toHaveText(h.ctaBrowseAll(27));
+      await expect(cta.nth(0)).toHaveAccessibleName(h.ctaBrowseAll(27));
+      await expect(cta.nth(0)).toHaveAttribute("href", "#dir");
+      await expect(cta.nth(1)).toHaveText(h.ctaStartWith(featuredName));
+      await expect(cta.nth(1)).toHaveAccessibleName(h.ctaStartWith(featuredName));
+      await expect(cta.nth(1)).toHaveAttribute("href", "#zoom");
+      // Role/name lookup resolves to the same links, in the same order.
+      await expect(hero.getByRole("link", { name: h.ctaBrowseAll(27), exact: true })).toHaveAttribute("href", "#dir");
+      await expect(hero.getByRole("link", { name: h.ctaStartWith(featuredName), exact: true })).toHaveAttribute("href", "#zoom");
+      await expect(hero.getByRole("link", { name: h.ctaOpenMap })).toHaveCount(0);
     });
   }
 
@@ -232,7 +312,9 @@ test.describe("home section order", () => {
 
       // Section headings.
       await expect(page.locator("main > section.qs h2")).toHaveText(f.howToRead.heading);
-      await expect(page.locator("#zoom h2")).toHaveText(f.zoom.heading(pickLocalized(getChannelBySlug("ptt-ios")!.name, locale)));
+      await expect(page.locator("#zoom h2")).toHaveText(
+        f.zoom.heading(pickLocalized(getChannelBySlug(FEATURED[locale])!.name, locale)),
+      );
       await expect(page.locator("#cases h2")).toHaveText(f.fieldNotes.heading);
       await expect(page.locator("#dir h2")).toHaveText(f.index.heading(27));
       await expect(page.locator("#verify h2")).toHaveText(f.verify.heading);
@@ -284,10 +366,13 @@ test.describe("how to read / zoom in / field notes / verify", () => {
       await expect(cardsQ.nth(2).locator("p")).toHaveText(q.cards[2].body);
     });
 
-    test(`(${locale}) #zoom shows ptt-ios with a non-interactive mini map and its rules`, async ({ page }) => {
+    test(`(${locale}) #zoom shows ${FEATURED[locale]} with a non-interactive mini map and its rules`, async ({ page }) => {
       const dict = getDictionary(locale);
       const z = dict.foldedMap.zoom;
-      const ptt = getChannelBySlug("ptt-ios")!;
+      const slug = FEATURED[locale];
+      const ptt = getChannelBySlug(slug)!;
+      const featuredFold = FEATURED_FOLD[locale];
+      expect(getChannelFoldIndex(slug, channels)).toBe(featuredFold);
       const name = pickLocalized(ptt.name, locale);
       await page.goto(`/${locale}`);
       const zoom = page.locator("#zoom");
@@ -297,25 +382,29 @@ test.describe("how to read / zoom in / field notes / verify", () => {
       await expect(mini).toHaveAttribute("role", "img");
       await expect(zoom.locator("svg.fmap a")).toHaveCount(0); // neither breakpoint variant has links
       await expect(zoom.locator("svg.fmap [tabindex]")).toHaveCount(0);
-      await expect(markerCircles(foldGroup(mini, 1))).toHaveCount(2);
-      await expect(markerCircles(foldGroup(mini, 2))).toHaveCount(0);
-      await expect(markerCircles(foldGroup(mini, 3))).toHaveCount(0);
-      const fold = dict.foldedMap.detail.crumbFold(1, dict.enums.localeRegion["zh-TW"].label);
-      await expect(zoom.locator(".zoommap .note")).toHaveText(z.mapNote(fold, name));
+      for (const i of [1, 2, 3] as const) {
+        await expect(markerCircles(foldGroup(mini, i)), `fold ${i}`).toHaveCount(i === featuredFold ? 2 : 0);
+      }
+      await expect(zoom.locator(".zoommap .note")).toHaveText(z.mapNote(getFoldLabel(featuredFold, locale), name));
 
       const place = zoom.locator("article.place");
       await expect(place.getByRole("heading", { level: 3 })).toHaveText(name);
       await expect(place.locator(".sum")).toHaveText(pickLocalized(ptt.summary, locale));
       const rules = pickLocalizedList(ptt.promoRules, locale);
       await expect(place.locator("ol.rules > li")).toHaveCount(rules.length);
+      await expect(place.locator("ol.rules > li")).toHaveText(rules.map((r, i) => `${i + 1}${r}`));
       const key = place.locator("ol.rules > li.key");
-      await expect(key).toHaveCount(1);
-      await expect(key).toContainText(rules.find((r) => isKeyPromoRule("ptt-ios", r))!);
+      if (slug === "ptt-ios") {
+        await expect(key).toHaveCount(1);
+        await expect(key).toContainText(rules.find((r) => isKeyPromoRule("ptt-ios", r))!);
+      } else {
+        await expect(key).toHaveCount(0);
+      }
       await expect(place).toContainText(z.verifiedMeta(ptt.lastVerifiedAt));
       const cta = place.getByRole("link", { name: z.ctaFullRules });
-      await expect(cta).toHaveAttribute("href", `/${locale}/channels/ptt-ios`);
+      await expect(cta).toHaveAttribute("href", `/${locale}/channels/${slug}`);
       await cta.click();
-      await expect(page).toHaveURL(`/${locale}/channels/ptt-ios`);
+      await expect(page).toHaveURL(`/${locale}/channels/${slug}`);
     });
 
     test(`(${locale}) #cases shows 3 sourced postcards and dynamic counts`, async ({ page }) => {
@@ -428,15 +517,25 @@ test.describe("#dir quick filters, search and advanced filters", () => {
       await expect(toggle).toHaveAccessibleName(adv.close);
       await expect(panel).toBeVisible();
 
-      for (const [key, values] of [
-        ["productType", PRODUCT_TYPES],
-        ["localeRegion", LOCALE_REGIONS],
-        ["pricing", PRICING_TYPES],
-        ["promoFriendliness", PROMO_FRIENDLINESS],
-        ["platform", PLATFORMS],
-      ] as const) {
-        await expect(panel.getByRole("group", { name: dict.filters[key] }).getByRole("checkbox")).toHaveCount(values.length);
+      // Only options used by at least one channel are offered, in canonical order.
+      // Expected options are pinned literally and cross-checked against the raw JSON on disk
+      // (filtered through the canonical enum order) — not derived from the app's own helper.
+      const available = EXPECTED_FACET_OPTIONS;
+      const raw = rawChannelFacets();
+      for (const key of ["productType", "localeRegion", "pricing", "promoFriendliness", "platform"] as const) {
+        const canonical = CANONICAL_FACET_ORDER[key] as readonly string[];
+        expect(canonical.filter((v) => raw[key].has(v)), `${key} vs data/channels`).toEqual(available[key]);
+        expect(available[key].length, key).toBeGreaterThan(0);
+        const boxes = panel.getByRole("group", { name: dict.filters[key] }).getByRole("checkbox");
+        await expect(boxes).toHaveCount(available[key].length);
+        for (const [i, value] of available[key].entries()) {
+          await expect(boxes.nth(i)).toHaveAccessibleName(
+            (dict.enums[key] as Record<string, { label: string }>)[value].label,
+          );
+        }
       }
+      expect(available.platform.length).toBeLessThan(PLATFORMS.length);
+      expect(available.localeRegion.length).toBeLessThan(LOCALE_REGIONS.length);
 
       const region = panel
         .getByRole("group", { name: dict.filters.localeRegion })
@@ -481,7 +580,7 @@ test.describe("#dir quick filters, search and advanced filters", () => {
 
 test.describe("channel detail (folded map)", () => {
   for (const locale of LOCALES) {
-    for (const slug of ["ptt-ios", "product-hunt"] as const) {
+    for (const slug of ["ptt-ios", "product-hunt", "reddit-macapps"] as const) {
       test(`(${locale}) ${slug}: breadcrumb, mini map fold, rules, tips, case study, checklist, spec, neighbors`, async ({
         page,
         context,
@@ -493,15 +592,21 @@ test.describe("channel detail (folded map)", () => {
         const channel = getChannelBySlug(slug)!;
         const name = pickLocalized(channel.name, locale);
         const fold = getChannelFoldIndex(slug, channels)!;
-        expect(fold).toBe(slug === "ptt-ios" ? 1 : 2);
+        expect(fold).toBe({ "ptt-ios": 1, "product-hunt": 2, "reddit-macapps": 3 }[slug]);
         await page.goto(`/${locale}/channels/${slug}`);
         const main = page.locator("main");
 
-        // Breadcrumb: map ／ fold N · region ／ name.
+        // Breadcrumb: map ／ fold N · fold name ／ name (EN uses "/").
         const crumb = main.locator(".crumb");
         await expect(crumb.getByRole("link", { name: t.crumbRoot })).toHaveAttribute("href", `/${locale}#map`);
-        const crumbFold = t.crumbFold(fold, dict.enums.localeRegion[channel.localeRegion].label);
-        await expect(crumb).toHaveText(`${t.crumbRoot} ／ ${crumbFold} ／ ${name}`);
+        const sep = t.crumbSeparator;
+        expect(sep).toBe(locale === "en" ? "/" : "／");
+        const crumbFold = getFoldLabel(fold, locale);
+        expect(crumbFold).toBe(
+          `${locale === "en" ? `Fold ${fold}` : `第 ${fold} 摺`} · ${dict.foldedMap.foldNames[fold - 1]}`,
+        );
+        await expect(crumb).toHaveText(`${t.crumbRoot} ${sep} ${crumbFold} ${sep} ${name}`);
+        if (locale === "en") await expect(crumb).not.toContainText("／");
         await expect(main.getByRole("heading", { level: 1 })).toHaveText(name);
         await expect(main.getByRole("link", { name: t.backToMap })).toHaveAttribute("href", `/${locale}#map`);
 

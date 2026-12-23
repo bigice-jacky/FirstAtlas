@@ -65,6 +65,9 @@ describe("getAvailableFacetValues", () => {
     const a = getAvailableFacetValues(channels);
     expect(a.platform).toEqual(["reddit", "threads", "directory", "forum", "community", "media"]);
     expect(a.localeRegion).toEqual(["zh-TW", "global-en"]);
+    expect(a.productType).toEqual(["saas", "mobile-app", "ai-tool", "b2b", "devtool", "consumer", "content-creator"]);
+    expect(a.pricing).toEqual(["free", "paid", "freemium"]);
+    expect(a.promoFriendliness).toEqual(["high", "medium", "strict"]);
     for (const hidden of ["x", "fb-group", "discord", "newsletter", "social"] as const) expect(a.platform).not.toContain(hidden);
   });
 
