@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compareChannels } from "@/lib/channel-filters";
 import { getAllChannels } from "@/lib/channels";
 import {
+  classifyFold,
   getChannelFoldIndex,
   getDirectoryStats,
   getKeyRuleLine,
@@ -34,6 +35,28 @@ const TAIWAN_SLUGS = [
   "ithome-ithome-helper",
   "threads-zh-indie-dev",
   "vocus-indie-dev-tag",
+];
+const DIRECTORY_SLUGS = [
+  "product-hunt",
+  "betalist",
+  "alternativeto",
+  "theresanaiforthat",
+  "future-tools",
+  "microlaunch",
+  "uneed",
+  "devhunt",
+  "fazier",
+];
+const COMMUNITY_SLUGS = [
+  "reddit-iosapps",
+  "reddit-macapps",
+  "reddit-smallbusiness",
+  "hacker-news-show-hn",
+  "indie-hackers",
+  "peerlist-launchpad",
+  "reddit-sideproject",
+  "reddit-saas",
+  "reddit-vibecoding",
 ];
 const SOURCED_SLUGS = [
   "ptt-ios",
@@ -125,12 +148,11 @@ describe("getMapFolds", () => {
     expect(folds[0].every((c) => c.localeRegion !== "global-en")).toBe(true);
   });
 
-  it("folds 2 and 3 split the 18 global English channels 9 / 9", () => {
-    expect(folds[1]).toHaveLength(9);
-    expect(folds[2]).toHaveLength(9);
-    expect([...folds[1], ...folds[2]].every((c) => c.localeRegion === "global-en")).toBe(true);
-    expect(folds[1][0].slug).toBe("product-hunt");
-    expect(folds[2].at(-1)!.slug).toBe("reddit-macapps");
+  it("fold 2 holds the 9 global directories and fold 3 the 9 global communities, in template order", () => {
+    expect(folds[1].map((c) => c.slug)).toEqual(DIRECTORY_SLUGS);
+    expect(folds[2].map((c) => c.slug)).toEqual(COMMUNITY_SLUGS);
+    expect(folds[1].every((c) => c.localeRegion === "global-en" && c.platform === "directory")).toBe(true);
+    expect(folds[2].every((c) => c.localeRegion === "global-en" && c.platform !== "directory")).toBe(true);
   });
 
   it("contains every channel exactly once", () => {
@@ -150,29 +172,32 @@ describe("getMapFolds", () => {
     expect(getMapFolds([])).toEqual([[], [], []]);
   });
 
-  it("appends unknown slugs after the template order and rounds the global split up", () => {
+  it("classifies unknown slugs from data fields and appends them after the template order", () => {
     const extraTw = makeChannel({ slug: "zz-new-tw", localeRegion: "both" });
-    const extraGlobal = makeChannel({ slug: "aa-new-global", localeRegion: "global-en" });
-    const [tw, g1, g2] = getMapFolds([...channels, extraTw, extraGlobal]);
+    const extraDir = makeChannel({ slug: "aa-new-dir", localeRegion: "global-en", platform: "directory" });
+    const extraCommunity = makeChannel({ slug: "aa-new-discord", localeRegion: "global-en", platform: "discord" });
+    const [tw, g1, g2] = getMapFolds([...channels, extraTw, extraDir, extraCommunity]);
     expect(tw.map((c) => c.slug)).toEqual([...TAIWAN_SLUGS, "zz-new-tw"]);
-    expect(g1).toHaveLength(10); // ceil(19 / 2)
-    expect(g2).toHaveLength(9);
-    expect(g2.at(-1)!.slug).toBe("aa-new-global");
+    expect(g1.map((c) => c.slug)).toEqual([...DIRECTORY_SLUGS, "aa-new-dir"]);
+    expect(g2.map((c) => c.slug)).toEqual([...COMMUNITY_SLUGS, "aa-new-discord"]);
+    // A Taiwan-side directory still belongs to fold 1.
+    expect(classifyFold(makeChannel({ localeRegion: "zh-TW", platform: "directory" }))).toBe(1);
   });
 
-  it("orders multiple unknown slugs deterministically via compareChannels across the global fold boundary", () => {
+  it("orders multiple unknown slugs deterministically via compareChannels within each global fold", () => {
     const known = [bySlug("product-hunt"), bySlug("betalist")];
     const NEW = "2026-12-20";
     const OLD = "2026-01-01";
     // Expected compareChannels order: audience (real → mixed → builders), then lastVerifiedAt desc, then slug asc.
     const unknown = [
-      makeChannel({ slug: "u-real-tie-a", audienceType: "real-customers", localeRegion: "global-en", lastVerifiedAt: NEW }),
-      makeChannel({ slug: "u-real-tie-b", audienceType: "real-customers", localeRegion: "global-en", lastVerifiedAt: NEW }),
-      makeChannel({ slug: "u-real-old", audienceType: "real-customers", localeRegion: "global-en", lastVerifiedAt: OLD }),
-      makeChannel({ slug: "u-mix-new", audienceType: "mixed", localeRegion: "global-en", lastVerifiedAt: NEW }),
-      makeChannel({ slug: "u-mix-old", audienceType: "mixed", localeRegion: "global-en", lastVerifiedAt: OLD }),
-      makeChannel({ slug: "u-build-tie-a", audienceType: "builders", localeRegion: "global-en", lastVerifiedAt: NEW }),
-      makeChannel({ slug: "u-build-tie-b", audienceType: "builders", localeRegion: "global-en", lastVerifiedAt: NEW }),
+      // First three are directories (fold 2), the rest discussion communities (fold 3).
+      makeChannel({ slug: "u-real-tie-a", audienceType: "real-customers", localeRegion: "global-en", platform: "directory", lastVerifiedAt: NEW }),
+      makeChannel({ slug: "u-real-tie-b", audienceType: "real-customers", localeRegion: "global-en", platform: "directory", lastVerifiedAt: NEW }),
+      makeChannel({ slug: "u-real-old", audienceType: "real-customers", localeRegion: "global-en", platform: "directory", lastVerifiedAt: OLD }),
+      makeChannel({ slug: "u-mix-new", audienceType: "mixed", localeRegion: "global-en", platform: "reddit", lastVerifiedAt: NEW }),
+      makeChannel({ slug: "u-mix-old", audienceType: "mixed", localeRegion: "global-en", platform: "community", lastVerifiedAt: OLD }),
+      makeChannel({ slug: "u-build-tie-a", audienceType: "builders", localeRegion: "global-en", platform: "reddit", lastVerifiedAt: NEW }),
+      makeChannel({ slug: "u-build-tie-b", audienceType: "builders", localeRegion: "global-en", platform: "forum", lastVerifiedAt: NEW }),
     ];
     const expectedUnknown = unknown.map((c) => c.slug);
     // Sanity: the fixture list really is in compareChannels order.
@@ -186,7 +211,7 @@ describe("getMapFolds", () => {
     for (const input of inputs) {
       const [tw, g1, g2] = getMapFolds(input);
       expect(tw).toEqual([]);
-      // 9 global channels → split ceil(9 / 2) = 5: template slugs first, then unknowns in compareChannels order.
+      // Template slugs first, then unknowns in compareChannels order, each within its own fold.
       expect(g1.map((c) => c.slug)).toEqual(["product-hunt", "betalist", ...expectedUnknown.slice(0, 3)]);
       expect(g2.map((c) => c.slug)).toEqual(expectedUnknown.slice(3));
       for (const c of unknown) {
@@ -204,9 +229,11 @@ describe("getMapFolds", () => {
     expect(tw.map((c) => c.slug)).toEqual(["ptt-ios", "ptt-mac", "t-real-new", "t-real-old", "t-build"]);
   });
 
-  it("handles sparse folds (a single global channel leaves fold 3 empty)", () => {
-    const only = makeChannel({ slug: "solo", localeRegion: "global-en" });
-    expect(getMapFolds([only]).map((f) => f.map((c) => c.slug))).toEqual([[], ["solo"], []]);
+  it("handles sparse folds (a single global channel leaves the other folds empty)", () => {
+    const dir = makeChannel({ slug: "solo", localeRegion: "global-en", platform: "directory" });
+    expect(getMapFolds([dir]).map((f) => f.map((c) => c.slug))).toEqual([[], ["solo"], []]);
+    const community = makeChannel({ slug: "solo", localeRegion: "global-en", platform: "reddit" });
+    expect(getMapFolds([community]).map((f) => f.map((c) => c.slug))).toEqual([[], [], ["solo"]]);
   });
 });
 
@@ -216,7 +243,10 @@ describe("getChannelFoldIndex", () => {
     expect(getChannelFoldIndex("vocus-indie-dev-tag", channels)).toBe(1);
     expect(getChannelFoldIndex("product-hunt", channels)).toBe(2);
     expect(getChannelFoldIndex("devhunt", channels)).toBe(2);
-    expect(getChannelFoldIndex("fazier", channels)).toBe(3);
+    expect(getChannelFoldIndex("fazier", channels)).toBe(2);
+    expect(getChannelFoldIndex("threads-zh-indie-dev", channels)).toBe(1);
+    expect(getChannelFoldIndex("hacker-news-show-hn", channels)).toBe(3);
+    expect(getChannelFoldIndex("peerlist-launchpad", channels)).toBe(3);
     expect(getChannelFoldIndex("reddit-macapps", channels)).toBe(3);
     const counts = [1, 2, 3].map((n) => channels.filter((c) => getChannelFoldIndex(c.slug, channels) === n).length);
     expect(counts).toEqual([9, 9, 9]);
@@ -273,7 +303,9 @@ describe("getSameFoldNeighbors", () => {
   it("does not top up a sparse fold from other folds", () => {
     const tw = makeChannel({ slug: "tw-a", localeRegion: "zh-TW" });
     const tw2 = makeChannel({ slug: "tw-b", localeRegion: "zh-TW" });
-    const globals = ["g-a", "g-b", "g-c", "g-d"].map((slug) => makeChannel({ slug, localeRegion: "global-en" }));
+    const globals = ["g-a", "g-b", "g-c", "g-d"].map((slug, i) =>
+      makeChannel({ slug, localeRegion: "global-en", platform: i < 2 ? "directory" : "reddit" }),
+    );
     const list = [tw, tw2, ...globals];
     expect(getSameFoldNeighbors(tw, list).map((c) => c.slug)).toEqual(["tw-b"]);
     expect(getSameFoldNeighbors(tw, [tw, ...globals])).toEqual([]);
@@ -351,7 +383,7 @@ describe("isKeyPromoRule", () => {
 describe("getKeyRuleLine", () => {
   it("uses curated lines for real channels", () => {
     expect(getKeyRuleLine(bySlug("ptt-ios"), "zh-Hant")).toBe("[廣宣] 只在「週一」開放，非開放日退文並水桶 30 日");
-    expect(getKeyRuleLine(bySlug("ptt-ios"), "en")).toBe("[廣宣] promo posts on Mondays only; other days get a 30-day ban");
+    expect(getKeyRuleLine(bySlug("ptt-ios"), "en")).toBe("Promo-category posts on Mondays only; other days get a 30-day ban");
     expect(getKeyRuleLine(bySlug("product-hunt"), "zh-Hant")).toBe("必須用個人帳號發表；禁止購買或刷票");
   });
 

@@ -17,7 +17,7 @@
   "promoFriendliness": "medium",
   "summary": {
     "zhHant": "PTT Android 討論板，常有開發者以 [開發] 或 [軟體] 分享自製 App，也常見 Android 封閉測試招募。",
-    "en": "PTT's Android board, where developers share self-made apps under [開發] or [軟體], and often recruit closed-test testers."
+    "en": "PTT's Android board, where developers share self-made apps as development or software posts, and often recruit closed-test testers."
   },
   "targetAudience": {
     "zhHant": "台灣 Android 使用者（真實終端用戶）。",
@@ -32,7 +32,7 @@
     "en": [
       "Board rules (checked Dec 2026): no sharing links to induce clicks for personal gain",
       "no distributing paid APKs",
-      "discussion involving paid sponsorships is generally prohibited, though promo/event posts can be submitted to moderators for approval. Recent posts commonly include [開發] self-made apps and closed-test recruitment."
+      "discussion involving paid sponsorships is generally prohibited, though promo/event posts can be submitted to moderators for approval. Recent posts commonly include development posts about self-made apps and closed-test recruitment."
     ]
   },
   "antiRemovalTips": {
@@ -53,7 +53,7 @@
     {
       "summary": {
         "zhHant": "2026 年 12 月一位家長開發者發 [開發] 文介紹自製的「恐龍練字島」，附 Google Play 連結，並請板友回報不同裝置上的操作問題，屬典型的開發者分享＋徵求回饋（未揭露成效數字）。",
-        "en": "In Dec 2026 a parent-developer posted a [開發] thread introducing their self-made '恐龍練字島' app with a Google Play link, asking users to report issues on different devices — a typical developer share + feedback request (no results figures disclosed)."
+        "en": "In Dec 2026 a parent-developer posted a development post introducing their self-made dinosaur handwriting-practice app ('Konglong Lianzi Dao') with a Google Play link, asking users to report issues on different devices — a typical developer share + feedback request (no results figures disclosed)."
       },
       "sourceUrl": "https://www.ptt.cc/bbs/Android/M.1797516347.A.81B.html",
       "isExample": false

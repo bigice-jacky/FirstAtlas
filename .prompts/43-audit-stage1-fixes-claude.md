@@ -1,0 +1,11 @@
+Fix accepted review findings in /workspace/first-users-directory (uncommitted stage-1 audit fixes). LOCAL ONLY: do not commit, deploy or push. Review log: .prompts/42-audit-stage1-review-codex.log.
+
+Accepted:
+1. (Medium) src/lib/locale-redirect.ts: languages explicitly excluded with q=0 must stay excluded through the country and default fallbacks. E.g. "ja, zh;q=0" + cf-ipcountry TW must NOT go to /zh-Hant; "fr, en;q=0" must not default to /en if... define: if the preferred candidate is excluded, pick the other supported locale if it is not excluded; if both zh and en are excluded, fall back to /en. Keep the documented order otherwise. Add unit tests.
+2. (Medium) src/middleware.ts: Next compiles matcher ["/"] to also match /index, /index.json, /_next/data/<build>/index.json. Add a guard: if request.nextUrl.pathname !== "/" return NextResponse.next(). Add tests if feasible.
+3. (Medium) EN PTT board tags rendered as romanizations like "[Zizhi] (self-made)" or "[Ruanjian] (software)" can read as literal posting categories. Rewrite EN mentions of PTT/board tags as descriptive English, e.g. "the board's [self-made] category" is still ambiguous? Prefer plain wording: "post under the board's self-made software tag", "post as a software post", "the promo category (allowed Mondays only)", "the commercial bulletin", "the monthly info-sharing threads", "an experience/retrospective post". Apply consistently to EN data fields (promoRules.en, antiRemovalTips, summary.en, caseStudies), EN key-rule overrides, and EN i18n strings. Keep zh-Hant unchanged. Keep channels.json and data/channels in sync via npm run import:data, and validate. List every changed string.
+4. (Low) Malformed q values (non-numeric, negative, >1, more than 3 decimals) — discard such entries or treat per RFC 9110; add tests.
+
+Not accepted / deferred: the E2E redirect test update is planned for stage 3 (tests). channels.json being git-excluded is a pre-existing repo convention; leave it, just ensure it is in sync locally.
+
+Run npm run import:data, npm run validate:data, npm run typecheck, npm run lint, npm test, npm run build and report results. Update .prompts/audit-stage2-handoff.md if anything stage 2 relies on changed. End with a concise summary.

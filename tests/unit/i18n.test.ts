@@ -205,7 +205,7 @@ describe("redesign copy", () => {
   });
 
   it("hero copy matches the spec (zh-Hant)", () => {
-    expect(zh.hero.trustPill).toBe("2026 人工核對板規 · 拒收開發者自嗨清單");
+    expect(zh.hero.trustPill).toBe("2026 對照官方版規驗證 · 拒收開發者自嗨清單");
     expect(zh.hero.subtitle).toBe("依受眾與產品類型找到合適的推廣通路，掌握發文規則與避雷技巧。");
     expect(zh.hero.quickStart.label).toBe("快速開始");
     expect(zh.hero.quickStart.chips).toEqual({
@@ -219,7 +219,7 @@ describe("redesign copy", () => {
   });
 
   it("hero copy matches the spec (en)", () => {
-    expect(en.hero.trustPill).toBe("2026 rules manually verified · Skip builder echo chambers");
+    expect(en.hero.trustPill).toBe("2026 rules checked against official sources · Skip builder echo chambers");
     expect(en.hero.subtitle).toBe(
       "Find where your real customers are, and learn each channel's promo rules before you post.",
     );
@@ -401,10 +401,10 @@ describe("redesign copy", () => {
     expect(zh.footer.howWeVerify.heading).toBe("我們如何驗證通路");
     expect(en.footer.howWeVerify.heading).toBe("How we verify channels");
     expect(zh.footer.howWeVerify.body).toBe(
-      "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+      "我們對照各通路的官方版規與說明頁查核宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
     );
     expect(en.footer.howWeVerify.body).toBe(
-      "We check promotion rules manually or with automated tools and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
+      "We check promotion rules against each channel's official rules and help pages and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
     );
   });
 

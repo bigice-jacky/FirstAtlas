@@ -5,7 +5,7 @@
     "en": "Threads (Taiwan indie developer topics)"
   },
   "url": "https://www.threads.com/",
-  "platform": "social",
+  "platform": "threads",
   "audienceType": "mixed",
   "productTypes": [
     "mobile-app",
@@ -19,7 +19,7 @@
   "promoFriendliness": "high",
   "summary": {
     "zhHant": "Meta 的 Threads 在台灣使用普遍，許多台灣獨立開發者在上面分享 side project 進度與上線心得，可用話題標籤（如「獨立開發」）找到相關討論。",
-    "en": "Meta's Threads is widely used in Taiwan; many Taiwanese indie developers share side-project progress and launch notes there, and topic tags (e.g. '獨立開發') surface related discussions."
+    "en": "Meta's Threads is widely used in Taiwan; many Taiwanese indie developers share side-project progress and launch notes there, and topic tags (e.g. the Chinese tag for 'indie dev') surface related discussions."
   },
   "targetAudience": {
     "zhHant": "台灣一般使用者與開發者混合，觸及取決於帳號經營與內容。",
@@ -58,7 +58,7 @@
   ],
   "tags": [
     "threads-zh-indie-dev",
-    "social",
+    "threads",
     "mobile-app",
     "saas",
     "ai-tool",

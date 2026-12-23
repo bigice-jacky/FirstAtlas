@@ -267,7 +267,7 @@ test.describe("directory navigation & states", () => {
       for (const [lang, suffix] of [
         ["zh-Hant", /\/zh-Hant$/],
         ["en", /\/en$/],
-        ["x-default", /\/zh-Hant$/],
+        ["x-default", /\/en$/],
       ] as const) {
         const link = page.locator(`link[rel="alternate"][hreflang="${lang}"]`);
         await expect(link).toHaveCount(1);
@@ -581,7 +581,7 @@ test.describe("channel detail", () => {
     };
     await expectHreflang("zh-Hant", /\/zh-Hant\/channels\/ptt-ios$/);
     await expectHreflang("en", /\/en\/channels\/ptt-ios$/);
-    await expectHreflang("x-default", /\/zh-Hant\/channels\/ptt-ios$/);
+    await expectHreflang("x-default", /\/en\/channels\/ptt-ios$/);
   });
 });
 

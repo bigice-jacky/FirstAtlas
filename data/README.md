@@ -59,7 +59,7 @@ data/
 
 > `antiRemovalTips` 的 `guidance`、`dos`、`donts` 三者**至少要有一項**。原始資料只有一段建議文字時，請放在 `guidance`，**不要**自行拆成或編造 `dos`／`donts`。
 | `tags` | string[] | 搜尋用標籤，至少一項、不可重複、不可為空字串。 |
-| `lastVerifiedAt` | string | 最後人工或自動驗證日期，格式 `YYYY-MM-DD`，必須是真實存在的日期（`2026-02-31` 會被拒絕）。 |
+| `lastVerifiedAt` | string | 最後驗證日期（對照該通路官方版規／說明頁查核宣傳規則的日期），格式 `YYYY-MM-DD`，必須是真實存在的日期（`2026-02-31` 會被拒絕）。 |
 | `sampleData` | boolean | 是否為示範資料。`true` 時網站會顯示「示範資料」提示。 |
 
 ### `caseStudies[]`

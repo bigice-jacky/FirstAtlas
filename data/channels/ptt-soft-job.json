@@ -29,7 +29,7 @@
       "禁止無關軟體業的文章。近期未在板面看到這兩篇每月分享文，發文前請先確認現況。"
     ],
     "en": [
-      "Board rules (checked Dec 2026): for events and sharing, free/paid software and website recommendations should be posted as replies (max five lines) under the two monthly [情報] sharing threads posted by moderators on the 1st",
+      "Board rules (checked Dec 2026): for events and sharing, free/paid software and website recommendations should be posted as replies (max five lines) under the two monthly info-sharing threads posted by moderators on the 1st",
       "posts unrelated to the software industry are banned. The monthly sharing threads were not visible recently, so check the current situation before posting."
     ]
   },
@@ -40,7 +40,7 @@
         "若要分享作品，先確認是否有指定分享串或先詢問板主。"
       ],
       "en": [
-        "Share as a [心得] focused on the development process and technical content rather than an ad",
+        "Share as an experience/retrospective post focused on the development process and technical content rather than an ad",
         "to share a product, check for a designated sharing thread or ask the moderators first."
       ]
     }
@@ -49,7 +49,7 @@
     {
       "summary": {
         "zhHant": "2026 年 6 月有開發者以 [心得] 分享自製的開源工具「用 AI 查 104 職缺的 local MCP」，附 GitHub 連結與安裝說明（未揭露成效數字）。",
-        "en": "In June 2026 a developer posted a [心得] sharing their open-source 'local MCP to search 104 jobs with AI', with a GitHub link and installation notes (no results figures disclosed)."
+        "en": "In June 2026 a developer posted an experience/retrospective post sharing their open-source 'local MCP to search 104 jobs with AI', with a GitHub link and installation notes (no results figures disclosed)."
       },
       "sourceUrl": "https://www.ptt.cc/bbs/Soft_Job/M.1782055069.A.4AA.html",
       "isExample": false

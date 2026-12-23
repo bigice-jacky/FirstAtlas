@@ -269,6 +269,11 @@ export interface FoldedMapFeaturedCase {
 
 export interface FoldedMapCopy {
   nav: { foldedMap: string; zoomIn: string; fieldNotes: string; allChannels: string; menuLabel: string };
+  /**
+   * Fold names (index 0 = fold 1), used by `getFoldLabel` in `folded-map.ts`:
+   * 1 = Taiwan / zh-Hant, 2 = global directories, 3 = global discussion communities.
+   */
+  foldNames: readonly [string, string, string];
   hero: {
     /** `latestDate` is the most recent `lastVerifiedAt`; omitted from the copy when null. */
     eyebrow: (total: number, latestDate: string | null) => string;
@@ -277,14 +282,26 @@ export interface FoldedMapCopy {
     titleHighlight: string;
     titleLine2After: string;
     lead: (total: number) => string;
+    /** @deprecated Desktop target `#map-canvas` barely scrolls; use `ctaBrowseAll` → `#dir`. */
     ctaOpenMap: string;
+    /** Primary hero CTA linking to the all-channels index (`#dir`). */
+    ctaBrowseAll: (total: number) => string;
+    /** @deprecated Hardcodes PTT iOS; use `ctaStartWith(name)` with `getFeaturedChannel(channels, locale)`. */
     ctaInspectPtt: string;
+    /** Secondary hero CTA → `#zoom`, named after the locale's featured channel. */
+    ctaStartWith: (channelName: string) => string;
     proofChannelsLabel: string;
     proofChannelsSub: string;
     proofRealLabel: string;
     proofRealSub: (mixed: number, builders: number) => string;
+    /** @deprecated Use `proofRegionStat` / `proofRegionLabel` / `proofRegionSub` (locale-appropriate). */
     proofTwLabel: string;
+    /** @deprecated See `proofTwLabel`. */
     proofTwSub: string;
+    /** Which `DirectoryStats` count the third hero proof item shows (zh-Hant: taiwan, en: globalEn). */
+    proofRegionStat: "taiwan" | "globalEn";
+    proofRegionLabel: string;
+    proofRegionSub: string;
     mapAriaLabel: (total: number) => string;
     foldCaption: (foldNum: number, regionLabel: string, count: number) => string;
     legendReal: string;
@@ -345,6 +362,8 @@ export interface FoldedMapCopy {
   detail: {
     crumbRoot: string;
     crumbFold: (foldNum: number, regionLabel: string) => string;
+    /** Breadcrumb separator: zh-Hant full-width "／", en ASCII "/". Render with spaces around it. */
+    crumbSeparator: string;
     youAreHere: (foldNum: number) => string;
     backToMap: string;
     promoRulesTitle: string;
@@ -364,6 +383,7 @@ export interface FoldedMapCopy {
 
 const foldedMapZhHant: FoldedMapCopy = {
   nav: { foldedMap: "摺頁地圖", zoomIn: "放大一塊地", fieldNotes: "實戰案例", allChannels: "全部通路", menuLabel: "選單" },
+  foldNames: ["台灣／繁中", "全球發表目錄", "全球討論社群"],
   hero: {
     eyebrow: (total, latestDate) =>
       latestDate ? `摺頁地圖 · ${total} 個通路 · 最近驗證 ${latestDate}` : `摺頁地圖 · ${total} 個通路`,
@@ -374,14 +394,19 @@ const foldedMapZhHant: FoldedMapCopy = {
     lead: (total) =>
       `FirstAtlas 把 ${total} 個能找到第一批用戶的通路畫成一張摺頁地圖。每一塊地是一個通路：顏色告訴你那裡是真實客戶、混合受眾還是開發者同行，翻開來就看得到宣傳規則和避雷寫法。`,
     ctaOpenMap: "展開摺頁地圖 ↓",
+    ctaBrowseAll: (total) => `瀏覽全部 ${total} 個通路 ↓`,
     ctaInspectPtt: "先看 PTT iOS 板 →",
+    ctaStartWith: (channelName) => `先看 ${channelName} →`,
     proofChannelsLabel: "個通路",
     proofChannelsSub: "一塊地一條規則",
     proofRealLabel: "個真實客戶通路",
     proofRealSub: (mixed, builders) => `混合 ${mixed} · 同行 ${builders}`,
     proofTwLabel: "個台灣／繁中",
     proofTwSub: "在第 1 摺",
-    mapAriaLabel: (total) => `摺頁地圖：${total} 個通路依地區分成三摺，依受眾上色`,
+    proofRegionStat: "taiwan",
+    proofRegionLabel: "個台灣／繁中",
+    proofRegionSub: "在第 1 摺",
+    mapAriaLabel: (total) => `摺頁地圖：${total} 個通路依市場與通路型態分成三摺，依受眾上色`,
     foldCaption: (foldNum, regionLabel, count) => `第 ${foldNum} 摺 · ${regionLabel} · ${count}`,
     legendReal: "真實客戶",
     legendMix: "混合受眾",
@@ -403,7 +428,7 @@ const foldedMapZhHant: FoldedMapCopy = {
       {
         num: "02",
         title: "准不准宣傳？",
-        body: "逐條記下板規重點：開放日、帳號門檻、禁止事項和違規後果，並標上宣傳友善度（高、中、低）。",
+        body: "逐條記下板規重點：開放日、帳號門檻、禁止事項和違規後果，並標上宣傳友善度（宣傳友善、有條件允許、嚴格禁止廣告）。",
       },
       {
         num: "03",
@@ -466,8 +491,8 @@ const foldedMapZhHant: FoldedMapCopy = {
   verify: {
     kicker: "我們如何驗證 · VERIFIED",
     heading: "每塊地都標了最後驗證日期。",
-    body: "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
-    statVerifiedSub: "最近一次人工驗證日期",
+    body: "我們對照各通路的官方版規與說明頁查核宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+    statVerifiedSub: "最近一次規則驗證日期",
     statSourcedSub: "個附原文來源的實戰案例",
     statUnsourcedSub: "個未找到可驗證案例，如實標註",
     statRegionSub: "台灣／繁中 · 全球英文",
@@ -480,6 +505,7 @@ const foldedMapZhHant: FoldedMapCopy = {
   detail: {
     crumbRoot: "摺頁地圖",
     crumbFold: (foldNum, regionLabel) => `第 ${foldNum} 摺 · ${regionLabel}`,
+    crumbSeparator: "／",
     youAreHere: (foldNum) => `◎ 你在這裡：第 ${foldNum} 摺`,
     backToMap: "回到地圖",
     promoRulesTitle: "宣傳規則",
@@ -499,24 +525,31 @@ const foldedMapZhHant: FoldedMapCopy = {
 
 const foldedMapEn: FoldedMapCopy = {
   nav: { foldedMap: "Folded map", zoomIn: "Zoom in", fieldNotes: "Field notes", allChannels: "All channels", menuLabel: "Menu" },
+  foldNames: ["Taiwan / zh-Hant", "Global Directories", "Global Communities"],
   hero: {
     eyebrow: (total, latestDate) =>
       latestDate ? `Folded map · ${total} channels · Verified ${latestDate}` : `Folded map · ${total} channels`,
-    titleLine1: "Where on the map",
+    // Trailing space keeps "map are" separated in DOM text / screen readers across the <br />.
+    titleLine1: "Where on the map ",
     titleLine2Before: "are your ",
     titleHighlight: "first users",
     titleLine2After: "?",
     lead: (total) =>
       `FirstAtlas charts ${total} channels where you can find your first users as one folded map. Each plot is a channel: its color tells you whether you'll meet real customers, a mixed crowd or fellow builders — unfold it to see the promo rules and how to post without getting removed.`,
     ctaOpenMap: "Unfold the map ↓",
+    ctaBrowseAll: (total) => `Browse all ${total} channels ↓`,
     ctaInspectPtt: "Start with PTT iOS →",
+    ctaStartWith: (channelName) => `Start with ${channelName} →`,
     proofChannelsLabel: "channels",
     proofChannelsSub: "one plot, one rulebook",
     proofRealLabel: "real-customer channels",
     proofRealSub: (mixed, builders) => `${mixed} mixed · ${builders} builders`,
     proofTwLabel: "Taiwan / zh-Hant",
     proofTwSub: "all in fold 1",
-    mapAriaLabel: (total) => `Folded map: ${total} channels split into three folds by region, colored by audience`,
+    proofRegionStat: "globalEn",
+    proofRegionLabel: "global channels",
+    proofRegionSub: "directories & communities",
+    mapAriaLabel: (total) => `Folded map: ${total} channels split into three folds by market and channel type, colored by audience`,
     foldCaption: (foldNum, regionLabel, count) => `Fold ${foldNum} · ${regionLabel} · ${count}`,
     legendReal: "Real customers",
     legendMix: "Mixed audience",
@@ -538,7 +571,7 @@ const foldedMapEn: FoldedMapCopy = {
       {
         num: "02",
         title: "Can I promote?",
-        body: "The key rules, point by point: open days, account requirements, what's banned and what happens if you break it — plus a promo-friendliness rating (high, medium, strict).",
+        body: "The key rules, point by point: open days, account requirements, what's banned and what happens if you break it — plus a promo-friendliness rating (Promo-friendly, Conditional, Strict).",
       },
       {
         num: "03",
@@ -601,8 +634,8 @@ const foldedMapEn: FoldedMapCopy = {
   verify: {
     kicker: "HOW WE VERIFY",
     heading: "Every plot shows when it was last verified.",
-    body: "We check each channel's promotion rules manually or with automated tools and record the date. If more than 90 days pass since the last check, the channel page shows a warning.",
-    statVerifiedSub: "Latest manual verification date",
+    body: "We check each channel's promotion rules against its official rules and help pages and record the last verified date. If more than 90 days pass since the last check, the channel page shows a warning.",
+    statVerifiedSub: "Latest rules verification date",
     statSourcedSub: "case studies with a linked source",
     statUnsourcedSub: "with no verifiable case — marked as such",
     statRegionSub: "Taiwan / zh-Hant · Global English",
@@ -615,6 +648,7 @@ const foldedMapEn: FoldedMapCopy = {
   detail: {
     crumbRoot: "Folded map",
     crumbFold: (foldNum, regionLabel) => `Fold ${foldNum} · ${regionLabel}`,
+    crumbSeparator: "/",
     youAreHere: (foldNum) => `◎ You are here: fold ${foldNum}`,
     backToMap: "Back to map",
     promoRulesTitle: "Promotion rules",
@@ -641,7 +675,7 @@ const zhHant: Dictionary = {
     shortTitle: "FirstAtlas 首批用戶通路圖鑑",
     tagline: "別再只在開發者圈子裡打轉，找到真正會付錢的客戶在哪裡。",
     description:
-      "專為台灣與全球獨立開發者整理的推廣通路目錄：Threads、PTT、FB 社團、Reddit、Product Hunt、電子報等，附發文規則、避免被刪文技巧與案例。",
+      "專為台灣與全球獨立開發者整理的推廣通路目錄：PTT、Threads、iT 邦幫忙、方格子、Reddit、Product Hunt、Hacker News、Indie Hackers 等，附發文規則、避免被刪文技巧與案例。",
   },
   nav: {
     directory: "通路目錄",
@@ -661,7 +695,7 @@ const zhHant: Dictionary = {
     primaryCta: "開始瀏覽通路",
     secondaryCta: "訂閱每週更新",
     stats: { channels: "個通路", lastUpdated: "最近更新" },
-    trustPill: "2026 人工核對板規 · 拒收開發者自嗨清單",
+    trustPill: "2026 對照官方版規驗證 · 拒收開發者自嗨清單",
     metrics: (total, realCustomers, twCount) =>
       `精選 ${total} 個有驗證規則的通路 · ${realCustomers} 個純真實客戶 · ${twCount} 個台灣繁中`,
     metricLabels: { total: "有驗證規則的通路", realCustomers: "純真實客戶", twCount: "台灣繁中" },
@@ -862,13 +896,13 @@ const zhHant: Dictionary = {
     copyright: (year) => `© ${year} FirstAtlas 首批用戶通路圖鑑`,
     howWeVerify: {
       heading: "我們如何驗證通路",
-      body: "我們透過人工或自動化方式查核通路的宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
+      body: "我們對照各通路的官方版規與說明頁查核宣傳規則，並記錄最後驗證日期。距上次驗證超過 90 天時，通路詳情頁會顯示提醒。",
     },
   },
   seo: {
     directoryTitle: "FirstAtlas 首批用戶通路圖鑑｜獨立開發者推廣通路目錄",
     directoryDescription:
-      "整理 Threads、PTT、FB 社團、Discord、Reddit、Product Hunt、Hacker News 與電子報等推廣通路，依受眾（真實客戶／開發者）、產品類型與地區篩選，附版規與避免刪文技巧。",
+      "整理 PTT、Threads、iT 邦幫忙、方格子、Reddit、Product Hunt、Hacker News、Indie Hackers 與各大產品發表目錄等推廣通路，依受眾（真實客戶／開發者）、產品類型與地區篩選，附版規與避免刪文技巧。",
     channelTitle: (name) => `${name} 推廣攻略：版規、避雷與案例`,
     channelDescription: (name, summary) => `${name}：${summary}`,
     notFoundTitle: "找不到這個頁面",
@@ -886,7 +920,7 @@ const en: Dictionary = {
     shortTitle: "FirstAtlas",
     tagline: "Stop launching only to other builders. Find where your paying customers actually hang out.",
     description:
-      "A curated directory of launch and distribution channels for indie developers — Reddit, Product Hunt, Hacker News, X, Threads, Taiwanese communities and newsletters — with posting rules, anti-removal tips and case studies.",
+      "A curated directory of launch and distribution channels for indie developers — Reddit, Product Hunt, Hacker News, Indie Hackers, launch directories and Taiwanese communities such as PTT, Threads, iThome iT Help and Vocus — with posting rules, anti-removal tips and case studies.",
   },
   nav: {
     directory: "Directory",
@@ -906,7 +940,7 @@ const en: Dictionary = {
     primaryCta: "Browse channels",
     secondaryCta: "Get weekly updates",
     stats: { channels: "channels", lastUpdated: "Last updated" },
-    trustPill: "2026 rules manually verified · Skip builder echo chambers",
+    trustPill: "2026 rules checked against official sources · Skip builder echo chambers",
     metrics: (total, realCustomers) => `${total} curated channels · ${realCustomers} real-customer · EN & zh-Hant`,
     metricLabels: { total: "Curated channels", realCustomers: "Real-customer", twCount: "Taiwan / zh-Hant" },
     quickStart: {
@@ -1106,13 +1140,13 @@ const en: Dictionary = {
     copyright: (year) => `© ${year} FirstAtlas`,
     howWeVerify: {
       heading: "How we verify channels",
-      body: "We check promotion rules manually or with automated tools and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
+      body: "We check promotion rules against each channel's official rules and help pages and record the last verified date. The channel page shows a warning when more than 90 days have passed since that date.",
     },
   },
   seo: {
     directoryTitle: "FirstAtlas — Distribution Channels for Indie Developers",
     directoryDescription:
-      "Curated launch channels — Reddit, Product Hunt, Hacker News, X, Threads, Discord, newsletters and Taiwanese communities — filterable by audience (customers vs. builders), product type and region, with posting rules and anti-removal tips.",
+      "Curated launch channels — Reddit, Product Hunt, Hacker News, Indie Hackers, launch directories and Taiwanese communities such as PTT, Threads, iThome iT Help and Vocus — filterable by audience (customers vs. builders), product type and region, with posting rules and anti-removal tips.",
     channelTitle: (name) => `How to promote on ${name}: rules, pitfalls & examples`,
     channelDescription: (name, summary) => `${name}: ${summary}`,
     notFoundTitle: "Page not found",

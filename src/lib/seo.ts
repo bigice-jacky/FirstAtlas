@@ -1,5 +1,4 @@
 import {
-  DEFAULT_LOCALE,
   LOCALE_META,
   SUPPORTED_LOCALES,
   getDictionary,
@@ -55,6 +54,9 @@ export function channelPath(slug: string): string {
   return `/channels/${slug}`;
 }
 
+/** Locale for the `x-default` hreflang: non-Chinese searchers land on English. */
+export const X_DEFAULT_LOCALE: Locale = "en";
+
 export interface Alternates {
   canonical: string;
   languages: Record<Locale | "x-default", string>;
@@ -66,7 +68,7 @@ export function buildAlternates(pathWithoutLocale: string, locale: Locale): Alte
   ) as Record<Locale, string>;
   return {
     canonical: localizedUrl(pathWithoutLocale, locale),
-    languages: { ...languages, "x-default": localizedUrl(pathWithoutLocale, DEFAULT_LOCALE) },
+    languages: { ...languages, "x-default": localizedUrl(pathWithoutLocale, X_DEFAULT_LOCALE) },
   };
 }
 
@@ -265,6 +267,8 @@ export function generateLlmsTxt(channels: readonly Channel[]): string {
     `Languages: zh-Hant (${localizedUrl("", "zh-Hant")}), en (${localizedUrl("", "en")})`,
     `Sitemap: ${getSiteUrl()}/sitemap.xml`,
     `Channels: ${channels.length}`,
+    `Verification: ${en.footer.howWeVerify.body}`,
+    `驗證方式：${zh.footer.howWeVerify.body}`,
     "",
   );
   if (channels.some((c) => c.sampleData)) {

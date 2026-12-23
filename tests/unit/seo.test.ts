@@ -71,12 +71,12 @@ describe("with a configured site URL", () => {
       languages: {
         "zh-Hant": `${SITE}/zh-Hant/channels/ptt-ios`,
         en: `${SITE}/en/channels/ptt-ios`,
-        "x-default": `${SITE}/zh-Hant/channels/ptt-ios`,
+        "x-default": `${SITE}/en/channels/ptt-ios`,
       },
     });
     expect(buildAlternates("", "zh-Hant")).toEqual({
       canonical: `${SITE}/zh-Hant`,
-      languages: { "zh-Hant": `${SITE}/zh-Hant`, en: `${SITE}/en`, "x-default": `${SITE}/zh-Hant` },
+      languages: { "zh-Hant": `${SITE}/zh-Hant`, en: `${SITE}/en`, "x-default": `${SITE}/en` },
     });
   });
 

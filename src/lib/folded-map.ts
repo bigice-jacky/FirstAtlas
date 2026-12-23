@@ -3,7 +3,7 @@
  * No Node.js imports — safe to use from client components.
  */
 import { compareChannels, rankRelatedChannels } from "./channel-filters";
-import type { Locale } from "./i18n";
+import { getDictionary, type Locale } from "./i18n";
 import type { Channel } from "./schema";
 
 export type FoldIndex = 1 | 2 | 3;
@@ -61,7 +61,8 @@ export function getDirectoryStats(channels: readonly Channel[]): DirectoryStats 
 /*                                    Folds                                   */
 /* -------------------------------------------------------------------------- */
 
-const TAIWAN_ORDER = [
+/** Fold 1 · Taiwan / zh-Hant — template order. */
+const FOLD1_ORDER = [
   "ptt-ios",
   "ptt-android",
   "ptt-mac",
@@ -73,25 +74,30 @@ const TAIWAN_ORDER = [
   "vocus-indie-dev-tag",
 ] as const;
 
-const GLOBAL_ORDER = [
+/** Fold 2 · Global Directories — template order. */
+const FOLD2_ORDER = [
   "product-hunt",
-  "hacker-news-show-hn",
   "betalist",
   "alternativeto",
-  "microlaunch",
-  "peerlist-launchpad",
   "theresanaiforthat",
+  "future-tools",
+  "microlaunch",
   "uneed",
   "devhunt",
   "fazier",
-  "future-tools",
+] as const;
+
+/** Fold 3 · Global Communities — template order. */
+const FOLD3_ORDER = [
+  "reddit-iosapps",
+  "reddit-macapps",
+  "reddit-smallbusiness",
+  "hacker-news-show-hn",
   "indie-hackers",
+  "peerlist-launchpad",
   "reddit-sideproject",
   "reddit-saas",
   "reddit-vibecoding",
-  "reddit-smallbusiness",
-  "reddit-iosapps",
-  "reddit-macapps",
 ] as const;
 
 /** Preferred slugs first (in template order), then any remaining channels via `compareChannels`. */
@@ -107,17 +113,61 @@ function orderByTemplate(channels: readonly Channel[], preferred: readonly strin
 }
 
 /**
- * Splits channels into the three folds of the map:
- * fold 1 = Taiwan / zh-Hant (anything not `global-en`), folds 2 & 3 = global English halves.
+ * Fold a channel belongs to, derived from data fields only (so new channels always land somewhere):
+ * 1 = Taiwan / zh-Hant (`localeRegion !== "global-en"`),
+ * 2 = global directories (`global-en` + `platform === "directory"`),
+ * 3 = global discussion communities (every other `global-en` channel).
+ */
+export function classifyFold(channel: Channel): FoldIndex {
+  if (!isGlobalEn(channel)) return 1;
+  return channel.platform === "directory" ? 2 : 3;
+}
+
+/**
+ * Splits channels into the three folds of the map (see `classifyFold`). Within a fold, known
+ * slugs keep the template order; unknown slugs are appended via `compareChannels`.
  */
 export function getMapFolds(channels: readonly Channel[]): MapFolds {
-  const taiwan = orderByTemplate(
-    channels.filter((c) => !isGlobalEn(c)),
-    TAIWAN_ORDER,
+  const pick = (n: FoldIndex) => channels.filter((c) => classifyFold(c) === n);
+  return [
+    orderByTemplate(pick(1), FOLD1_ORDER),
+    orderByTemplate(pick(2), FOLD2_ORDER),
+    orderByTemplate(pick(3), FOLD3_ORDER),
+  ];
+}
+
+/**
+ * Localized fold label. With `count`: map caption, e.g. "第 2 摺 · 全球發表目錄 · 9" /
+ * "Fold 2 · Global Directories · 9". Without `count`: breadcrumb form, e.g. "Fold 2 · Global Directories".
+ * Pass the computed fold length as `count` (e.g. `getMapFolds(channels)[i].length`); never hardcode it.
+ */
+export function getFoldLabel(fold: FoldIndex, locale: Locale, count?: number): string {
+  const copy = getDictionary(locale).foldedMap;
+  const name = copy.foldNames[fold - 1];
+  return count === undefined ? copy.detail.crumbFold(fold, name) : copy.hero.foldCaption(fold, name, count);
+}
+
+/** Preferred home "featured" channel per locale (hero "Start with …" CTA, map ◎ marker, zoom section). */
+const FEATURED_SLUG: Record<Locale, string> = { "zh-Hant": "ptt-ios", en: "reddit-macapps" };
+
+/**
+ * The home page's featured channel for `locale`. zh-Hant → `ptt-ios`; en → `reddit-macapps`.
+ * If the preferred slug is missing, falls back deterministically (via `compareChannels`) to the
+ * best real-customer channel in the locale's market (zh-Hant: fold 1, en: global-en), preferring
+ * ones with a sourced case study, then any channel of that market, then any channel; `null` when empty.
+ */
+export function getFeaturedChannel(channels: readonly Channel[], locale: Locale): Channel | null {
+  const preferred = channels.find((c) => c.slug === FEATURED_SLUG[locale]);
+  if (preferred) return preferred;
+  const inMarket = (c: Channel) => (locale === "en" ? isGlobalEn(c) : !isGlobalEn(c));
+  const ranked = [...channels].sort(
+    (a, b) =>
+      Number(inMarket(b)) - Number(inMarket(a)) ||
+      Number(b.audienceType === "real-customers") - Number(a.audienceType === "real-customers") ||
+      Number(hasRealCaseStudy(b)) - Number(hasRealCaseStudy(a)) ||
+      compareChannels(a, b),
   );
-  const global = orderByTemplate(channels.filter(isGlobalEn), GLOBAL_ORDER);
-  const split = Math.ceil(global.length / 2);
-  return [taiwan, global.slice(0, split), global.slice(split)];
+  return ranked[0] ?? null;
 }
 
 /** Which fold (1-based) contains `slug`; `null` when `slug` is not in `channels`. */
@@ -189,11 +239,11 @@ const KEY_RULE_OVERRIDES = new Map<string, { zhHant: string; en: string }>([
   ["reddit-smallbusiness", { zhHant: "禁止商業宣傳貼文，只能在每週宣傳串", en: "No promo posts; promote only in the weekly promotion thread" }],
   ["reddit-iosapps", { zhHant: "主 feed 需 300+ karma、註冊 90 天以上", en: "Main-feed promo needs 300+ karma and a 90+ day old account" }],
   ["reddit-macapps", { zhHant: "主 feed 需 200+ karma、帳號 60 天以上", en: "Main-feed promo needs 200+ karma and a 60+ day old account" }],
-  ["ptt-ios", { zhHant: "[廣宣] 只在「週一」開放，非開放日退文並水桶 30 日", en: "[廣宣] promo posts on Mondays only; other days get a 30-day ban" }],
+  ["ptt-ios", { zhHant: "[廣宣] 只在「週一」開放，非開放日退文並水桶 30 日", en: "Promo-category posts on Mondays only; other days get a 30-day ban" }],
   ["ptt-android", { zhHant: "禁止以分享連結誘使點選圖利；宣傳文可送板主審核", en: "No click-for-profit links; promo posts can go to mods for approval" }],
-  ["ptt-mac", { zhHant: "禁止常態性廣告文；商業資訊只能在 [商業] 佈告欄", en: "No habitual ads; commercial info only in the [商業] bulletin" }],
+  ["ptt-mac", { zhHant: "禁止常態性廣告文；商業資訊只能在 [商業] 佈告欄", en: "No habitual ads; commercial info only in the commercial bulletin" }],
   ["ptt-ezsoft", { zhHant: "不接受廣告式分享；濫發廣告會被無限期水桶", en: "No ad-style sharing; flooding ads means an indefinite ban" }],
-  ["ptt-soft-job", { zhHant: "作品分享應在每月 [情報] 分享文底下推文", en: "Share projects as replies under the monthly [情報] threads" }],
+  ["ptt-soft-job", { zhHant: "作品分享應在每月 [情報] 分享文底下推文", en: "Share projects as replies under the monthly info-sharing threads" }],
   ["indie-hackers-taiwan", { zhHant: "上架作品免費；嚴禁詐騙、廣告與惡意連結", en: "Listing is free; scams, ads and malicious links are banned" }],
   ["ithome-ithome-helper", { zhHant: "以教學、開發紀錄形式撰寫；介紹自己服務要揭露", en: "Write tutorials or build logs; disclose when it's your own service" }],
   ["threads-zh-indie-dev", { zhHant: "沒有論壇式版規；重複洗版可能被限制觸及", en: "No forum-style rules, but repetitive posting can limit reach" }],

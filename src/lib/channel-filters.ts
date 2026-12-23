@@ -223,3 +223,62 @@ export function rankRelatedChannels(channel: Channel, all: readonly Channel[], l
     .slice(0, limit)
     .map(({ c }) => c);
 }
+
+/* -------------------------------------------------------------------------- */
+/*                        Facet availability & counting                       */
+/* -------------------------------------------------------------------------- */
+
+export type FilterFacetKey = ListKey;
+export type AvailableFacetValues = { [K in ListKey]: ChannelFilterParams[K] };
+
+function channelFacetValues(channel: Channel, key: ListKey): readonly string[] {
+  switch (key) {
+    case "productType":
+      return channel.productTypes;
+    default:
+      return [channel[key]];
+  }
+}
+
+/**
+ * Filter option values that match at least one channel, per facet, in canonical enum order.
+ * Use it to hide options that would always return 0 results (e.g. X, Discord, `both`).
+ * Values already in `selected` (e.g. from a shared URL) stay listed so they can be unticked.
+ */
+export function getAvailableFacetValues(
+  channels: readonly Channel[],
+  selected?: Partial<ChannelFilterParams>,
+): AvailableFacetValues {
+  const out = {} as Record<ListKey, string[]>;
+  for (const key of LIST_KEYS) {
+    const present = new Set<string>(channels.flatMap((c) => channelFacetValues(c, key)));
+    for (const v of selected?.[key] ?? []) present.add(v);
+    out[key] = (LIST_FIELDS[key].values as readonly string[]).filter((v) => present.has(v));
+  }
+  return out as AvailableFacetValues;
+}
+
+/** Facets rendered inside the "進階篩選 / More filters" drawer (DirectoryClient order). */
+export const ADVANCED_FILTER_KEYS = ["productType", "localeRegion", "pricing", "promoFriendliness", "platform"] as const satisfies readonly ListKey[];
+
+/**
+ * Values exposed as quick-filter buttons above the toolbar (audience segmented buttons and the
+ * "台灣繁中 / Taiwan" region button). They are visible there, so the advanced badge ignores them.
+ */
+export const QUICK_FILTER_VALUES: { readonly [K in ListKey]?: readonly ChannelFilterParams[K][number][] } = {
+  audienceType: AUDIENCE_TYPES,
+  localeRegion: ["zh-TW"],
+};
+
+/**
+ * Number of selected values that only the advanced drawer exposes — the count for its badge.
+ * E.g. region=zh-TW alone (set by the quick button) → 0; region=global-en (drawer only) → 1.
+ */
+export function countAdvancedFilters(params: ChannelFilterParams): number {
+  let count = 0;
+  for (const key of ADVANCED_FILTER_KEYS) {
+    const quick = (QUICK_FILTER_VALUES[key] ?? []) as readonly string[];
+    count += (params[key] as string[]).filter((v) => !quick.includes(v)).length;
+  }
+  return count;
+}
