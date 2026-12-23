@@ -1104,6 +1104,9 @@ footer .brand img {
   text-align: right;
 }
 @media (min-width: 1024px) {
+  html:lang(en) .hero h1 {
+    font-size: 42px;
+  }
   .check ul {
     max-height: 42vh;
     overflow: auto;

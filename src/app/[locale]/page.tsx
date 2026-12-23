@@ -1,6 +1,6 @@
 import FoldedMapSvg, { FoldedMapLegend } from "@/components/FoldedMapSvg";
 import { Rules, Chips } from "@/components/MapChannel";
-import { getChannelFoldIndex, getDirectoryStats } from "@/lib/folded-map";
+import { getChannelFoldIndex, getDirectoryStats, getFeaturedChannel, getFoldLabel } from "@/lib/folded-map";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -59,10 +59,10 @@ export default async function DirectoryPage({ params }: Props) {
     index,
     verify: v,
   } = dict.foldedMap;
-  const ptt = channels.find((c) => c.slug === "ptt-ios");
-  const name = ptt ? pickLocalized(ptt.name, locale) : "";
-  const fold = ptt && getChannelFoldIndex(ptt.slug, channels);
-  const map = { channels, locale, highlightSlug: ptt?.slug ?? "" };
+  const featured = getFeaturedChannel(channels, locale);
+  const name = featured ? pickLocalized(featured.name, locale) : "";
+  const fold = featured && getChannelFoldIndex(featured.slug, channels);
+  const map = { channels, locale, highlightSlug: featured?.slug ?? "" };
   return (
     <main id="main">
       <script
@@ -88,18 +88,19 @@ export default async function DirectoryPage({ params }: Props) {
             <h1>
               {h.titleLine1}
               <br />
+              {locale === "en" && " "}
               {h.titleLine2Before}
               <span className="hl">{h.titleHighlight}</span>
               {h.titleLine2After}
             </h1>
             <p className="lead">{h.lead(stats.total)}</p>
             <div className="cta">
-              <a href="#map-canvas" className="btn orange">
-                {h.ctaOpenMap}
+              <a href="#dir" className="btn orange">
+                {h.ctaBrowseAll(stats.total)}
               </a>
-              {ptt && (
+              {featured && (
                 <a href="#zoom" className="btn ghost">
-                  {h.ctaInspectPtt}
+                  {h.ctaStartWith(name)}
                 </a>
               )}
             </div>
@@ -111,7 +112,7 @@ export default async function DirectoryPage({ params }: Props) {
                   h.proofRealLabel,
                   h.proofRealSub(stats.mixed, stats.builders),
                 ],
-                [stats.taiwan, h.proofTwLabel, h.proofTwSub],
+                [stats[h.proofRegionStat], h.proofRegionLabel, h.proofRegionSub],
               ].map(([n, label, sub]) => (
                 <div key={label}>
                   <b>{n}</b>
@@ -157,7 +158,7 @@ export default async function DirectoryPage({ params }: Props) {
           </div>
         </div>
       </section>
-      {ptt && (
+      {featured && (
         <section id="zoom" className="blk zoom">
           <div className="wrap">
             <SectionHead {...z} heading={z.heading(name)} />
@@ -166,26 +167,20 @@ export default async function DirectoryPage({ params }: Props) {
                 <FoldedMapSvg {...map} variant="mini" interactive={false} />
                 {fold && (
                   <p className="note">
-                    {z.mapNote(
-                      dict.foldedMap.detail.crumbFold(
-                        fold,
-                        dict.enums.localeRegion[ptt.localeRegion].label,
-                      ),
-                      name,
-                    )}
+                    {z.mapNote(getFoldLabel(fold, locale), name)}
                   </p>
                 )}
               </div>
               <article className="place">
                 <div className="ph">
                   <h3>{name}</h3>
-                  <Chips channel={ptt} locale={locale} />
+                  <Chips channel={featured} locale={locale} />
                 </div>
-                <p className="sum">{pickLocalized(ptt.summary, locale)}</p>
-                <Rules channel={ptt} locale={locale} />
+                <p className="sum">{pickLocalized(featured.summary, locale)}</p>
+                <Rules channel={featured} locale={locale} />
                 <div className="pf">
-                  <span>{z.verifiedMeta(ptt.lastVerifiedAt)}</span>
-                  <Link href={`/${locale}/channels/${ptt.slug}`} className="btn">
+                  <span>{z.verifiedMeta(featured.lastVerifiedAt)}</span>
+                  <Link href={`/${locale}/channels/${featured.slug}`} className="btn">
                     {z.ctaFullRules}
                   </Link>
                 </div>

@@ -2,10 +2,12 @@ import { useId } from "react";
 import { getDictionary, pickLocalized, type Locale } from "@/lib/i18n";
 import type { Channel } from "@/lib/schema";
 import {
+  getFoldLabel,
   getMapFolds,
   getMapShortName,
   hasRealCaseStudy,
   type DirectoryStats,
+  type FoldIndex,
 } from "@/lib/folded-map";
 
 type Props = {
@@ -203,11 +205,7 @@ function MapView({
               style={{ fontSize: stacked ? 24 : locale === "en" ? 12 : 15 }}
               textAnchor="middle"
             >
-              {hero.foldCaption(
-                i + 1,
-                enums.localeRegion[i ? "global-en" : "zh-TW"].label,
-                folds[i].length,
-              )}
+              {getFoldLabel((i + 1) as FoldIndex, locale, folds[i].length)}
             </text>
           </g>
         );

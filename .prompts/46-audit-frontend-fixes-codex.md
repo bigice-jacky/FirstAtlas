@@ -1,0 +1,6 @@
+In /workspace/first-users-directory, fix two review findings on the uncommitted stage-2 frontend changes. LOCAL ONLY: do not commit, deploy or push.
+
+1. EN home h1 layout regression: stage 1 appended a trailing space to titleLine1 ("Where on the map ") so DOM text isn't "mapare". At 1440px the hero column is just wide enough for "Where on the map", and the extra space pushes "map" onto its own line, rendering "Where on the / map / are your / first users?". Restore the original two-line look ("Where on the map" / "are your first users?") while keeping a space in the DOM text/accessible text between the lines. Suggested approach: revert titleLine1 to "Where on the map" and render {" "} after the <br /> in src/app/[locale]/page.tsx (a leading space at the start of a line is collapsed visually but kept in textContent). Verify by screenshot at 1440 and by h1 textContent. zh-Hant must be unchanged.
+2. Nit: in DirectoryClient, a facet value listed only because the URL selected it (e.g. ?platform=x) disappears when unticked, dropping keyboard focus to <body>. Keep values that were selected at mount (or otherwise touched) in the list so focus is preserved. Keep the "hide options with no data" behavior.
+
+Run typecheck, lint, unit tests, build. Do not commit. Summarize briefly.

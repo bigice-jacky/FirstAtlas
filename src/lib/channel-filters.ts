@@ -243,16 +243,18 @@ function channelFacetValues(channel: Channel, key: ListKey): readonly string[] {
 /**
  * Filter option values that match at least one channel, per facet, in canonical enum order.
  * Use it to hide options that would always return 0 results (e.g. X, Discord, `both`).
- * Values already in `selected` (e.g. from a shared URL) stay listed so they can be unticked.
+ * Include current and remembered selections so unticking a URL-only value preserves focus.
  */
 export function getAvailableFacetValues(
   channels: readonly Channel[],
-  selected?: Partial<ChannelFilterParams>,
+  ...selections: Partial<ChannelFilterParams>[]
 ): AvailableFacetValues {
   const out = {} as Record<ListKey, string[]>;
   for (const key of LIST_KEYS) {
     const present = new Set<string>(channels.flatMap((c) => channelFacetValues(c, key)));
-    for (const v of selected?.[key] ?? []) present.add(v);
+    for (const selected of selections) {
+      for (const v of selected[key] ?? []) present.add(v);
+    }
     out[key] = (LIST_FIELDS[key].values as readonly string[]).filter((v) => present.has(v));
   }
   return out as AvailableFacetValues;

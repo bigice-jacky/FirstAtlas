@@ -530,7 +530,7 @@ const foldedMapEn: FoldedMapCopy = {
     eyebrow: (total, latestDate) =>
       latestDate ? `Folded map · ${total} channels · Verified ${latestDate}` : `Folded map · ${total} channels`,
     // Trailing space keeps "map are" separated in DOM text / screen readers across the <br />.
-    titleLine1: "Where on the map ",
+    titleLine1: "Where on the map",
     titleLine2Before: "are your ",
     titleHighlight: "first users",
     titleLine2After: "?",

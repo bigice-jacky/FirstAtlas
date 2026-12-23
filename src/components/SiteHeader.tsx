@@ -1,5 +1,6 @@
 "use client";
 
+import { localeCookieString } from "@/lib/locale-redirect";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState, useRef } from "react";
@@ -27,6 +28,9 @@ function LanguageLinks({
           <Link
             lang={lang}
             hrefLang={lang}
+            onClick={() => {
+              document.cookie = localeCookieString(lang);
+            }}
             aria-current={lang === locale ? "page" : undefined}
             className="opacity-70 aria-[current]:opacity-100 hover:underline"
             href={

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Box,
@@ -14,8 +14,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  countAdvancedFilters,
   emptyFilterParams,
   filterChannels,
+  getAvailableFacetValues,
   hasActiveFilters,
   MAX_QUERY_LENGTH,
   parseFilterParams,
@@ -23,23 +25,16 @@ import {
   type ChannelFilterParams,
 } from "@/lib/channel-filters";
 import { getDictionary, type Locale } from "@/lib/i18n";
-import {
-  PRODUCT_TYPES,
-  LOCALE_REGIONS,
-  PRICING_TYPES,
-  PROMO_FRIENDLINESS,
-  PLATFORMS,
-  type Channel,
-} from "@/lib/schema";
+import type { Channel } from "@/lib/schema";
 import { IndexCard } from "./MapChannel";
 import { getDirectoryStats } from "@/lib/folded-map";
 
 const facets = [
-  ["productType", PRODUCT_TYPES, Box],
-  ["localeRegion", LOCALE_REGIONS, Globe],
-  ["pricing", PRICING_TYPES, Coins],
-  ["promoFriendliness", PROMO_FRIENDLINESS, Megaphone],
-  ["platform", PLATFORMS, Monitor],
+  ["productType", Box],
+  ["localeRegion", Globe],
+  ["pricing", Coins],
+  ["promoFriendliness", Megaphone],
+  ["platform", Monitor],
 ] as const;
 export function DirectoryGrid({
   channels,
@@ -87,6 +82,8 @@ export default function DirectoryClient({
   const [filters, setFilters] = useState(() =>
     parseFilterParams(new URLSearchParams(search)),
   );
+  // Keep URL-only checkboxes mounted after unticking so they retain keyboard focus.
+  const [urlSelections, setUrlSelections] = useState<Partial<ChannelFilterParams>>(filters);
   const lastWritten = useRef(search);
   const timer = useRef<number | undefined>(undefined);
 
@@ -97,7 +94,9 @@ export default function DirectoryClient({
       return;
     window.clearTimeout(timer.current);
     lastWritten.current = search;
-    setFilters(parseFilterParams(new URLSearchParams(search)));
+    const next = parseFilterParams(new URLSearchParams(search));
+    setUrlSelections((previous) => getAvailableFacetValues([], previous, next));
+    setFilters(next);
   }, [search]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -135,7 +134,11 @@ export default function DirectoryClient({
   }
   const t = getDictionary(locale);
   const advanced = t.filters.advanced;
-  const count = facets.reduce((sum, [key]) => sum + filters[key].length, 0);
+  const count = countAdvancedFilters(filters);
+  const available = useMemo(
+    () => getAvailableFacetValues(channels, urlSelections, filters),
+    [channels, urlSelections, filters],
+  );
   const stats = getDirectoryStats(channels);
   const index = t.foldedMap.index;
   const active = hasActiveFilters(filters);
@@ -244,14 +247,14 @@ export default function DirectoryClient({
           <button className="btn mb-4" onClick={reset}>
             {t.filters.clearAll}
           </button>
-          {facets.map(([key, values, Icon]) => (
+          {facets.filter(([key]) => available[key].length > 0).map(([key, Icon]) => (
             <fieldset key={key} className="mb-4 last:mb-0">
               <legend className="mb-2 flex items-center gap-2 text-sm font-semibold">
                 <Icon size={16} />
                 {t.filters[key]}
               </legend>
               <div className="flex flex-wrap gap-1.5">
-                {values.map((value) => (
+                {available[key].map((value) => (
                   <label
                     key={value}
                     className="flex cursor-pointer items-center gap-2 bg-stone-100 px-2 py-1.5 text-sm has-checked:bg-zinc-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-zinc-900 has-focus-visible:ring-offset-2"

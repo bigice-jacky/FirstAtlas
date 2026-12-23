@@ -2,6 +2,7 @@ import FoldedMapSvg from "@/components/FoldedMapSvg";
 import { Rules, Chips, IndexCard } from "@/components/MapChannel";
 import {
   getChannelFoldIndex,
+  getFoldLabel,
   getSameFoldNeighbors,
   hasRealCaseStudy,
 } from "@/lib/folded-map";
@@ -130,8 +131,8 @@ export default async function ChannelPage({ params }: Props) {
         <div className="wrap">
           <div>
             <div className="crumb">
-              <Link href={back}>{t.crumbRoot}</Link> ／{" "}
-              {t.crumbFold(fold, e.localeRegion[channel.localeRegion].label)} ／{" "}
+              <Link href={back}>{t.crumbRoot}</Link>{" "}{t.crumbSeparator}{" "}
+              {getFoldLabel(fold, locale)}{" "}{t.crumbSeparator}{" "}
               {name}
             </div>
             <h1>{name}</h1>
