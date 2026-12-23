@@ -1,0 +1,67 @@
+{
+  "slug": "ithome-ithome-helper",
+  "name": {
+    "zhHant": "iT 邦幫忙（含 iThome 鐵人賽）",
+    "en": "iThome iT Help (incl. iThome Ironman contest)"
+  },
+  "url": "https://ithelp.ithome.com.tw/",
+  "platform": "media",
+  "audienceType": "builders",
+  "productTypes": [
+    "devtool",
+    "ai-tool",
+    "saas"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "台灣 IT 技術文章與問答平台，每年舉辦連續 30 天寫作的「鐵人賽」，2026 年設有 SideProject30 等主題，適合用技術文章分享作品開發過程。",
+    "en": "A Taiwanese IT article and Q&A platform that runs the annual 30-day 'Ironman' writing contest, with 2026 themes including SideProject30; good for sharing your build process through technical articles."
+  },
+  "targetAudience": {
+    "zhHant": "台灣工程師與技術人員（同業為主）。",
+    "en": "Taiwanese engineers and technical staff (mostly peers)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "未找到明確針對產品宣傳的公開規範",
+      "平台以技術文章與問答為主。建議以教學、開發紀錄形式撰寫，若文章介紹自己的服務，最好明確揭露（站上可見作者在文章開頭揭露自己經營該服務的例子）。"
+    ],
+    "en": [
+      "No explicit public rule on product promotion was found",
+      "the platform focuses on technical articles and Q&A. Write as tutorials or build logs, and clearly disclose if an article introduces your own service (authors on the site can be seen disclosing this at the start of articles)."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用系列文章記錄開發過程、技術選型與踩坑，文末附作品連結",
+        "避免純廣告文。"
+      ],
+      "en": [
+        "Write a series documenting the build process, tech choices and pitfalls, with a project link at the end",
+        "avoid pure ads."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "ithome-ithome-helper",
+    "media",
+    "devtool",
+    "ai-tool",
+    "saas",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

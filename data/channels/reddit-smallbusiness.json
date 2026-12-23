@@ -1,0 +1,73 @@
+{
+  "slug": "reddit-smallbusiness",
+  "name": {
+    "zhHant": "Reddit r/smallbusiness",
+    "en": "Reddit r/smallbusiness"
+  },
+  "url": "https://www.reddit.com/r/smallbusiness/",
+  "platform": "reddit",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "b2b",
+    "saas"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "strict",
+  "summary": {
+    "zhHant": "約 258 萬成員，小型企業主問答社群；若你的產品是給小商家用的，這裡有大量真實終端用戶。",
+    "en": "About 2.6M members; a Q&A community of small business owners — a large pool of real end users if your product serves small businesses."
+  },
+  "targetAudience": {
+    "zhHant": "正在經營或準備開店的小企業主（真實終端用戶）。",
+    "en": "Small business owners running or starting a business (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版規（2026-12 查閱）：只接受關於小型企業的提問",
+      "禁止商業宣傳貼文，宣傳只能在每週的 Promote-your-business 串",
+      "只有在相關回覆中才能提及自己的事業",
+      "禁止連結、產品推薦、部落格內容",
+      "自 2026 年 6 月起，直接或間接具宣傳性質的產品提及會被移除",
+      "禁止市場調查／痛點挖掘貼文。"
+    ],
+    "en": [
+      "Rules (checked Dec 2026): only questions about small business are allowed",
+      "no business promotion posts — promote only in the weekly Promote-your-business thread",
+      "you may mention your business in a relevant reply",
+      "no links, product recommendations or blog content",
+      "since June 2026 product mentions that are directly or indirectly promotional are removed",
+      "no market-research / pain-point posts."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "把它當作用戶研究與建立信任的地方：回答別人的問題、提供具體建議",
+        "要宣傳就只放在每週宣傳串，並誠實表明身分。"
+      ],
+      "en": [
+        "Use it for customer research and trust-building: answer questions and give concrete advice",
+        "if you promote, do it only in the weekly promo thread and be transparent about who you are."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-smallbusiness",
+    "reddit",
+    "b2b",
+    "saas",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

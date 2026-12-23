@@ -1,0 +1,73 @@
+{
+  "slug": "betalist",
+  "name": {
+    "zhHant": "BetaList",
+    "en": "BetaList"
+  },
+  "url": "https://betalist.com/",
+  "platform": "directory",
+  "audienceType": "mixed",
+  "productTypes": [
+    "saas",
+    "ai-tool",
+    "consumer",
+    "mobile-app",
+    "b2b"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "paid",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "專注早期新創與 beta 產品的發表平台，讀者多為早期採用者，適合收集第一批候名單。",
+    "en": "A launch platform focused on early-stage startups and beta products, read by early adopters; useful for collecting a first waitlist."
+  },
+  "targetAudience": {
+    "zhHant": "喜歡搶先試用新產品的早期採用者、創辦人與投資人。",
+    "en": "Early adopters who like trying new products first, plus founders and investors."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 FAQ（2026-12 查閱）：所有投稿都要付費，已無免費投稿選項，方案與價格在投稿表單最後顯示",
+      "未入選會自動全額退款。必須使用自有網域，不接受 vercel.app 等免費子網域或直接連到 App Store 的連結",
+      "已被大量報導的知名產品不適合。"
+    ],
+    "en": [
+      "Official FAQ (checked Dec 2026): all submissions are paid and there is no free option",
+      "plans and prices are shown at the end of the submission form",
+      "rejected startups get an automatic full refund. Your startup must use its own domain — free hosting subdomains like vercel.app or direct app-store links are not accepted",
+      "products already widely known are not a fit."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "這是付費審核制，重點是通過審核：準備清楚的價值主張、像樣的 landing page 與可直接註冊的入口",
+        "若產品還在 vercel.app 子網域，先綁自有網域再投稿。"
+      ],
+      "en": [
+        "It's a paid, reviewed listing, so focus on passing review: clear value proposition, a decent landing page and a working sign-up. If you're still on a vercel.app subdomain, attach your own domain before submitting."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的近期真實案例。一般用法是付費投稿後，若通過審核會獲得永久刊登頁與 do-follow 反向連結，較快的方案保證出現在電子報。",
+        "en": "No verifiable recent case study found. Typical use: submit with payment; if accepted you get a permanent listing and a do-follow backlink, and faster plans guarantee newsletter inclusion."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "betalist",
+    "directory",
+    "saas",
+    "ai-tool",
+    "consumer",
+    "mobile-app",
+    "b2b",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

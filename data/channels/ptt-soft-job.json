@@ -1,0 +1,68 @@
+{
+  "slug": "ptt-soft-job",
+  "name": {
+    "zhHant": "PTT Soft_Job 板",
+    "en": "PTT Soft_Job board"
+  },
+  "url": "https://www.ptt.cc/bbs/Soft_Job/index.html",
+  "platform": "forum",
+  "audienceType": "builders",
+  "productTypes": [
+    "devtool",
+    "saas",
+    "ai-tool"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "strict",
+  "summary": {
+    "zhHant": "PTT 軟體工作板，以軟體業職涯、徵才與技術討論為主，偶有開發者分享自製工具。",
+    "en": "PTT's software-jobs board, focused on software careers, hiring and tech discussion; developers occasionally share self-made tools."
+  },
+  "targetAudience": {
+    "zhHant": "台灣軟體工程師與資訊從業人員（同業為主；若做開發者工具則是潛在用戶）。",
+    "en": "Taiwanese software engineers and IT workers (mostly peers; potential users if you build developer tools)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "板規（2026-12 查閱）：活動與分享文規定，免費／付費軟體與網站分享應在板主每月 1 號發表的兩篇 [情報] 分享文底下推文（勿超過五行）",
+      "禁止無關軟體業的文章。近期未在板面看到這兩篇每月分享文，發文前請先確認現況。"
+    ],
+    "en": [
+      "Board rules (checked Dec 2026): for events and sharing, free/paid software and website recommendations should be posted as replies (max five lines) under the two monthly info-sharing threads posted by moderators on the 1st",
+      "posts unrelated to the software industry are banned. The monthly sharing threads were not visible recently, so check the current situation before posting."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "以 [心得] 分享開發過程與技術內容為主，而非廣告",
+        "若要分享作品，先確認是否有指定分享串或先詢問板主。"
+      ],
+      "en": [
+        "Share as an experience/retrospective post focused on the development process and technical content rather than an ad",
+        "to share a product, check for a designated sharing thread or ask the moderators first."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "2026 年 6 月有開發者以 [心得] 分享自製的開源工具「用 AI 查 104 職缺的 local MCP」，附 GitHub 連結與安裝說明（未揭露成效數字）。",
+        "en": "In June 2026 a developer posted an experience/retrospective post sharing their open-source 'local MCP to search 104 jobs with AI', with a GitHub link and installation notes (no results figures disclosed)."
+      },
+      "sourceUrl": "https://www.ptt.cc/bbs/Soft_Job/M.1782055069.A.4AA.html",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "ptt-soft-job",
+    "forum",
+    "devtool",
+    "saas",
+    "ai-tool",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

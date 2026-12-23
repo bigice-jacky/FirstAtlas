@@ -1,0 +1,68 @@
+{
+  "slug": "devhunt",
+  "name": {
+    "zhHant": "DevHunt",
+    "en": "DevHunt"
+  },
+  "url": "https://devhunt.org/",
+  "platform": "directory",
+  "audienceType": "builders",
+  "productTypes": [
+    "devtool",
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "專為開發者工具設計的每週發表平台，開源，投票者是開發者。",
+    "en": "A weekly launch platform dedicated to developer tools; open source, with developers as voters."
+  },
+  "targetAudience": {
+    "zhHant": "開發者（本身就是開發者工具的目標用戶，但同時也多為同業）。",
+    "en": "Developers (who are the target users of dev tools, though many are also fellow builders)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 FAQ（2026-12 查閱）：刊登工具免費，每個工具有永久頁面但連結為 nofollow",
+      "正式發表需 49 美元一次付清，可自選發表週、進入電子報且連結變 dofollow",
+      "另有每週 5 個付費加強曝光位置。只接受開發者工具，非開發者工具、NSFW 等不接受。"
+    ],
+    "en": [
+      "Official FAQ (checked Dec 2026): listing a tool is free with a permanent page but a nofollow link",
+      "launching costs $49 once, lets you pick the week, includes the newsletter and makes the link dofollow",
+      "there are also 5 paid weekly super-boost spots. Only developer tools are accepted",
+      "non-dev tools and NSFW are not."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "只適合開發者工具",
+        "先免費刊登取得頁面，再評估是否付費發表。"
+      ],
+      "en": [
+        "Only suitable for developer tools",
+        "list for free first, then decide whether a paid launch is worth it."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "devhunt",
+    "directory",
+    "devtool",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

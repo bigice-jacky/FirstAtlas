@@ -1,0 +1,73 @@
+{
+  "slug": "uneed",
+  "name": {
+    "zhHant": "Uneed",
+    "en": "Uneed"
+  },
+  "url": "https://www.uneed.best/",
+  "platform": "directory",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "mobile-app"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "freemium",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "每日產品發表平台，主打首頁曝光與高權重 do-follow 反向連結。",
+    "en": "A daily product launch platform promoting homepage visibility and a high-authority do-follow backlink."
+  },
+  "targetAudience": {
+    "zhHant": "官方描述受眾以創辦人、獨立開發者、科技愛好者為主。",
+    "en": "Per the official site, the audience is mostly founders, indie hackers and tech enthusiasts."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 Pricing 頁（2026-12 查閱）：免費「Join the line」由平台排定發表日（至少 50 天後），upvote 分數需達 10 才能保留刊登、達 20 才有 do-follow 反向連結",
+      "Fast-track 19.99 美元（約 14 天內排檔）、Skip the line 39.99 美元（自選日期）",
+      "重新發表 15 美元。"
+    ],
+    "en": [
+      "Official Pricing page (checked Dec 2026): free 'Join the line' gets a launch date assigned at least 50 days out",
+      "an upvote score of 10 is needed to stay published and 20 for the do-follow backlink. Fast-track $19.99 (slot in about 14 days), Skip the line $39.99 (choose your date)",
+      "relaunch $15."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "免費排隊要等很久，建議提早投稿",
+        "發表當天主動回覆留言、爭取足夠 upvote 以保留 do-follow 連結。"
+      ],
+      "en": [
+        "The free queue is long, so submit early",
+        "on launch day reply to comments and aim for enough upvotes to keep the do-follow link."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "uneed",
+    "directory",
+    "saas",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "mobile-app",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

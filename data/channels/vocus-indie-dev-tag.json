@@ -1,0 +1,71 @@
+{
+  "slug": "vocus-indie-dev-tag",
+  "name": {
+    "zhHant": "方格子 vocus「#獨立開發」",
+    "en": "vocus 'indie dev' tag"
+  },
+  "url": "https://vocus.cc/tags/%E7%8D%A8%E7%AB%8B%E9%96%8B%E7%99%BC",
+  "platform": "media",
+  "audienceType": "mixed",
+  "productTypes": [
+    "mobile-app",
+    "saas",
+    "ai-tool",
+    "consumer",
+    "content-creator"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "台灣內容平台方格子上的「獨立開發」標籤頁，許多開發者在此撰寫自己做 App 的過程、上線與下架心得。",
+    "en": "The 'indie development' tag page on Taiwanese content platform vocus, where many developers write about building their apps, launching, and even sunsetting them."
+  },
+  "targetAudience": {
+    "zhHant": "對獨立開發、自我成長與工具有興趣的中文讀者，以及開發者同業。",
+    "en": "Chinese-language readers interested in indie development, self-improvement and tools, plus fellow developers."
+  },
+  "promoRules": {
+    "zhHant": [
+      "未查到針對產品宣傳的特定規範",
+      "以長篇文章形式分享，內容由作者自行發布。"
+    ],
+    "en": [
+      "No specific rule on product promotion was checked/found",
+      "content is published by authors as long-form articles."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用故事寫作：為什麼做、怎麼做、學到什麼，文末自然附上作品連結",
+        "搭配相關標籤增加曝光。"
+      ],
+      "en": [
+        "Write as a story: why you built it, how, and what you learned, with a natural product link at the end",
+        "add relevant tags for discovery."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "vocus-indie-dev-tag",
+    "media",
+    "mobile-app",
+    "saas",
+    "ai-tool",
+    "consumer",
+    "content-creator",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

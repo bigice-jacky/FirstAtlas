@@ -1,0 +1,76 @@
+{
+  "slug": "ptt-ios",
+  "name": {
+    "zhHant": "PTT iOS 板",
+    "en": "PTT iOS board"
+  },
+  "url": "https://www.ptt.cc/bbs/iOS/index.html",
+  "platform": "forum",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "mobile-app",
+    "consumer",
+    "ai-tool"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "台灣最大 BBS 的 iOS 討論板，常有開發者用 [iAPP] 介紹自己的 App，板友多為 iPhone 使用者。",
+    "en": "The iOS board on Taiwan's largest BBS; developers often introduce their apps with the [iAPP] tag, and readers are mostly iPhone users."
+  },
+  "targetAudience": {
+    "zhHant": "台灣 iPhone／iPad 使用者（真實終端用戶）。",
+    "en": "Taiwanese iPhone/iPad users (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "板規 v7.0（2026-12 查閱）：[iAPP] 用於 App 介紹、特價或限時免費情報",
+      "[廣宣] 商業廣告文宣只在「週一」開放，且須依指定分類發表一篇，非開放日發文會被退文並水桶 30 日",
+      "教學 App 或網站等文章也列入廣宣規範",
+      "推廣碼、招待碼等須到置底專區",
+      "禁止重複發表相似內容。"
+    ],
+    "en": [
+      "Board rules v7.0 (checked Dec 2026): [iAPP] is for app introductions, sales or limited-time freebies",
+      "commercial promotional posts in the promo category are allowed only on Mondays, one post in that category, and posting on other days gets the post returned plus a 30-day ban",
+      "tutorial apps/sites are also covered by the promo rule",
+      "referral/invite codes go in the sticky thread",
+      "duplicate similar posts are banned."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "以 [iAPP] 介紹 App 功能與使用情境，可附截圖並邀請回饋",
+        "若屬商業廣宣性質，只在週一發",
+        "有時開發者會提供限時免費或兌換碼吸引試用（需留意不要變成抽獎式要求）。"
+      ],
+      "en": [
+        "Use [iAPP] to describe features and use cases, add screenshots and invite feedback",
+        "if it's commercial promotion, post only on Monday",
+        "some developers offer limited-time free access or redeem codes to attract testers."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "2026 年 12 月板上可見開發者以 [iAPP] 發文「再邀板友試用：月蝕、一點一點、保咕」，介紹自家三款 App 更新並提供買斷兌換碼邀請試用，屬常見的開發者自我介紹形式（未揭露成效數字）。",
+        "en": "In Dec 2026 a developer posted '[iAPP] Inviting board members to try again: Yueshi, Yidian Yidian, Baogu', introducing updates to three of their apps and offering redeem codes — a common developer self-introduction format (no results figures disclosed)."
+      },
+      "sourceUrl": "https://www.ptt.cc/bbs/iOS/M.1797671219.A.848.html",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "ptt-ios",
+    "forum",
+    "mobile-app",
+    "consumer",
+    "ai-tool",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

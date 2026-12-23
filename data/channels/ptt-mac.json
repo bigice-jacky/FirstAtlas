@@ -1,0 +1,70 @@
+{
+  "slug": "ptt-mac",
+  "name": {
+    "zhHant": "PTT MAC 板",
+    "en": "PTT MAC board"
+  },
+  "url": "https://www.ptt.cc/bbs/Mac/index.html",
+  "platform": "forum",
+  "audienceType": "real-customers",
+  "productTypes": [
+    "consumer",
+    "devtool",
+    "ai-tool"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "PTT 的 Mac 討論板，開發者會以 [軟體] 分享自製或更新的 macOS 軟體。",
+    "en": "PTT's Mac board, where developers share self-made or updated macOS software as software posts."
+  },
+  "targetAudience": {
+    "zhHant": "台灣 Mac 使用者（真實終端用戶）。",
+    "en": "Taiwanese Mac users (real end users)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "板規（2026-12 查閱）：禁止常態性廣告文（關聯性小、發文密度高）",
+      "買賣等商業資訊只能在板主發表的 [商業] 佈告欄推文中提供",
+      "禁止盜版相關討論。"
+    ],
+    "en": [
+      "Board rules (checked Dec 2026): no habitual advertising posts (low relevance, high frequency)",
+      "buying/selling info may only be posted as replies in the moderator-run commercial bulletin",
+      "no piracy discussion."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "以 [軟體] 發文，詳細介紹功能、更新內容與系統需求，附官方下載或 GitHub 連結，並請大家回饋",
+        "不要頻繁重複發文。"
+      ],
+      "en": [
+        "Post as a software post with detailed features, changelog and system requirements, link to the official download or GitHub, and ask for feedback",
+        "don't repost frequently."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "2026 年 12 月開發者以 [軟體] 發文介紹自製的 macOS 嘸蝦米輸入法 Yabomish 0.5 更新，附 GitHub 下載連結並歡迎意見回饋（未揭露成效數字）。",
+        "en": "In Dec 2026 a developer posted a software post about the 0.5 update of their self-made macOS Boshiamy input method Yabomish, with a GitHub download link and a request for feedback (no results figures disclosed)."
+      },
+      "sourceUrl": "https://www.ptt.cc/bbs/MAC/M.1797564823.A.E43.html",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "ptt-mac",
+    "forum",
+    "consumer",
+    "devtool",
+    "ai-tool",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

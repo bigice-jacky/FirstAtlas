@@ -1,0 +1,71 @@
+{
+  "slug": "threads-zh-indie-dev",
+  "name": {
+    "zhHant": "Threads（台灣獨立開發話題）",
+    "en": "Threads (Taiwan indie developer topics)"
+  },
+  "url": "https://www.threads.com/",
+  "platform": "threads",
+  "audienceType": "mixed",
+  "productTypes": [
+    "mobile-app",
+    "saas",
+    "ai-tool",
+    "consumer",
+    "content-creator"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "Meta 的 Threads 在台灣使用普遍，許多台灣獨立開發者在上面分享 side project 進度與上線心得，可用話題標籤（如「獨立開發」）找到相關討論。",
+    "en": "Meta's Threads is widely used in Taiwan; many Taiwanese indie developers share side-project progress and launch notes there, and topic tags (e.g. the Chinese tag for 'indie dev') surface related discussions."
+  },
+  "targetAudience": {
+    "zhHant": "台灣一般使用者與開發者混合，觸及取決於帳號經營與內容。",
+    "en": "Mix of Taiwanese general users and developers; reach depends on your account and content."
+  },
+  "promoRules": {
+    "zhHant": [
+      "Threads 適用 Instagram 使用條款與 Meta 社群守則，沒有像論壇那樣的「禁止自介」版規",
+      "但垃圾訊息、重複洗版仍可能被限制觸及。"
+    ],
+    "en": [
+      "Threads is governed by the Instagram Terms of Use and Meta Community Standards",
+      "there are no forum-style 'no self-promo' board rules, but spam and repetitive posting can still limit reach."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用 build in public 方式持續分享開發過程、數據與幕後故事，搭配截圖或短影片",
+        "主動回覆留言與參與他人討論，比單篇宣傳文更容易被看見。"
+      ],
+      "en": [
+        "Share your build process, numbers and behind-the-scenes story continuously (build in public), with screenshots or short videos",
+        "reply to comments and join others' discussions rather than posting one-off promos."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "threads-zh-indie-dev",
+    "threads",
+    "mobile-app",
+    "saas",
+    "ai-tool",
+    "consumer",
+    "content-creator",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

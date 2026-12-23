@@ -1,0 +1,70 @@
+{
+  "slug": "indie-hackers",
+  "name": {
+    "zhHant": "Indie Hackers",
+    "en": "Indie Hackers"
+  },
+  "url": "https://www.indiehackers.com/",
+  "platform": "community",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "ai-tool",
+    "devtool",
+    "b2b",
+    "content-creator"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "medium",
+  "summary": {
+    "zhHant": "獨立開發者與一人創業者交流社群，可分享產品、收入與成長歷程，並建立產品頁。",
+    "en": "A community for indie developers and solo founders to share products, revenue and growth journeys, and to create product pages."
+  },
+  "targetAudience": {
+    "zhHant": "獨立開發者、創辦人（同業為主）。",
+    "en": "Indie hackers and founders (mostly fellow builders)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "沒有找到獨立的公開版規頁面（/guidelines 回傳 404）。社群以經驗分享與討論為主，單純丟連結的宣傳通常效果差，建議以「我如何做／學到什麼」的故事形式分享。"
+    ],
+    "en": [
+      "No standalone public rules page was found (/guidelines returns 404). The community centers on experience sharing and discussion",
+      "bare link drops tend to perform poorly, so share as a 'how I did it / what I learned' story."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用里程碑、數據與失敗經驗包裝產品介紹，主動回覆留言",
+        "把 IH 當作找回饋與同業交流，而非直接找終端客戶。"
+      ],
+      "en": [
+        "Frame your product inside milestones, numbers and lessons learned, and reply to comments",
+        "treat IH as a place for feedback and peer exchange rather than direct end customers."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證、且明確指出從 IH 取得第一批用戶的案例。",
+        "en": "No verifiable case study explicitly crediting IH for first users was found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "indie-hackers",
+    "community",
+    "saas",
+    "ai-tool",
+    "devtool",
+    "b2b",
+    "content-creator",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

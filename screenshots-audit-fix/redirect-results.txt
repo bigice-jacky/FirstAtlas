@@ -1,0 +1,325 @@
+FirstAtlas — root "/" locale redirect evidence (audit-fix stage 3)
+Date: 2026-12-23. Server: production build, `next start -H 127.0.0.1 -p 3790` (local only).
+Rule: cookie fa_locale (zh-Hant|en) → Accept-Language (first zh*/en* by q) → cf-ipcountry / x-vercel-ip-country TW/HK/MO → en.
+All 13 "/" requests: 307, "Vary: Accept-Language, Cookie", "Cache-Control: private, no-store" (raw headers below).
+All locale paths: 200, no Location, regardless of Accept-Language / cookie / country.
+
+SUMMARY TABLE
+case                                                       | path                     | status | Location
+-----------------------------------------------------------+--------------------------+--------+---------------------------------
+AL zh-TW,zh;q=0.9                                          | /                        | 307 | http://localhost:3790/zh-Hant
+AL en-US,en;q=0.9                                          | /                        | 307 | http://localhost:3790/en
+AL ja-JP (no country)                                      | /                        | 307 | http://localhost:3790/en
+AL en + cf-ipcountry TW                                    | /                        | 307 | http://localhost:3790/en
+AL zh-TW + cookie fa_locale=en                             | /                        | 307 | http://localhost:3790/en
+AL en + cookie fa_locale=zh-Hant                           | /                        | 307 | http://localhost:3790/zh-Hant
+AL en;q=0.9, zh-TW;q=0.8                                   | /                        | 307 | http://localhost:3790/en
+AL ja-JP + cf-ipcountry HK                                 | /                        | 307 | http://localhost:3790/zh-Hant
+AL ja-JP + x-vercel-ip-country MO                          | /                        | 307 | http://localhost:3790/zh-Hant
+no Accept-Language                                         | /                        | 307 | http://localhost:3790/en
+no Accept-Language + cf-ipcountry TW                       | /                        | 307 | http://localhost:3790/zh-Hant
+invalid cookie fa_locale=fr + AL zh-TW                     | /                        | 307 | http://localhost:3790/zh-Hant
+query kept: /?audience=builders + AL zh-TW                 | /?audience=builders      | 307 | http://localhost:3790/zh-Hant?audience=builders
+AL en                                                      | /zh-Hant                 | 200 | -
+AL zh-TW                                                   | /zh-Hant                 | 200 | -
+AL zh-TW + cookie fa_locale=en + cf-ipcountry TW           | /zh-Hant                 | 200 | -
+AL en                                                      | /en                      | 200 | -
+AL zh-TW                                                   | /en                      | 200 | -
+AL zh-TW + cookie fa_locale=en + cf-ipcountry TW           | /en                      | 200 | -
+AL en                                                      | /zh-Hant/channels/ptt-ios | 200 | -
+AL zh-TW                                                   | /zh-Hant/channels/ptt-ios | 200 | -
+AL zh-TW + cookie fa_locale=en + cf-ipcountry TW           | /zh-Hant/channels/ptt-ios | 200 | -
+AL en                                                      | /en/channels/ptt-ios     | 200 | -
+AL zh-TW                                                   | /en/channels/ptt-ios     | 200 | -
+AL zh-TW + cookie fa_locale=en + cf-ipcountry TW           | /en/channels/ptt-ios     | 200 | -
+
+NOTE ON THE LOCATION HOST: under `next start`, Next 15.5 builds request.nextUrl from its own listen address,
+so Location is absolute with host "localhost:3790" even for requests to 127.0.0.1 or with another Host header:
+  curl -H 'Host: firstatlas.example' -H 'Accept-Language: en' http://127.0.0.1:3790/  →  location: http://localhost:3790/en
+A relative Location was tried and rejected: Next's middleware adapter throws "TypeError: Invalid URL" (500) for a
+non-absolute Location, so that change was reverted. Path, query and headers are correct. On Vercel nextUrl
+carries the real host. Self-hosting behind a proxy would need a host-aware fix (open item, not changed here).
+
+X-DEFAULT HREFLANG (grep of HTML)
+$ curl -s http://127.0.0.1:3790/zh-Hant | grep -o '<link[^>]*hrefLang="x-default"[^>]*>'
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en"/>
+$ curl -s http://127.0.0.1:3790/en | grep -o '<link[^>]*hrefLang="x-default"[^>]*>'
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en"/>
+$ curl -s http://127.0.0.1:3790/zh-Hant/channels/ptt-ios | grep -o '<link[^>]*hrefLang="x-default"[^>]*>'
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en/channels/ptt-ios"/>
+$ curl -s http://127.0.0.1:3790/en/channels/reddit-macapps | grep -o '<link[^>]*hrefLang="x-default"[^>]*>'
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en/channels/reddit-macapps"/>
+
+RAW HEADERS (status, location, vary, cache-control)
+
+### AL zh-TW,zh;q=0.9
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW,zh;q=0.9'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL en-US,en;q=0.9
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en-US,en;q=0.9'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### AL ja-JP (no country)
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: ja-JP'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### AL en + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en' '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### AL zh-TW + cookie fa_locale=en
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=en'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### AL en + cookie fa_locale=zh-Hant
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en' '-H' 'Cookie: fa_locale=zh-Hant'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL en;q=0.9, zh-TW;q=0.8
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en;q=0.9, zh-TW;q=0.8'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### AL ja-JP + cf-ipcountry HK
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: ja-JP' '-H' 'cf-ipcountry: HK'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL ja-JP + x-vercel-ip-country MO
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: ja-JP' '-H' 'x-vercel-ip-country: MO'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### no Accept-Language
+$ curl -s -D - -o /dev/null ''  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/en
+vary: Accept-Language, Cookie
+
+### no Accept-Language + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### invalid cookie fa_locale=fr + AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=fr'  http://127.0.0.1:3790/
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant
+vary: Accept-Language, Cookie
+
+### query kept: /?audience=builders + AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW'  http://127.0.0.1:3790/?audience=builders
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3790/zh-Hant?audience=builders
+vary: Accept-Language, Cookie
+
+### AL en
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en'  http://127.0.0.1:3790/zh-Hant
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW'  http://127.0.0.1:3790/zh-Hant
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW + cookie fa_locale=en + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=en' '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/zh-Hant
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL en
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en'  http://127.0.0.1:3790/en
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW'  http://127.0.0.1:3790/en
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW + cookie fa_locale=en + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=en' '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/en
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL en
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en'  http://127.0.0.1:3790/zh-Hant/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW'  http://127.0.0.1:3790/zh-Hant/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW + cookie fa_locale=en + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=en' '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/zh-Hant/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL en
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: en'  http://127.0.0.1:3790/en/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW'  http://127.0.0.1:3790/en/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### AL zh-TW + cookie fa_locale=en + cf-ipcountry TW
+$ curl -s -D - -o /dev/null '-H' 'Accept-Language: zh-TW' '-H' 'Cookie: fa_locale=en' '-H' 'cf-ipcountry: TW'  http://127.0.0.1:3790/en/channels/ptt-ios
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+
+## Independent recheck (Tony)
+Independent recheck by Tony, 2026-12-23 10:53 Asia/Taipei, next start -p 3795
+
+### AL zh-TW,zh;q=0.9
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL en-US,en;q=0.9
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### AL ja-JP
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### AL en + cf-ipcountry TW
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### AL zh-TW + cookie fa_locale=en
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### AL en + cookie fa_locale=zh-Hant
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL en;q=0.9, zh-TW;q=0.8
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### AL en;q=0.5, zh-HK;q=0.8
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL ja-JP + cf-ipcountry HK
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### AL ja, zh;q=0 + cf-ipcountry TW
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/en
+vary: Accept-Language, Cookie
+
+### Host example.test, AL zh-TW
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: http://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### X-Forwarded-Host example.test, AL zh-TW
+HTTP/1.1 307 Temporary Redirect
+cache-control: private, no-store
+location: https://localhost:3795/zh-Hant
+vary: Accept-Language, Cookie
+
+### /zh-Hant AL en
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### /en AL zh-TW
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: s-maxage=31536000
+
+### /index AL zh-TW
+HTTP/1.1 404 Not Found
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+
+### x-default on /zh-Hant
+
+### x-default on /en
+
+### x-default on /en/channels/reddit-macapps
+### x-default on /zh-Hant
+<link rel="alternate" hrefLang="zh-Hant" href="https://firstatlas.example.com/zh-Hant"/>
+<link rel="alternate" hrefLang="en" href="https://firstatlas.example.com/en"/>
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en"/>
+### x-default on /en
+<link rel="alternate" hrefLang="zh-Hant" href="https://firstatlas.example.com/zh-Hant"/>
+<link rel="alternate" hrefLang="en" href="https://firstatlas.example.com/en"/>
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en"/>
+### x-default on /en/channels/reddit-macapps
+<link rel="alternate" hrefLang="zh-Hant" href="https://firstatlas.example.com/zh-Hant/channels/reddit-macapps"/>
+<link rel="alternate" hrefLang="en" href="https://firstatlas.example.com/en/channels/reddit-macapps"/>
+<link rel="alternate" hrefLang="x-default" href="https://firstatlas.example.com/en/channels/reddit-macapps"/>

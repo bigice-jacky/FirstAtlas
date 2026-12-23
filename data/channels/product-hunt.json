@@ -1,0 +1,80 @@
+{
+  "slug": "product-hunt",
+  "name": {
+    "zhHant": "Product Hunt",
+    "en": "Product Hunt"
+  },
+  "url": "https://www.producthunt.com/",
+  "platform": "directory",
+  "audienceType": "mixed",
+  "productTypes": [
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "b2b"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "全球最大的新產品每日發表平台，每天依投票排出當日熱門產品，適合上線當天集中曝光。",
+    "en": "The largest daily launch platform for new products; launches are ranked by votes each day, good for a concentrated launch-day spike."
+  },
+  "targetAudience": {
+    "zhHant": "早期採用者、產品人、創辦人與其他 maker；以同業與科技愛好者為主，不一定是你的目標客群。",
+    "en": "Early adopters, product people, founders and fellow makers; skews toward peers and tech enthusiasts rather than your exact target customers."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 Launch Guide 說明：發表完全免費",
+      "必須用個人帳號（公司／品牌帳號不能發表或留言）",
+      "每天太平洋時間 00:01 上線",
+      "由編輯決定是否精選上首頁",
+      "禁止購買或刷票，違規可能被下架或停權。"
+    ],
+    "en": [
+      "Per the official Launch Guide: launching is free",
+      "you must use a personal account (company/brand accounts cannot launch or comment)",
+      "launches go live at 12:01 AM Pacific",
+      "featuring on the homepage is an editorial decision",
+      "buying or faking upvotes is banned and can get a launch removed or the account banned."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "不要請人『幫我投票』或找換票群組",
+        "改成邀請大家來試用、留言給回饋。準備好清楚的一句話介紹、截圖與 demo，並整天在留言區回覆問題。"
+      ],
+      "en": [
+        "Don't ask people to 'upvote me' or join vote-trading groups",
+        "invite people to try it and leave feedback instead. Prepare a clear one-line pitch, screenshots and a demo, and reply to comments throughout the day."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "GTM for One 整理 68 位創辦人自述的 PH 發表數據：典型一次約 690 位訪客、100 個註冊、3 位付費客戶；當日前五名表現更好，沒被看到的發表幾乎沒有成效。結論是『熱鬧一天，但不會自己帶來持續客源』。",
+        "en": "GTM for One reviewed 68 founders' own write-ups: a typical PH launch brought about 690 visitors, 100 sign-ups and 3 paying customers; top-five finishes did better, and launches nobody saw brought almost nothing. Conclusion: a good day, not an ongoing customer stream."
+      },
+      "sourceUrl": "https://www.gtmforone.com/blog/what-does-a-product-hunt-launch-bring",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "product-hunt",
+    "directory",
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "b2b",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

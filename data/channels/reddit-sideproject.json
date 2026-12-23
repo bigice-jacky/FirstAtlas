@@ -1,0 +1,71 @@
+{
+  "slug": "reddit-sideproject",
+  "name": {
+    "zhHant": "Reddit r/SideProject",
+    "en": "Reddit r/SideProject"
+  },
+  "url": "https://www.reddit.com/r/SideProject/",
+  "platform": "reddit",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "約 95 萬成員，專門分享 side project 並互相給回饋，是獨立開發者最常發作品的 Reddit 版之一。",
+    "en": "About 950K members; a place to share side projects and get constructive feedback, one of the most common Reddit launch spots for indie devs."
+  },
+  "targetAudience": {
+    "zhHant": "其他獨立開發者與 side project 愛好者（同業為主）。",
+    "en": "Fellow indie developers and side-project enthusiasts (mostly builders)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版面說明（2026-12 查閱）：歡迎分享作品並接受建設性回饋",
+      "分享專案或新創連結時，標題格式請用「[專案名稱] - [簡短描述]」。未列出其他公開規則。"
+    ],
+    "en": [
+      "Sidebar (checked Dec 2026): for sharing and receiving constructive feedback on side projects",
+      "when submitting a link to a project or startup, use the title format '[Project name] - [Short description]'. No other public rules listed."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "用故事開頭（為什麼做、遇到什麼問題），附截圖或 demo，並請大家給回饋而非只求下載",
+        "發文後留在留言區互動。"
+      ],
+      "en": [
+        "Open with a story (why you built it, what problem you hit), add screenshots or a demo, and ask for feedback rather than just downloads",
+        "stay in the comments to engage."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到仍可讀取的案例：搜尋到的相關心得文已被移除。",
+        "en": "No readable case study found: the related write-ups found via search have been removed."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-sideproject",
+    "reddit",
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+data/subscribers.local.json
+data/*.test.json
+.env
+.env.local
+.DS_Store
+*.log
+
+# Build artifacts
+tsconfig.tsbuildinfo
+next-env.d.ts

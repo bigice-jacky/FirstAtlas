@@ -1,0 +1,73 @@
+{
+  "slug": "reddit-saas",
+  "name": {
+    "zhHant": "Reddit r/SaaS",
+    "en": "Reddit r/SaaS"
+  },
+  "url": "https://www.reddit.com/r/SaaS/",
+  "platform": "reddit",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "b2b",
+    "ai-tool"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "strict",
+  "summary": {
+    "zhHant": "約 87 萬成員，討論 SaaS 經營、成長與營運的社群。",
+    "en": "About 870K members discussing SaaS building, growth and operations."
+  },
+  "targetAudience": {
+    "zhHant": "SaaS 創辦人與經營者（同業為主）。",
+    "en": "SaaS founders and operators (mostly builders)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "版規（2026-12 查閱）：允許偶爾宣傳，但每 60 天最多 1 次提及或 3 個連結，且須在文章開頭或結尾揭露自己與產品的關係",
+      "禁止直接銷售與主動推銷",
+      "禁止 AI 生成內容",
+      "產品驗證問卷需先經版主同意",
+      "不得使用短網址。"
+    ],
+    "en": [
+      "Rules (checked Dec 2026): promotion is allowed occasionally, but max 1 mention or 3 links every 60 days, and you must disclose affiliation at the beginning or end",
+      "no direct sales or unsolicited selling",
+      "no AI-generated text",
+      "product-validation surveys need mod approval",
+      "no URL shorteners."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "寫真正有內容的經驗分享（例如成長數據、失敗教訓），把產品當成案例而非主角",
+        "揭露身分，60 天內不要重複宣傳。"
+      ],
+      "en": [
+        "Write genuinely useful experience posts (growth numbers, lessons from failures) with your product as a case rather than the headline",
+        "disclose affiliation and don't promote again within 60 days."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。",
+        "en": "No verifiable case study found."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "reddit-saas",
+    "reddit",
+    "saas",
+    "b2b",
+    "ai-tool",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firstatlas.example.com/schemas/channel.schema.json",
+  "title": "Channel",
+  "description": "A distribution channel in the FirstAtlas directory. Mirrors ChannelSchema in src/lib/schema.ts (the Zod schema is the source of truth; it additionally rejects impossible calendar dates such as 2026-02-31).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug", "name", "url", "platform", "audienceType", "productTypes", "localeRegion", "pricing",
+    "promoFriendliness", "summary", "targetAudience", "promoRules", "antiRemovalTips", "caseStudies",
+    "tags", "lastVerifiedAt", "sampleData"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Lowercase kebab-case. Must equal the filename without .json."
+    },
+    "name": { "$ref": "#/$defs/localizedText" },
+    "url": { "$ref": "#/$defs/httpUrl" },
+    "platform": { "enum": ["reddit", "x", "threads", "fb-group", "discord", "directory", "newsletter", "forum", "community", "media", "social"] },
+    "audienceType": { "enum": ["real-customers", "builders", "mixed"] },
+    "productTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["saas", "mobile-app", "ai-tool", "b2b", "devtool", "consumer", "content-creator"] }
+    },
+    "localeRegion": { "enum": ["zh-TW", "global-en", "both"] },
+    "pricing": { "enum": ["free", "paid", "freemium"] },
+    "promoFriendliness": { "enum": ["high", "medium", "strict"] },
+    "summary": { "$ref": "#/$defs/localizedText" },
+    "targetAudience": { "$ref": "#/$defs/localizedText" },
+    "promoRules": { "$ref": "#/$defs/localizedList" },
+    "antiRemovalTips": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Free-form `guidance` bullets and/or structured `dos` / `donts`; at least one is required.",
+      "anyOf": [{ "required": ["guidance"] }, { "required": ["dos"] }, { "required": ["donts"] }],
+      "properties": {
+        "guidance": { "$ref": "#/$defs/localizedList" },
+        "dos": { "$ref": "#/$defs/localizedList" },
+        "donts": { "$ref": "#/$defs/localizedList" }
+      }
+    },
+    "caseStudies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/caseStudy" }
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "lastVerifiedAt": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "YYYY-MM-DD; must be a real calendar date."
+    },
+    "sampleData": { "type": "boolean" }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "httpUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "description": "Absolute http: or https: URL only."
+    },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zhHant", "en"],
+      "properties": {
+        "zhHant": { "$ref": "#/$defs/nonEmptyString" },
+        "en": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "localizedList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zhHant", "en"],
+      "properties": {
+        "zhHant": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } },
+        "en": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } }
+      }
+    },
+    "caseStudy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "summary": { "$ref": "#/$defs/localizedText" },
+        "takeaway": { "$ref": "#/$defs/localizedText" },
+        "sourceUrl": { "$ref": "#/$defs/httpUrl" },
+        "isExample": {
+          "type": "boolean",
+          "default": false,
+          "description": "true only for illustrative / fictional scenarios; real, sourced case studies use false."
+        }
+      }
+    }
+  }
+}

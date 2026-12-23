@@ -1,0 +1,13 @@
+# Frontend: FirstAtlas brand in header/footer + two UI polish fixes (do NOT commit, do NOT deploy)
+
+Repo: /workspace/first-users-directory (Next.js 15, Tailwind 4, bilingual zh-Hant/en). The backend rebrand is already committed (024f537): the dictionary now has `site.brand` ("FirstAtlas" in both locales) and `site.brandSubtitle` (zh-Hant "首批用戶通路圖鑑", en "Distribution Channels for Indie Developers").
+
+## Changes
+1. **Brand in UI**: `src/components/SiteHeader.tsx` and `src/components/SiteFooter.tsx` hard-code the logo text "First Users". Render `dict.site.brand` ("FirstAtlas") instead, and show the subtitle next to it where it fits nicely:
+   - Header: logo "FirstAtlas"; on zh-Hant also show "首批用戶通路圖鑑" as a smaller subtitle beside/under the logo if it fits without crowding on 390px mobile (EN subtitle is optional; prefer keeping the header compact). Make sure the accessible name of the home link is sensible.
+   - Footer: "FirstAtlas", optionally with the subtitle.
+   Check any other component for hard-coded old brand text.
+2. **Card summary clamp**: Earlier review noticed the EN "PTT EZsoft" card summary visually ends with "[..." because the CSS line clamp's ellipsis lands right after the opening bracket of the "[自製]" tag. Note: `src/components/ChannelCard.tsx` already renders the full summary with `line-clamp-3` and there is no JS truncation in the code today. Verify that (search src/ for slice/substring/truncate on summaries). Keep rendering the FULL summary text and use CSS line clamping, but make the clamp not cut awkwardly mid-tag: e.g. allow the summary to show fully when it is only slightly longer (consider `line-clamp-4` on cards, or a layout that gives summaries enough room), so the PTT EZsoft EN card no longer shows "[...". Do not truncate strings in JS. Keep the card grid visually even. After building, render /en in a browser (Playwright is installed; see scripts/screenshots.ts / tests/support/chrome.ts for the Chromium path) filtered to Taiwan channels and take a screenshot to confirm visually; save it to /tmp/ezsoft-check.png (not in the repo).
+3. **Hide "Clear all filters" when inactive**: in `src/components/DirectoryClient.tsx`, the "清除全部篩選" / "Clear all filters" button (next to the results count) is always rendered. Only render it when `hasActiveFilters(filters)` is true (any facet filter or non-empty search query). Keep the results count row layout stable (no jump) and keep the empty-state reset button working as before.
+
+Do not change tests (handled separately) or backend files. Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Print a short summary of changes and what you verified visually.

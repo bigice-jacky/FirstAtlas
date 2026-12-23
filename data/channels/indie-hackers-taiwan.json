@@ -1,0 +1,71 @@
+{
+  "slug": "indie-hackers-taiwan",
+  "name": {
+    "zhHant": "Indie Hackers Taiwan",
+    "en": "Indie Hackers Taiwan"
+  },
+  "url": "https://indiehackerstaiwan.com/",
+  "platform": "community",
+  "audienceType": "builders",
+  "productTypes": [
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer"
+  ],
+  "localeRegion": "zh-TW",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "台灣獨立開發者的作品展示與交流社群，可免費建立中文作品頁，讓其他開發者試用並留言回饋。",
+    "en": "A showcase and exchange community for Taiwanese indie developers; create a free Chinese product page so other developers can try it and leave feedback."
+  },
+  "targetAudience": {
+    "zhHant": "台灣獨立開發者（同業為主，適合找試用者與回饋）。",
+    "en": "Taiwanese indie developers (mostly peers; good for finding testers and feedback)."
+  },
+  "promoRules": {
+    "zhHant": [
+      "參與指南與社群守則（2026-12 查閱）：上架作品免費，以 Google 帳號登入後貼上產品網址即可",
+      "守則要求尊重彼此、內容具體，嚴禁詐騙、廣告與惡意連結（指垃圾訊息式廣告），違規可能被刪文或停權。"
+    ],
+    "en": [
+      "Guide and community rules (checked Dec 2026): listing is free — sign in with Google and paste your product URL",
+      "rules ask for respect and substantive content, and prohibit scams, ads and malicious links (spam-style ads)",
+      "violations may lead to removal or suspension."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "作品頁寫清楚解決什麼問題、目前可用狀態，也可以到「回饋交流」區試用別人的作品並留言，換取回饋。"
+      ],
+      "en": [
+        "Make the product page clear about the problem solved and current status",
+        "visit the feedback area to try others' projects and comment, which invites feedback in return."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "未找到可驗證的案例。官網顯示已有 132 件作品、290 位開發者加入。",
+        "en": "No verifiable case study found. The site shows 132 listed projects and 290 developers joined."
+      },
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "indie-hackers-taiwan",
+    "community",
+    "saas",
+    "mobile-app",
+    "ai-tool",
+    "devtool",
+    "consumer",
+    "zh-tw"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}

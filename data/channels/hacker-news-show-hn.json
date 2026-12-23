@@ -1,0 +1,81 @@
+{
+  "slug": "hacker-news-show-hn",
+  "name": {
+    "zhHant": "Hacker News — Show HN",
+    "en": "Hacker News — Show HN"
+  },
+  "url": "https://news.ycombinator.com/showhn.html",
+  "platform": "community",
+  "audienceType": "mixed",
+  "productTypes": [
+    "devtool",
+    "saas",
+    "ai-tool",
+    "b2b"
+  ],
+  "localeRegion": "global-en",
+  "pricing": "free",
+  "promoFriendliness": "high",
+  "summary": {
+    "zhHant": "技術圈指標社群的作品展示區，標題以「Show HN:」開頭即可發表自己做的東西，技術型產品容易獲得高品質回饋與流量。",
+    "en": "The showcase section of the leading tech community; post something you built with a title starting 'Show HN:'. Technical products can get high-quality feedback and traffic."
+  },
+  "targetAudience": {
+    "zhHant": "工程師、技術創辦人、技術早期採用者；對開發者工具特別有效。",
+    "en": "Engineers, technical founders and technical early adopters; especially effective for developer tools."
+  },
+  "promoRules": {
+    "zhHant": [
+      "官方 Show HN 規範：必須是別人能實際試用的東西（可執行的程式、硬體等）",
+      "部落格、註冊頁、電子報、清單、募資頁不算",
+      "不能是隨手生成的一次性作品",
+      "必須是你本人參與且能在討論串回覆",
+      "最好不需註冊或留 email 就能試用",
+      "禁止請朋友投票或留言。"
+    ],
+    "en": [
+      "Official Show HN guidelines: it must be something people can actually try (runnable software, hardware, etc.)",
+      "blog posts, sign-up pages, newsletters, lists and fundraisers don't qualify",
+      "no quickly generated one-offs",
+      "it must be something you personally worked on and are around to discuss",
+      "ideally tryable without sign-up or email",
+      "asking friends to upvote or comment is not allowed."
+    ]
+  },
+  "antiRemovalTips": {
+    "guidance": {
+      "zhHant": [
+        "標題誠實簡短，內文第一則留言說明你為什麼做、怎麼做、跟現有方案差在哪",
+        "準備好直接可用的 demo 連結",
+        "不要用 AI 生成留言，也不要拉票。"
+      ],
+      "en": [
+        "Keep the title honest and short",
+        "in your first comment explain why and how you built it and how it differs from existing options",
+        "provide a directly usable demo link",
+        "don't post AI-generated comments or solicit votes."
+      ]
+    }
+  },
+  "caseStudies": [
+    {
+      "summary": {
+        "zhHant": "Mailhub 創辦人 Clément Jansens 在 HN 發表產品，附上簡短誠實的功能說明與競品比較，不到一週就達到 100 位註冊用戶。",
+        "en": "Mailhub founder Clément Jansens launched on Hacker News with a short, honest summary of what the product does and how it compares to existing tools, and reached 100 registered users in less than a week."
+      },
+      "sourceUrl": "https://www.fakemayo.com/p/how-clement-got-his-first-100-saas-users-via-hacker-news",
+      "isExample": false
+    }
+  ],
+  "tags": [
+    "hacker-news-show-hn",
+    "community",
+    "devtool",
+    "saas",
+    "ai-tool",
+    "b2b",
+    "global-en"
+  ],
+  "lastVerifiedAt": "2026-12-21",
+  "sampleData": false
+}
