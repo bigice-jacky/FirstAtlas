@@ -1203,3 +1203,184 @@ footer .brand img {
     font-size: clamp(28px, 8.6vw, 40px);
   }
 }
+
+/* First-visit guidance (local only): compact guides that reuse the map's borders, palette and shadows. */
+.first-steps,
+.next-steps {
+  border: 2px solid #18181b;
+  background: #fff7ed;
+  box-shadow: 3px 3px 0 #18181b;
+  padding: 12px 14px;
+}
+.first-steps {
+  margin: 0 0 22px;
+}
+.first-steps-title,
+.next-steps-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.first-steps-title::before,
+.next-steps-title::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  background: #ea580c;
+  border: 1.5px solid #18181b;
+}
+.first-steps ol,
+.next-steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.first-steps li,
+.next-steps a {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #18181b;
+}
+.first-steps li b,
+.next-steps a b {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid #18181b;
+  background: #18181b;
+  color: #fafaf9;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cta-hint {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #57534e;
+}
+.next-steps {
+  margin-top: 22px;
+  max-width: 680px;
+  background: #fafaf9;
+}
+.next-steps ol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+}
+.next-steps a {
+  font-weight: 600;
+}
+.next-steps a span {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+#promo-rules,
+#posting-tips,
+#checklist {
+  scroll-margin-top: 78px;
+}
+@media (max-width: 639px) {
+  .first-steps,
+  .next-steps {
+    padding: 10px 12px;
+  }
+  .first-steps {
+    margin-bottom: 18px;
+  }
+  .first-steps li,
+  .next-steps a {
+    font-size: 14px;
+  }
+  .cta-hint {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .next-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Channel detail (local only): the guide sits above the buttons and says the site won't post for you;
+   the orange "前往這個通路" button is the numbered last step, "回到地圖" is a plain text link. */
+.next-steps {
+  margin: 0 0 18px;
+}
+.next-steps ol {
+  grid-template-columns: minmax(0, 1fr);
+}
+.next-steps-lead {
+  margin: -2px 0 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #44403c;
+}
+.next-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #18181b;
+}
+.next-steps li b {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid #18181b;
+  background: #18181b;
+  color: #fafaf9;
+  font-size: 12px;
+  font-weight: 800;
+}
+.next-steps-final {
+  font-weight: 800;
+}
+.next-steps-final b,
+.btn .step-badge {
+  background: #ea580c;
+  color: #fff;
+}
+.btn .step-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #18181b;
+  background: #18181b;
+  color: #fafaf9;
+  font-size: 12px;
+  font-weight: 800;
+}
+.dhero .cta {
+  align-items: center;
+}
+.back-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: #57534e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .next-steps li {
+    font-size: 14px;
+  }
+  .next-steps-lead {
+    font-size: 13px;
+  }
+}

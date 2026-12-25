@@ -63,6 +63,7 @@ export default async function DirectoryPage({ params }: Props) {
   const name = featured ? pickLocalized(featured.name, locale) : "";
   const fold = featured && getChannelFoldIndex(featured.slug, channels);
   const map = { channels, locale, highlightSlug: featured?.slug ?? "" };
+  const fv = dict.foldedMap.firstVisit;
   return (
     <main id="main">
       <script
@@ -94,6 +95,19 @@ export default async function DirectoryPage({ params }: Props) {
               {h.titleLine2After}
             </h1>
             <p className="lead">{h.lead(stats.total)}</p>
+            <nav className="first-steps" aria-labelledby="first-steps-title">
+              <p className="first-steps-title" id="first-steps-title">
+                {fv.title}
+              </p>
+              <ol>
+                {fv.steps.map((step, i) => (
+                  <li key={step}>
+                    <b aria-hidden="true">{i + 1}</b>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </nav>
             <div className="cta">
               <a href="#dir" className="btn orange">
                 {h.ctaBrowseAll(stats.total)}
@@ -104,6 +118,9 @@ export default async function DirectoryPage({ params }: Props) {
                 </a>
               )}
             </div>
+            {featured && (
+              <p className="cta-hint">{fv.ctaHint(name, stats.total)}</p>
+            )}
             <div className="hero-proof">
               {[
                 [stats.total, h.proofChannelsLabel, h.proofChannelsSub],

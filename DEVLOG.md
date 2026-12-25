@@ -184,3 +184,18 @@ Audit spec: folds by market + channel type, root `/` locale redirect, Threads pl
 - **Open items**:
   - Under `next start`, the redirect `Location` is absolute with host `localhost:<port>`, whatever the Host header. A relative Location is rejected by Next's middleware adapter (500 `Invalid URL`), so it was reverted. Fine on Vercel; a self-hosted deploy behind a proxy needs a host-aware fix.
   - Copy nit: EN r/MacApps rules 2–4 start lowercase.
+
+## 2026-12-24 — First-visit guidance (local only, not deployed, not pushed)
+
+- Homepage hero: compact "第一次來，照這三步" / "First time here? Follow these 3 steps" box between the lead and the two CTAs, plus a one-line hint under the CTAs explaining both buttons (uses the locale's featured channel name).
+- Channel detail hero: "看完這一頁，接下來" / "After this page, next steps" with jumps to `#promo-rules` → `#posting-tips` → `#checklist`, then the channel's existing outbound link. Added those three ids; no section removed or moved.
+- Copy in `src/lib/i18n.ts` (`foldedMap.firstVisit`, `foldedMap.detail.nextSteps*`); styles appended to `globals.css`, reusing existing borders, palette and shadows.
+- Verification: typecheck, lint pass; Vitest 354/354; Playwright 240 passed, 24 skipped; no horizontal overflow at 390px. Screenshots in `/workspace/firstatlas-guidance/screenshots/`.
+
+## 2026-12-24 — Channel pages: say plainly what to do (all 27, local only, not deployed, not pushed)
+
+- Shared channel template: the existing guide box now sits above the buttons and is titled "這一頁不會幫你發文" / "This page won't post for you", with one sentence saying the site only helps you prepare and you post on the channel yourself.
+- Steps: 1 rules → 2 posting tips (only if the channel has tips) → 3 checklist → last step "按下面的「前往這個通路」" (text, not a second outbound link).
+- The orange "前往這個通路" button now comes after the guide and carries the same last-step number. "回到地圖" changed from a ghost button to a plain text link so it no longer competes.
+- No section removed; rules, tips, cases and checklist unchanged. Homepage first-visit box unchanged.
+- Verification: typecheck, lint pass; Vitest 354/354; Playwright 240 passed, 24 skipped; all 54 channel pages (27 × 2 locales) checked for guide order, single guide, numbered button. Screenshots in `/workspace/firstatlas-guidance/screenshots-all/`.

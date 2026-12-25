@@ -310,6 +310,13 @@ export interface FoldedMapCopy {
     legendMarker: (channelName: string) => string;
     legendCaseMark: string;
   };
+  /** First-visit guide shown in the hero, above the two CTAs. */
+  firstVisit: {
+    title: string;
+    steps: readonly [string, string, string];
+    /** One-line hint under the two hero CTAs, naming both buttons. */
+    ctaHint: (featuredName: string, total: number) => string;
+  };
   howToRead: {
     kicker: string;
     heading: string;
@@ -378,6 +385,15 @@ export interface FoldedMapCopy {
     specPricing: string;
     specVerified: string;
     nearbyTitle: string;
+    /** "這一頁不會幫你發文" guide in the detail hero, shown above the buttons. */
+    nextStepsTitle: string;
+    /** One plain sentence: the site does not post for you. */
+    nextStepsLead: string;
+    nextStepsRules: string;
+    nextStepsTips: string;
+    nextStepsChecklist: string;
+    /** Last step; names the button below, which carries the same step number. */
+    nextStepsVisit: (visitLabel: string) => string;
   };
 }
 
@@ -413,6 +429,16 @@ const foldedMapZhHant: FoldedMapCopy = {
     legendBuild: "開發者同行",
     legendMarker: (channelName) => `◎ 標記＝${channelName}`,
     legendCaseMark: "右端小方塊＝附原文來源的實戰案例",
+  },
+  firstVisit: {
+    title: "第一次來，照這三步",
+    steps: [
+      "選你的市場：台灣／繁中在第 1 摺，全球英文在第 2、3 摺",
+      "點一塊地，看那裡是不是你的用戶、准不准宣傳",
+      "照「發文避雷清單」準備發文，再前往那個通路",
+    ],
+    ctaHint: (featuredName, total) =>
+      `不知道從哪開始？「先看 ${featuredName}」會帶你看一個完整範例；已經有方向的話，「瀏覽全部 ${total} 個通路」可以直接挑。`,
   },
   howToRead: {
     kicker: "圖例說明 · HOW TO READ",
@@ -520,6 +546,12 @@ const foldedMapZhHant: FoldedMapCopy = {
     specPricing: "費用",
     specVerified: "最後驗證",
     nearbyTitle: "同一摺的鄰近通路",
+    nextStepsTitle: "這一頁不會幫你發文",
+    nextStepsLead: "這個網站只幫你準備。照下面的順序做完，最後按橘色按鈕，到那個通路自己發文。",
+    nextStepsRules: "看宣傳規則，確認這裡准不准宣傳",
+    nextStepsTips: "對照發文建議，準備你要發的內容",
+    nextStepsChecklist: "用避雷清單檢查一遍（可以複製）",
+    nextStepsVisit: (visitLabel) => `按下面的「${visitLabel}」，到那裡自己發文`,
   },
 };
 
@@ -556,6 +588,16 @@ const foldedMapEn: FoldedMapCopy = {
     legendBuild: "Fellow builders",
     legendMarker: (channelName) => `◎ marks ${channelName}`,
     legendCaseMark: "Small square at the right end = sourced case study",
+  },
+  firstVisit: {
+    title: "First time here? Follow these 3 steps",
+    steps: [
+      "Pick your market: Taiwan / Traditional Chinese is on fold 1, global English on folds 2 and 3",
+      "Open a plot to check whether its audience is your users and whether promotion is allowed",
+      "Prepare your post with the anti-removal checklist, then visit that channel",
+    ],
+    ctaHint: (featuredName, total) =>
+      `Not sure where to start? "Start with ${featuredName}" walks you through one full example. Already have a direction? "Browse all ${total} channels" lets you pick directly.`,
   },
   howToRead: {
     kicker: "HOW TO READ THE MAP",
@@ -663,6 +705,12 @@ const foldedMapEn: FoldedMapCopy = {
     specPricing: "Cost",
     specVerified: "Last verified",
     nearbyTitle: "Nearby on this fold",
+    nextStepsTitle: "This page won't post for you",
+    nextStepsLead: "This site only helps you prepare. Follow the steps below, then press the orange button and post on that channel yourself.",
+    nextStepsRules: "Read the promo rules to check whether promotion is allowed here",
+    nextStepsTips: "Use the posting tips to prepare what you'll post",
+    nextStepsChecklist: "Check your post against the checklist (you can copy it)",
+    nextStepsVisit: (visitLabel) => `Press "${visitLabel}" below and post there yourself`,
   },
 };
 
