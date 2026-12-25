@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { NewsletterSubscribeInputSchema, getNewsletterProvider } from "@/lib/newsletter";
+import { NewsletterSubscribeInputSchema, getNewsletterProvider, sendWelcomeEmail } from "@/lib/newsletter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -98,8 +98,17 @@ export async function POST(request: Request) {
 
   try {
     const result = await getNewsletterProvider().subscribe(parsed.data);
+    let welcomeEmail: { sent: boolean; messageId?: string; error?: string } | undefined;
+    if (result.status === "subscribed") {
+      try {
+        welcomeEmail = await sendWelcomeEmail({ email: result.email, locale: parsed.data.locale });
+      } catch (emailErr) {
+        console.error("[newsletter] unexpected welcome email error", emailErr);
+        welcomeEmail = { sent: false, error: "unexpected_error" };
+      }
+    }
     return NextResponse.json(
-      { ok: true, ...result },
+      { ok: true, ...result, ...(welcomeEmail ? { welcomeEmail } : {}) },
       { status: result.status === "subscribed" ? 201 : 200, headers: { "Cache-Control": "no-store" } },
     );
   } catch (err) {
