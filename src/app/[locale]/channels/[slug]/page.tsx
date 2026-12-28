@@ -27,6 +27,7 @@ import {
   channelPath,
   safeJsonLd,
 } from "@/lib/seo";
+import { getPostingGuide } from "@/lib/posting-guides";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -79,6 +80,8 @@ export default async function ChannelPage({ params }: Props) {
     pickLocalized(study.summary, locale).trim(),
   );
   const copy = dict.channel.checklistText;
+  const guide = getPostingGuide(channel.slug);
+  if (!guide) notFound();
   const name = pickLocalized(channel.name, locale);
   const e = dict.enums;
   const { guidance, dos, donts } = channel.antiRemovalTips;
@@ -92,17 +95,15 @@ export default async function ChannelPage({ params }: Props) {
       g.list !== undefined,
   );
 
-  const checklistItems = (items: LocalizedList) => {
-    return pickLocalizedList(items, locale)
-      .map((item) => "- [ ] " + item)
-      .join("\n");
-  };
+  const todos = pickLocalizedList(guide.checklist, locale);
+  const templateTitle = pickLocalized(guide.template.title, locale);
+  const templateBody = pickLocalized(guide.template.body, locale);
   const checklist = [
     copy.title(name),
     copy.channelLine(name, channel.url),
-    copy.promoRules + "\n" + checklistItems(channel.promoRules),
-    ...(groups.length ? [copy.antiRemoval] : []),
-    ...groups.map(({ key, list }) => copy[key] + "\n" + checklistItems(list)),
+    copy.todos + "\n" + todos.map((item) => "- [ ] " + item).join("\n"),
+    copy.templateTitle + "\n" + templateTitle,
+    copy.templateBody + "\n" + templateBody,
     copy.attribution,
   ].join("\n\n");
   const channels = getAllChannels();
@@ -121,14 +122,7 @@ export default async function ChannelPage({ params }: Props) {
     { key: "checklist", href: "#checklist", label: t.nextStepsChecklist },
   ];
   const finalStep = prepSteps.length + 1;
-  const items = [
-    ...pickLocalizedList(channel.promoRules, locale),
-    ...groups.flatMap((g) =>
-      pickLocalizedList(g.list, locale).map(
-        (item) => g.heading + dict.format.colon + item,
-      ),
-    ),
-  ];
+  const items = todos;
   return (
     <main id="main">
       <script
@@ -181,9 +175,6 @@ export default async function ChannelPage({ params }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <b className="step-badge" aria-hidden="true">
-                  {finalStep}
-                </b>
                 {dict.channel.visitChannel} ↗
               </a>
               <Link href={back} className="back-link">
@@ -233,6 +224,29 @@ export default async function ChannelPage({ params }: Props) {
                   </ul>
                 </div>
               ))}
+            </section>
+            <section className="detail-block" id="post-template">
+              <h2>
+                <i />
+                {t.postTemplateTitle}
+              </h2>
+              <p className="template-note">{t.postTemplateNote}</p>
+              <div className="template-box">
+                <p>
+                  <strong>
+                    {dict.channel.postTemplate.titleLabel}
+                    {dict.format.colon}
+                  </strong>
+                  {templateTitle}
+                </p>
+                <p>
+                  <strong>
+                    {dict.channel.postTemplate.bodyLabel}
+                    {dict.format.colon}
+                  </strong>
+                </p>
+                <pre>{templateBody}</pre>
+              </div>
             </section>
             <section className="detail-block" id="case-study">
               <h2>

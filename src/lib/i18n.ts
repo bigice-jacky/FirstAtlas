@@ -139,6 +139,8 @@ export interface Dictionary {
     hideFilters: string;
     resultsCount: (count: number) => string;
     activeFilters: string;
+    /** Accessible name for removing one active filter chip. */
+    removeFilter: (label: string) => string;
     /** Label of the "All" option in the audience segmented control. */
     all: string;
     clearSearch: string;
@@ -217,6 +219,15 @@ export interface Dictionary {
       dos: string;
       donts: string;
       attribution: string;
+      todos: string;
+      templateTitle: string;
+      templateBody: string;
+    };
+    postTemplate: {
+      heading: string;
+      note: string;
+      titleLabel: string;
+      bodyLabel: string;
     };
     faq: {
       whoIsItFor: (name: string) => string;
@@ -379,6 +390,8 @@ export interface FoldedMapCopy {
     caseStudyTitle: string;
     sourceLinkPrefix: string;
     checklistTitle: string;
+    postTemplateTitle: string;
+    postTemplateNote: string;
     whoIsHerePrefix: string;
     specAudience: string;
     specFriendliness: string;
@@ -539,7 +552,9 @@ const foldedMapZhHant: FoldedMapCopy = {
     caseStudySourcedTitle: "實戰案例 · 附原文來源",
     caseStudyTitle: "實戰案例",
     sourceLinkPrefix: "↗ 原文來源：",
-    checklistTitle: "發文避雷清單 · 可直接複製",
+    checklistTitle: "發文前檢查 · 可直接複製",
+    postTemplateTitle: "發文範本（範例）",
+    postTemplateNote: "這是範例，請改成你的產品內容。發文前再對照上方規則與檢查清單。",
     whoIsHerePrefix: "誰在這裡：",
     specAudience: "受眾",
     specFriendliness: "宣傳友善度",
@@ -698,7 +713,9 @@ const foldedMapEn: FoldedMapCopy = {
     caseStudySourcedTitle: "Case study · Sourced",
     caseStudyTitle: "Case study",
     sourceLinkPrefix: "↗ Source: ",
-    checklistTitle: "Posting checklist · Copy & go",
+    checklistTitle: "Pre-post checklist · Copy & go",
+    postTemplateTitle: "Example post template",
+    postTemplateNote: "This is an example. Rewrite it for your product, then check it against the rules and checklist above.",
     whoIsHerePrefix: "Who's here: ",
     specAudience: "Audience",
     specFriendliness: "Promo friendliness",
@@ -834,6 +851,7 @@ const zhHant: Dictionary = {
     hideFilters: "隱藏篩選",
     resultsCount: (count) => `共 ${count} 個通路`,
     activeFilters: "已套用的篩選",
+    removeFilter: (label) => `移除篩選：${label}`,
     all: "全部",
     clearSearch: "清除搜尋",
     resultSummary: (shown, total) => `顯示 ${shown} / ${total} 個通路`,
@@ -903,6 +921,15 @@ const zhHant: Dictionary = {
       dos: "建議這樣做",
       donts: "千萬別這樣做",
       attribution: "來源：FirstAtlas",
+      todos: "發文前檢查",
+      templateTitle: "範例標題",
+      templateBody: "範例內文",
+    },
+    postTemplate: {
+      heading: "發文範本（範例）",
+      note: "這是範例，請改成你的產品內容。發文前再對照上方規則與檢查清單。",
+      titleLabel: "範例標題",
+      bodyLabel: "範例內文",
     },
     faq: {
       whoIsItFor: (name) => `${name} 的主要受眾是誰？`,
@@ -1078,6 +1105,7 @@ const en: Dictionary = {
     hideFilters: "Hide filters",
     resultsCount: (count) => `${count} ${count === 1 ? "channel" : "channels"}`,
     activeFilters: "Active filters",
+    removeFilter: (label) => `Remove filter: ${label}`,
     all: "All",
     clearSearch: "Clear search",
     resultSummary: (shown, total) => `Showing ${shown} of ${total} ${total === 1 ? "channel" : "channels"}`,
@@ -1147,6 +1175,15 @@ const en: Dictionary = {
       dos: "Do",
       donts: "Don't",
       attribution: "Source: FirstAtlas",
+      todos: "Pre-post checklist",
+      templateTitle: "Example title",
+      templateBody: "Example body",
+    },
+    postTemplate: {
+      heading: "Example post template",
+      note: "This is an example. Rewrite it for your product, then check it against the rules and checklist above.",
+      titleLabel: "Example title",
+      bodyLabel: "Example body",
     },
     faq: {
       whoIsItFor: (name) => `Who is the main audience on ${name}?`,

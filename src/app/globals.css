@@ -1046,6 +1046,54 @@ footer .brand img {
   border: 2px solid;
   font-size: 14px;
 }
+.active-filters {
+  border: 2px solid #18181b;
+  background: #fff7ed;
+  padding: 12px 14px;
+}
+.active-filters-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pill.active-filter {
+  background: #18181b;
+  color: #fafaf9;
+  max-width: 100%;
+}
+.pill svg {
+  flex-shrink: 0;
+}
+.active-filters-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.template-note {
+  margin: 0;
+  padding: 14px 20px 0;
+  font-size: 14px;
+  color: #57534e;
+}
+.template-box {
+  padding: 12px 20px 20px;
+}
+.template-box p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+}
+.template-box pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: 1.65;
+}
 .filters button:hover,
 .pill:hover {
   box-shadow: 3px 3px #ea580c;
@@ -1288,7 +1336,8 @@ footer .brand img {
 }
 #promo-rules,
 #posting-tips,
-#checklist {
+#checklist,
+#post-template {
   scroll-margin-top: 78px;
 }
 @media (max-width: 639px) {

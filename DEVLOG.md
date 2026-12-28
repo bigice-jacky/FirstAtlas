@@ -199,3 +199,12 @@ Audit spec: folds by market + channel type, root `/` locale redirect, Threads pl
 - The orange "前往這個通路" button now comes after the guide and carries the same last-step number. "回到地圖" changed from a ghost button to a plain text link so it no longer competes.
 - No section removed; rules, tips, cases and checklist unchanged. Homepage first-visit box unchanged.
 - Verification: typecheck, lint pass; Vitest 354/354; Playwright 240 passed, 24 skipped; all 54 channel pages (27 × 2 locales) checked for guide order, single guide, numbered button. Screenshots in `/workspace/firstatlas-guidance/screenshots-all/`.
+
+## 2026-12-28 — First-time founder usability fixes
+
+- Directory: active filter chips now have a visible heading, per-chip remove labels, and Clear all; quick-filter counts update from the other active filters (search, Taiwan, audience, advanced).
+- PTT iOS: promo rules and tips now separate `[iAPP]` app intros from `[廣宣]` commercial / tutorial posts (Monday, one post, otherwise returned + 30-day ban) and keep referral/invite codes in the sticky thread, using only board rules v7.0 already in the data.
+- Threads Taiwan: added search / reply / build-in-public posting angles. `caseStudies` still say no verifiable case was found.
+- Channel pages: the sidebar checklist is now concise pre-post to-dos, and every channel has a labeled example title and post template. The visit button no longer repeats the guide's last step number.
+- English hero stats keep spaces so extracted text reads `27 channels one plot, one rulebook`.
+- Folded-map wording (`摺頁` / `地塊` / plot) is unchanged.

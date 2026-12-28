@@ -25,31 +25,31 @@
   },
   "promoRules": {
     "zhHant": [
-      "板規 v7.0（2026-12 查閱）：[iAPP] 用於 App 介紹、特價或限時免費情報",
-      "[廣宣] 商業廣告文宣只在「週一」開放，且須依指定分類發表一篇，非開放日發文會被退文並水桶 30 日",
-      "教學 App 或網站等文章也列入廣宣規範",
-      "推廣碼、招待碼等須到置底專區",
+      "板規 v7.0（2026-12 查閱）：開發者介紹自己的 App（功能、使用情境、截圖、邀請板友試用）請用 [iAPP]；這不是商業廣告分類",
+      "[廣宣] 是商業廣告文宣：只在「週一」開放，且須依指定分類發表一篇；非開放日發文會被退文並水桶 30 日",
+      "教學 App 或網站等文章也列入 [廣宣] 規範，不要用 [iAPP] 發這類內容",
+      "推廣碼、招待碼等須到置底專區，不要放在一般文章內",
       "禁止重複發表相似內容。"
     ],
     "en": [
-      "Board rules v7.0 (checked Dec 2026): [iAPP] is for app introductions, sales or limited-time freebies",
-      "commercial promotional posts in the promo category are allowed only on Mondays, one post in that category, and posting on other days gets the post returned plus a 30-day ban",
-      "tutorial apps/sites are also covered by the promo rule",
-      "referral/invite codes go in the sticky thread",
+      "Board rules v7.0 (checked Dec 2026): introduce your own app (features, use cases, screenshots, invite people to try it) with the [iAPP] tag; that is not the commercial promo category",
+      "commercial promotional posts belong in the promo category, allowed only on Mondays, one post in that category; posting on other days gets the post returned plus a 30-day ban",
+      "tutorial apps and tutorial sites also fall under the promo-category rule, so do not post them as [iAPP]",
+      "referral and invite codes go in the sticky thread, not in a regular post",
       "duplicate similar posts are banned."
     ]
   },
   "antiRemovalTips": {
     "guidance": {
       "zhHant": [
-        "以 [iAPP] 介紹 App 功能與使用情境，可附截圖並邀請回饋",
-        "若屬商業廣宣性質，只在週一發",
-        "有時開發者會提供限時免費或兌換碼吸引試用（需留意不要變成抽獎式要求）。"
+        "先判斷這次是 [iAPP] 還是 [廣宣]：介紹自己 App 的功能與使用情境用 [iAPP]，可附截圖並邀請回饋",
+        "若是商業廣宣，或內容是教學 App／網站，只能在週一用 [廣宣] 發一篇",
+        "有推廣碼、招待碼就放到置底專區；板上雖常見開發者提供試用，但不要把碼寫進一般文章，也不要變成抽獎式要求。"
       ],
       "en": [
-        "Use [iAPP] to describe features and use cases, add screenshots and invite feedback",
-        "if it's commercial promotion, post only on Monday",
-        "some developers offer limited-time free access or redeem codes to attract testers."
+        "Decide first whether this is an [iAPP] intro or a promo-category post: use [iAPP] to describe your app's features and use cases, add screenshots and invite feedback",
+        "if it is commercial promotion, or a tutorial app or site, post once in the promo category and only on Monday",
+        "put referral or invite codes in the sticky thread; developers often offer trial access, but do not put codes in a regular post or turn the thread into a raffle."
       ]
     }
   },

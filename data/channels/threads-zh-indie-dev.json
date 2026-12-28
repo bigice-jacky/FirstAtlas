@@ -38,12 +38,16 @@
   "antiRemovalTips": {
     "guidance": {
       "zhHant": [
-        "用 build in public 方式持續分享開發過程、數據與幕後故事，搭配截圖或短影片",
+        "先搜尋再發文：用「獨立開發」「side project」「自己做的 App」「有沒有推薦」「好難用」等關鍵字，找出正在講痛點、徵求工具或分享作品的串",
+        "加入討論，不要只廣播：先回覆對方的問題、補上你實際怎麼解決，再視情況附作品連結；同一段宣傳文不要重複貼到很多串",
+        "Build in public 可以寫這幾種角度：這週做出什麼、卡在哪個畫面、請目標用戶試用哪一步、上線後學到什麼；附截圖或短影片",
         "主動回覆留言與參與他人討論，比單篇宣傳文更容易被看見。"
       ],
       "en": [
-        "Share your build process, numbers and behind-the-scenes story continuously (build in public), with screenshots or short videos",
-        "reply to comments and join others' discussions rather than posting one-off promos."
+        "Search before you post: look up indie-dev, side project, app recommendations and pain-point phrases, then open threads where people are asking for a tool or describing a problem",
+        "Join the discussion instead of only broadcasting: answer the question and say how you solved it, then add a product link only if it fits; do not paste the same promo into many threads",
+        "Useful build-in-public angles: what you shipped this week, which screen is still awkward, which step you want target users to try, and what you learned after launch; add a screenshot or short video",
+        "Reply to comments and join others' discussions rather than posting one-off promos."
       ]
     }
   },

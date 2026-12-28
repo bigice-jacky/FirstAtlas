@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   emptyFilterParams,
   filterChannels,
+  getQuickFilterCounts,
   matchesQuery,
   parseFilterParams,
   serializeFilterParams,
@@ -129,5 +130,53 @@ describe("filterChannels", () => {
 
   it("matchesQuery treats empty/whitespace query as match-all", () => {
     expect(matchesQuery(a, "   ")).toBe(true);
+  });
+});
+
+describe("getQuickFilterCounts", () => {
+  const twReal = makeChannel({
+    slug: "tw-real",
+    audienceType: "real-customers",
+    localeRegion: "zh-TW",
+    name: { zhHant: "台灣板", en: "Taiwan Board" },
+  });
+  const twBuild = makeChannel({
+    slug: "tw-build",
+    audienceType: "builders",
+    localeRegion: "zh-TW",
+    name: { zhHant: "台灣同業", en: "Taiwan Builders" },
+  });
+  const globalReal = makeChannel({
+    slug: "global-real",
+    audienceType: "real-customers",
+    localeRegion: "global-en",
+    name: { zhHant: "全球客戶", en: "Global Customers" },
+    summary: { zhHant: "iOS 工具", en: "iOS tools" },
+  });
+  const all = [twReal, twBuild, globalReal];
+
+  it("returns unfiltered totals when nothing is selected", () => {
+    expect(getQuickFilterCounts(all, emptyFilterParams())).toEqual({
+      all: 3,
+      realCustomers: 2,
+      mixed: 0,
+      builders: 1,
+      taiwan: 2,
+    });
+  });
+
+  it("updates audience counts after Taiwan is selected", () => {
+    const counts = getQuickFilterCounts(all, params({ localeRegion: ["zh-TW"] }));
+    expect(counts.realCustomers).toBe(1);
+    expect(counts.builders).toBe(1);
+    expect(counts.taiwan).toBe(2);
+    expect(counts.all).toBe(3);
+  });
+
+  it("updates Taiwan and audience counts after a keyword search", () => {
+    const counts = getQuickFilterCounts(all, params({ q: "iOS", localeRegion: ["zh-TW"] }));
+    expect(counts.taiwan).toBe(0);
+    expect(counts.realCustomers).toBe(0);
+    expect(counts.all).toBe(3);
   });
 });

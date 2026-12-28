@@ -18,6 +18,7 @@ import {
   emptyFilterParams,
   filterChannels,
   getAvailableFacetValues,
+  getQuickFilterCounts,
   hasActiveFilters,
   MAX_QUERY_LENGTH,
   parseFilterParams,
@@ -27,7 +28,6 @@ import {
 import { getDictionary, type Locale } from "@/lib/i18n";
 import type { Channel } from "@/lib/schema";
 import { IndexCard } from "./MapChannel";
-import { getDirectoryStats } from "@/lib/folded-map";
 
 const facets = [
   ["productType", Box],
@@ -139,10 +139,10 @@ export default function DirectoryClient({
     () => getAvailableFacetValues(channels, urlSelections, filters),
     [channels, urlSelections, filters],
   );
-  const stats = getDirectoryStats(channels);
   const index = t.foldedMap.index;
   const active = hasActiveFilters(filters);
   const results = filterChannels(channels, filters);
+  const quickCounts = useMemo(() => getQuickFilterCounts(channels, filters), [channels, filters]);
   const reset = () => update(emptyFilterParams());
   const clear = () => update({ ...filters, q: "" });
   function label(key: Field, value: string) {
@@ -157,13 +157,13 @@ export default function DirectoryClient({
         aria-label={t.hero.quickStart.label}
       >
         <button aria-pressed={!active} onClick={reset}>
-          {index.filterAll(stats.total)}
+          {index.filterAll(quickCounts.all)}
         </button>
         {(
           [
-            ["real-customers", index.filterReal(stats.realCustomers)],
-            ["mixed", index.filterMix(stats.mixed)],
-            ["builders", index.filterBuild(stats.builders)],
+            ["real-customers", index.filterReal(quickCounts.realCustomers)],
+            ["mixed", index.filterMix(quickCounts.mixed)],
+            ["builders", index.filterBuild(quickCounts.builders)],
           ] as const
         ).map(([value, title]) => (
           <button
@@ -192,7 +192,7 @@ export default function DirectoryClient({
             })
           }
         >
-          {index.filterTw(stats.taiwan)}
+          {index.filterTw(quickCounts.taiwan)}
         </button>
       </div>
       <section aria-label={t.filters.heading} className="toolbar">
@@ -277,45 +277,47 @@ export default function DirectoryClient({
         <div
           role="group"
           aria-label={t.filters.activeFilters}
-          className="mt-3 flex flex-wrap gap-2"
+          className="active-filters mt-3"
         >
-          {filters.q.trim() && (
-            <button
-              className="pill active-filter min-w-0 wrap-anywhere"
-              onClick={clear}
-            >
-              {filters.q}
-              <X size={14} />
+          <p className="active-filters-label">{t.filters.activeFilters}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {filters.q.trim() && (
+              <button
+                className="pill active-filter min-w-0 wrap-anywhere"
+                aria-label={t.filters.removeFilter(filters.q)}
+                onClick={clear}
+              >
+                {t.filters.searchLabel}
+                {t.format.colon}
+                {filters.q}
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+            {(["audienceType", ...facets.map(([key]) => key)] as Field[]).flatMap(
+              (key) =>
+                filters[key].map((value) => (
+                  <button
+                    key={key + value}
+                    className="pill active-filter"
+                    aria-label={t.filters.removeFilter(label(key, value))}
+                    onClick={() => toggle(key, value)}
+                  >
+                    {label(key, value)}
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )),
+            )}
+            <button className="active-filters-clear" onClick={reset}>
+              <RotateCcw size={15} aria-hidden="true" />
+              {t.filters.clearAll}
             </button>
-          )}
-          {(["audienceType", ...facets.map(([key]) => key)] as Field[]).flatMap(
-            (key) =>
-              filters[key].map((value) => (
-                <button
-                  key={key + value}
-                  className="pill active-filter"
-                  onClick={() => toggle(key, value)}
-                >
-                  {label(key, value)}
-                  <X size={14} />
-                </button>
-              )),
-          )}
+          </div>
         </div>
       )}
       <div className="flex items-center justify-between gap-2 py-4 text-sm text-zinc-700">
         <p role="status">
           {t.filters.resultSummary(results.length, channels.length)}
         </p>
-        {active && (
-          <button
-            className="flex items-center gap-1.5 hover:underline"
-            onClick={reset}
-          >
-            <RotateCcw size={15} />
-            {t.filters.clearAll}
-          </button>
-        )}
       </div>
       {!results.length && (
         <div className="border-2 p-6 space-y-4 text-center">

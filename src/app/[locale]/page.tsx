@@ -132,9 +132,9 @@ export default async function DirectoryPage({ params }: Props) {
                 [stats[h.proofRegionStat], h.proofRegionLabel, h.proofRegionSub],
               ].map(([n, label, sub]) => (
                 <div key={label}>
-                  <b>{n}</b>
+                  <b>{n}</b>{" "}
                   <span>
-                    {label}
+                    {label}{" "}
                     <br />
                     {sub}
                   </span>

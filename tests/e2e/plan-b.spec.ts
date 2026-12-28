@@ -20,6 +20,7 @@ import {
   isKeyPromoRule,
 } from "../../src/lib/folded-map";
 import { getDictionary, pickLocalized, pickLocalizedList } from "../../src/lib/i18n";
+import { getPostingGuide } from "../../src/lib/posting-guides";
 import {
   LOCALE_REGIONS,
   PLATFORMS,
@@ -472,32 +473,33 @@ test.describe("#dir quick filters, search and advanced filters", () => {
       const labels = [idx.filterAll(27), idx.filterReal(9), idx.filterMix(6), idx.filterBuild(12), idx.filterTw(9)];
       await expect(group.getByRole("button")).toHaveText(labels);
       const btn = (name: string) => group.getByRole("button", { name, exact: true });
+      const btnStarting = (prefix: string) => group.getByRole("button", { name: new RegExp(`^${prefix}`) });
       await expect(btn(labels[0])).toHaveAttribute("aria-pressed", "true");
 
-      for (const [label, query, count] of [
-        [labels[1], "audience=real-customers", 9],
-        [labels[2], "audience=mixed", 6],
-        [labels[3], "audience=builders", 12],
+      for (const [prefix, query, count] of [
+        [idx.filterReal(0).replace(/ 0$/, ""), "audience=real-customers", 9],
+        [idx.filterMix(0).replace(/ 0$/, ""), "audience=mixed", 6],
+        [idx.filterBuild(0).replace(/ 0$/, ""), "audience=builders", 12],
       ] as const) {
-        await btn(label).click();
-        await expect(btn(label)).toHaveAttribute("aria-pressed", "true");
-        await expect(btn(labels[0])).toHaveAttribute("aria-pressed", "false");
+        await btnStarting(prefix).click();
+        await expect(btnStarting(prefix)).toHaveAttribute("aria-pressed", "true");
+        await expect(btnStarting(idx.filterAll(0).replace(/ 0$/, ""))).toHaveAttribute("aria-pressed", "false");
         await expect.poll(() => searchOf(page)).toBe(query);
         await expect(cards(page, locale)).toHaveCount(count);
         await expect(page.getByText(statusText(locale, count))).toBeVisible();
       }
       // Audience chips are single-select; Taiwan combines with them.
-      await btn(labels[4]).click();
+      await btnStarting(idx.filterTw(0).replace(/ 0$/, "")).click();
       await expect.poll(() => searchOf(page)).toBe("audience=builders&region=zh-TW");
       const both = filterChannels(channels, { ...emptyFilterParams(), audienceType: ["builders"], localeRegion: ["zh-TW"] });
       await expect(cards(page, locale)).toHaveCount(both.length);
       // Clicking an active chip toggles it off.
-      await btn(labels[3]).click();
+      await btnStarting(idx.filterBuild(0).replace(/ 0$/, "")).click();
       await expect.poll(() => searchOf(page)).toBe("region=zh-TW");
       await expect(cards(page, locale)).toHaveCount(9);
-      await expect(btn(labels[3])).toHaveAttribute("aria-pressed", "false");
+      await expect(btnStarting(idx.filterBuild(0).replace(/ 0$/, ""))).toHaveAttribute("aria-pressed", "false");
       // "All" resets everything.
-      await btn(labels[0]).click();
+      await btnStarting(idx.filterAll(0).replace(/ 0$/, "")).click();
       await expect.poll(() => searchOf(page)).toBe("");
       await expect(cards(page, locale)).toHaveCount(27);
       await expect(btn(labels[0])).toHaveAttribute("aria-pressed", "true");
@@ -564,13 +566,13 @@ test.describe("#dir quick filters, search and advanced filters", () => {
       await expect(toggle).toBeFocused();
       await expect(toggle).toHaveAccessibleName(`${adv.open} · ${adv.activeCount(2)}`);
 
-      // Active filter chips are removable.
+      // Active filter chips are removable; Clear all sits in the same group.
       const chips = page.getByRole("group", { name: dict.filters.activeFilters });
-      await expect(chips.getByRole("button")).toHaveCount(3);
-      await chips.getByRole("button", { name: dict.enums.pricing.free.label }).click();
+      await expect(chips.getByRole("button")).toHaveCount(4);
+      await chips.getByRole("button", { name: dict.filters.removeFilter(dict.enums.pricing.free.label) }).click();
       await expect.poll(() => searchOf(page)).toBe(serializeFilterParams({ ...withQ, pricing: [] }));
-      await chips.getByRole("button", { name: "reddit" }).click();
-      await chips.getByRole("button", { name: dict.enums.localeRegion["global-en"].label }).click();
+      await chips.getByRole("button", { name: dict.filters.removeFilter("reddit") }).click();
+      await chips.getByRole("button", { name: dict.filters.removeFilter(dict.enums.localeRegion["global-en"].label) }).click();
       await expect.poll(() => searchOf(page)).toBe("");
       await expect(chips).toHaveCount(0);
       await expect(cards(page, locale)).toHaveCount(TOTAL);
@@ -658,16 +660,21 @@ test.describe("channel detail (folded map)", () => {
           await expect(link).toHaveAttribute("rel", "noopener noreferrer");
         }
 
-        // Checklist: every rule and tip, copyable.
+        // Checklist: actionable to-dos, plus a labeled example template.
+        const guide = getPostingGuide(slug)!;
+        const todos = pickLocalizedList(guide.checklist, locale);
         const check = main.locator("aside.side section.check");
         await expect(check.getByRole("heading", { name: t.checklistTitle })).toBeVisible();
-        const tipCount = groups.reduce((n, k) => n + pickLocalizedList(channel.antiRemovalTips[k]!, locale).length, 0);
-        await expect(check.getByRole("checkbox")).toHaveCount(rules.length + tipCount);
+        await expect(check.getByRole("checkbox")).toHaveCount(todos.length);
+        const template = main.locator("section#post-template");
+        await expect(template.getByRole("heading", { name: t.postTemplateTitle })).toBeVisible();
+        await expect(template).toContainText(pickLocalized(guide.template.title, locale));
         await check.getByRole("button", { name: dict.channel.copyChecklist.button }).click();
         await expect(check.getByRole("status")).toHaveText(dict.channel.copyChecklist.copied);
         const text = await page.evaluate(() => navigator.clipboard.readText());
         expect(text).toContain(dict.channel.checklistText.title(name));
-        for (const rule of rules) expect(text).toContain(`- [ ] ${rule}`);
+        for (const todo of todos) expect(text).toContain(`- [ ] ${todo}`);
+        expect(text).toContain(pickLocalized(guide.template.title, locale));
 
         // Spec box.
         const spec = main.locator("aside.side section.spec > div");
