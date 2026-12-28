@@ -284,3 +284,36 @@ export function countAdvancedFilters(params: ChannelFilterParams): number {
   }
   return count;
 }
+
+/** Counts shown on the directory quick-filter pills, given the other active filters. */
+export interface QuickFilterCounts {
+  all: number;
+  realCustomers: number;
+  mixed: number;
+  builders: number;
+  taiwan: number;
+}
+
+/**
+ * Live counts for the quick-filter pills. Each audience / Taiwan count is the
+ * number of channels that would match if that pill were selected, keeping every
+ * other active filter (search, the other quick filter, advanced facets).
+ * "All" stays at the full directory size because that button resets every filter.
+ */
+export function getQuickFilterCounts(
+  channels: readonly Channel[],
+  params: ChannelFilterParams,
+): QuickFilterCounts {
+  const withoutAudience: ChannelFilterParams = { ...params, audienceType: [] };
+  const withoutTaiwan: ChannelFilterParams = {
+    ...params,
+    localeRegion: params.localeRegion.filter((region) => region !== "zh-TW"),
+  };
+  return {
+    all: channels.length,
+    realCustomers: filterChannels(channels, { ...withoutAudience, audienceType: ["real-customers"] }).length,
+    mixed: filterChannels(channels, { ...withoutAudience, audienceType: ["mixed"] }).length,
+    builders: filterChannels(channels, { ...withoutAudience, audienceType: ["builders"] }).length,
+    taiwan: filterChannels(channels, { ...withoutTaiwan, localeRegion: ["zh-TW"] }).length,
+  };
+}

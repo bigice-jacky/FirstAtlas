@@ -27,6 +27,7 @@ import {
   channelPath,
   safeJsonLd,
 } from "@/lib/seo";
+import { getPostingGuide } from "@/lib/posting-guides";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -79,6 +80,8 @@ export default async function ChannelPage({ params }: Props) {
     pickLocalized(study.summary, locale).trim(),
   );
   const copy = dict.channel.checklistText;
+  const guide = getPostingGuide(channel.slug);
+  if (!guide) notFound();
   const name = pickLocalized(channel.name, locale);
   const e = dict.enums;
   const { guidance, dos, donts } = channel.antiRemovalTips;
@@ -92,17 +95,15 @@ export default async function ChannelPage({ params }: Props) {
       g.list !== undefined,
   );
 
-  const checklistItems = (items: LocalizedList) => {
-    return pickLocalizedList(items, locale)
-      .map((item) => "- [ ] " + item)
-      .join("\n");
-  };
+  const todos = pickLocalizedList(guide.checklist, locale);
+  const templateTitle = pickLocalized(guide.template.title, locale);
+  const templateBody = pickLocalized(guide.template.body, locale);
   const checklist = [
     copy.title(name),
     copy.channelLine(name, channel.url),
-    copy.promoRules + "\n" + checklistItems(channel.promoRules),
-    ...(groups.length ? [copy.antiRemoval] : []),
-    ...groups.map(({ key, list }) => copy[key] + "\n" + checklistItems(list)),
+    copy.todos + "\n" + todos.map((item) => "- [ ] " + item).join("\n"),
+    copy.templateTitle + "\n" + templateTitle,
+    copy.templateBody + "\n" + templateBody,
     copy.attribution,
   ].join("\n\n");
   const channels = getAllChannels();
@@ -111,14 +112,17 @@ export default async function ChannelPage({ params }: Props) {
   const t = dict.foldedMap.detail;
   const back = `/${locale}#map`;
   const nearby = getSameFoldNeighbors(channel, channels, 3);
-  const items = [
-    ...pickLocalizedList(channel.promoRules, locale),
-    ...groups.flatMap((g) =>
-      pickLocalizedList(g.list, locale).map(
-        (item) => g.heading + dict.format.colon + item,
-      ),
-    ),
+  // "這一頁不會幫你發文": prep steps jump to existing sections; the last step is the
+  // orange "前往這個通路" button right below, which carries the same step number.
+  const prepSteps = [
+    { key: "rules", href: "#promo-rules", label: t.nextStepsRules },
+    ...(groups.length > 0
+      ? [{ key: "tips", href: "#posting-tips", label: t.nextStepsTips }]
+      : []),
+    { key: "checklist", href: "#checklist", label: t.nextStepsChecklist },
   ];
+  const finalStep = prepSteps.length + 1;
+  const items = todos;
   return (
     <main id="main">
       <script
@@ -144,6 +148,26 @@ export default async function ChannelPage({ params }: Props) {
             {channel.sampleData && (
               <aside role="note">{dict.sampleNotice.body}</aside>
             )}
+            <nav className="next-steps" aria-labelledby="next-steps-title">
+              <p className="next-steps-title" id="next-steps-title">
+                {t.nextStepsTitle}
+              </p>
+              <p className="next-steps-lead">{t.nextStepsLead}</p>
+              <ol>
+                {prepSteps.map((step, i) => (
+                  <li key={step.key}>
+                    <a href={step.href}>
+                      <b aria-hidden="true">{i + 1}</b>
+                      <span>{step.label} ↓</span>
+                    </a>
+                  </li>
+                ))}
+                <li className="next-steps-final">
+                  <b aria-hidden="true">{finalStep}</b>
+                  <span>{t.nextStepsVisit(dict.channel.visitChannel)} ↓</span>
+                </li>
+              </ol>
+            </nav>
             <div className="cta">
               <a
                 className="btn orange"
@@ -153,7 +177,7 @@ export default async function ChannelPage({ params }: Props) {
               >
                 {dict.channel.visitChannel} ↗
               </a>
-              <Link href={back} className="btn ghost">
+              <Link href={back} className="back-link">
                 {t.backToMap}
               </Link>
             </div>
@@ -174,7 +198,7 @@ export default async function ChannelPage({ params }: Props) {
       <section className="dmain">
         <div className="wrap">
           <div>
-            <section className="detail-block">
+            <section className="detail-block" id="promo-rules">
               <h2>
                 <i />
                 {t.promoRulesTitle}
@@ -185,7 +209,7 @@ export default async function ChannelPage({ params }: Props) {
                 {pickLocalized(channel.targetAudience, locale)}
               </div>
             </section>
-            <section className="detail-block tip">
+            <section className="detail-block tip" id="posting-tips">
               <h2>
                 <i />
                 {t.tipsTitle}
@@ -200,6 +224,29 @@ export default async function ChannelPage({ params }: Props) {
                   </ul>
                 </div>
               ))}
+            </section>
+            <section className="detail-block" id="post-template">
+              <h2>
+                <i />
+                {t.postTemplateTitle}
+              </h2>
+              <p className="template-note">{t.postTemplateNote}</p>
+              <div className="template-box">
+                <p>
+                  <strong>
+                    {dict.channel.postTemplate.titleLabel}
+                    {dict.format.colon}
+                  </strong>
+                  {templateTitle}
+                </p>
+                <p>
+                  <strong>
+                    {dict.channel.postTemplate.bodyLabel}
+                    {dict.format.colon}
+                  </strong>
+                </p>
+                <pre>{templateBody}</pre>
+              </div>
             </section>
             <section className="detail-block" id="case-study">
               <h2>
@@ -245,7 +292,7 @@ export default async function ChannelPage({ params }: Props) {
             </section>
           </div>
           <aside className="side">
-            <section className="check">
+            <section className="check" id="checklist">
               <h3>{t.checklistTitle}</h3>
               <ul>
                 {items.map((item, i) => (

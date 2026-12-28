@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { getChannelBySlug } from "../../src/lib/channels";
-import { emptyFilterParams, filterChannels, serializeFilterParams } from "../../src/lib/channel-filters";
+import { emptyFilterParams, filterChannels, getQuickFilterCounts, serializeFilterParams } from "../../src/lib/channel-filters";
 import { getKeyRuleLine, getSameFoldNeighbors, hasRealCaseStudy } from "../../src/lib/folded-map";
 import { getDictionary, pickLocalized, pickLocalizedList, type Locale } from "../../src/lib/i18n";
+import { getPostingGuide } from "../../src/lib/posting-guides";
 import {
   card,
   cardRule,
@@ -154,7 +155,15 @@ test.describe("directory", () => {
 
     // Change filters client-side, then switch back: the new query must carry over.
     // The audience quick filters are single-select, so "Builders" replaces "Real customers".
-    await quickFilters(page, "en").getByRole("button", { name: en.foldedMap.index.filterBuild(12), exact: true }).click();
+    // Counts are live, so after Taiwan + real-customers the Builders pill is no longer "Builders 12".
+    const buildersAfterTw = filterChannels(channels, {
+      ...emptyFilterParams(),
+      audienceType: ["builders"],
+      localeRegion: ["zh-TW"],
+    }).length;
+    await quickFilters(page, "en")
+      .getByRole("button", { name: en.foldedMap.index.filterBuild(buildersAfterTw), exact: true })
+      .click();
     const next = "audience=builders&region=zh-TW";
     await expect.poll(() => new URL(page.url()).search).toBe(`?${next}`);
     const enNav = await languageNav(page, "en");
@@ -525,7 +534,7 @@ test.describe("channel detail", () => {
     await expect(page.locator('aside[role="note"]')).toHaveCount(0);
   });
 
-  test("checklist lists every rule and tip; copy button copies a plain-text checklist", async ({
+  test("checklist lists actionable to-dos and the copy button includes the example template", async ({
     page,
     context,
     baseURL,
@@ -534,13 +543,10 @@ test.describe("channel detail", () => {
     await page.goto(path);
     const check = page.locator("aside.side section.check");
     await expect(check.getByRole("heading", { name: t.checklistTitle })).toBeVisible();
-    const rules = pickLocalizedList(channel.promoRules, locale);
-    const tips = pickLocalizedList(channel.antiRemovalTips.guidance!, locale);
-    await expect(check.getByRole("checkbox")).toHaveCount(rules.length + tips.length);
-    for (const rule of rules) await expect(check.getByRole("checkbox", { name: rule, exact: true })).toBeVisible();
-    for (const tip of tips) {
-      await expect(check.getByRole("checkbox", { name: zh.channel.guidance + zh.format.colon + tip, exact: true })).toBeVisible();
-    }
+    const guide = getPostingGuide(channel.slug)!;
+    const todos = pickLocalizedList(guide.checklist, locale);
+    await expect(check.getByRole("checkbox")).toHaveCount(todos.length);
+    for (const todo of todos) await expect(check.getByRole("checkbox", { name: todo, exact: true })).toBeVisible();
     // Items are tickable.
     const first = check.getByRole("checkbox").first();
     await first.check();
@@ -557,11 +563,14 @@ test.describe("channel detail", () => {
     const c = zh.channel.checklistText;
     expect(text).toContain(c.title(name));
     expect(text).toContain(c.channelLine(name, channel.url));
-    expect(text).toContain(c.promoRules);
-    for (const rule of rules) expect(text).toContain(`- [ ] ${rule}`);
-    expect(text).toContain(c.antiRemoval);
-    for (const tip of tips) expect(text).toContain(`- [ ] ${tip}`);
+    expect(text).toContain(c.todos);
+    for (const todo of todos) expect(text).toContain(`- [ ] ${todo}`);
+    expect(text).toContain(c.templateTitle);
+    expect(text).toContain(pickLocalized(guide.template.title, locale));
+    expect(text).toContain(c.templateBody);
+    expect(text).toContain(pickLocalized(guide.template.body, locale));
     expect(text).toContain(c.attribution);
+    expect(text).not.toContain(pickLocalizedList(channel.promoRules, locale)[0]);
     expect(text).not.toMatch(/<[a-z][^>]*>/i); // plain text, no markup
   });
 
@@ -967,4 +976,76 @@ test.describe("index cards", () => {
       }
     });
   }
+});
+
+test.describe("first-visit usability fixes", () => {
+  for (const locale of ["zh-Hant", "en"] as const) {
+    test(`(${locale}) stacked filters show removable chips, clear all, and live quick-filter counts`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      const idx = dict.foldedMap.index;
+      await page.goto(`/${locale}`);
+      await waitForDirectory(page, locale);
+
+      await quickFilters(page, locale)
+        .getByRole("button", { name: new RegExp(`^${idx.filterTw(0).replace(/ 0$/, "")}`) })
+        .click();
+      await quickFilters(page, locale)
+        .getByRole("button", { name: new RegExp(`^${idx.filterReal(0).replace(/ 0$/, "")}`) })
+        .click();
+
+      const stacked = { ...emptyFilterParams(), audienceType: ["real-customers" as const], localeRegion: ["zh-TW" as const] };
+      const counts = getQuickFilterCounts(channels, stacked);
+      expect(counts.realCustomers).toBe(filterChannels(channels, stacked).length);
+      expect(counts.realCustomers).toBeLessThan(9);
+      await expect(quickFilters(page, locale).getByRole("button", { name: idx.filterReal(counts.realCustomers), exact: true })).toBeVisible();
+      await expect(quickFilters(page, locale).getByRole("button", { name: idx.filterTw(counts.taiwan), exact: true })).toBeVisible();
+
+      const active = page.getByRole("group", { name: dict.filters.activeFilters });
+      await expect(active).toBeVisible();
+      await expect(active.getByRole("button", { name: dict.filters.removeFilter(dict.enums.audienceType["real-customers"].label) })).toBeVisible();
+      await expect(active.getByRole("button", { name: dict.filters.removeFilter(dict.enums.localeRegion["zh-TW"].label) })).toBeVisible();
+      await expect(active.getByRole("button", { name: dict.filters.clearAll, exact: true })).toBeVisible();
+
+      await page.getByRole("textbox", { name: dict.filters.searchLabel }).fill("iOS");
+      await expect.poll(() => searchOf(page)).toContain("q=iOS");
+      const withQuery = { ...stacked, q: "iOS" };
+      const queryCounts = getQuickFilterCounts(channels, withQuery);
+      await expect(quickFilters(page, locale).getByRole("button", { name: idx.filterTw(queryCounts.taiwan), exact: true })).toBeVisible();
+      await expect(active.getByRole("button", { name: dict.filters.removeFilter("iOS") })).toBeVisible();
+      await expect(card(page, locale, locale === "en" ? "Reddit r/iOSApps" : "Reddit r/iOSApps")).toHaveCount(0);
+
+      await active.getByRole("button", { name: dict.filters.removeFilter(dict.enums.audienceType["real-customers"].label) }).click();
+      await expect.poll(() => searchOf(page)).toBe("q=iOS&region=zh-TW");
+      await active.getByRole("button", { name: dict.filters.clearAll, exact: true }).click();
+      await expect(cards(page, locale)).toHaveCount(TOTAL);
+    });
+
+    test(`(${locale}) channel visit button does not repeat the guide step number`, async ({ page }) => {
+      const dict = getDictionary(locale);
+      await page.goto(`/${locale}/channels/ptt-ios`);
+      const visit = page.getByRole("link", { name: new RegExp(dict.channel.visitChannel) });
+      await expect(visit).toHaveCount(1);
+      await expect(visit.locator(".step-badge")).toHaveCount(0);
+      await expect(page.locator(".next-steps-final b")).toHaveText("4");
+    });
+  }
+
+  test("English hero stats keep spaces between the number, label and subtitle", async ({ page }) => {
+    await page.goto("/en");
+    const proof = page.locator("#map .hero-proof > div").first();
+    const text = ((await proof.textContent()) ?? "").replace(/\s+/g, " ").trim();
+    expect(text).toMatch(/^27 channels one plot, one rulebook$/);
+    expect(text).not.toContain("channelsone");
+  });
+
+  test("PTT iOS page distinguishes iAPP from promo-category posts using verified v7.0 rules", async ({ page }) => {
+    await page.goto("/zh-Hant/channels/ptt-ios");
+    const rules = page.locator("#promo-rules");
+    await expect(rules).toContainText("[iAPP]");
+    await expect(rules).toContainText("[廣宣]");
+    await expect(rules).toContainText("週一");
+    await expect(rules).toContainText("置底專區");
+    await expect(page.locator("#post-template")).toContainText("發文範本（範例）");
+    await expect(page.locator("#post-template")).toContainText("[iAPP]");
+  });
 });

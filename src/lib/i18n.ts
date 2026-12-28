@@ -139,6 +139,8 @@ export interface Dictionary {
     hideFilters: string;
     resultsCount: (count: number) => string;
     activeFilters: string;
+    /** Accessible name for removing one active filter chip. */
+    removeFilter: (label: string) => string;
     /** Label of the "All" option in the audience segmented control. */
     all: string;
     clearSearch: string;
@@ -217,6 +219,15 @@ export interface Dictionary {
       dos: string;
       donts: string;
       attribution: string;
+      todos: string;
+      templateTitle: string;
+      templateBody: string;
+    };
+    postTemplate: {
+      heading: string;
+      note: string;
+      titleLabel: string;
+      bodyLabel: string;
     };
     faq: {
       whoIsItFor: (name: string) => string;
@@ -310,6 +321,13 @@ export interface FoldedMapCopy {
     legendMarker: (channelName: string) => string;
     legendCaseMark: string;
   };
+  /** First-visit guide shown in the hero, above the two CTAs. */
+  firstVisit: {
+    title: string;
+    steps: readonly [string, string, string];
+    /** One-line hint under the two hero CTAs, naming both buttons. */
+    ctaHint: (featuredName: string, total: number) => string;
+  };
   howToRead: {
     kicker: string;
     heading: string;
@@ -372,12 +390,23 @@ export interface FoldedMapCopy {
     caseStudyTitle: string;
     sourceLinkPrefix: string;
     checklistTitle: string;
+    postTemplateTitle: string;
+    postTemplateNote: string;
     whoIsHerePrefix: string;
     specAudience: string;
     specFriendliness: string;
     specPricing: string;
     specVerified: string;
     nearbyTitle: string;
+    /** "這一頁不會幫你發文" guide in the detail hero, shown above the buttons. */
+    nextStepsTitle: string;
+    /** One plain sentence: the site does not post for you. */
+    nextStepsLead: string;
+    nextStepsRules: string;
+    nextStepsTips: string;
+    nextStepsChecklist: string;
+    /** Last step; names the button below, which carries the same step number. */
+    nextStepsVisit: (visitLabel: string) => string;
   };
 }
 
@@ -413,6 +442,16 @@ const foldedMapZhHant: FoldedMapCopy = {
     legendBuild: "開發者同行",
     legendMarker: (channelName) => `◎ 標記＝${channelName}`,
     legendCaseMark: "右端小方塊＝附原文來源的實戰案例",
+  },
+  firstVisit: {
+    title: "第一次來，照這三步",
+    steps: [
+      "選你的市場：台灣／繁中在第 1 摺，全球英文在第 2、3 摺",
+      "點一塊地，看那裡是不是你的用戶、准不准宣傳",
+      "照「發文避雷清單」準備發文，再前往那個通路",
+    ],
+    ctaHint: (featuredName, total) =>
+      `不知道從哪開始？「先看 ${featuredName}」會帶你看一個完整範例；已經有方向的話，「瀏覽全部 ${total} 個通路」可以直接挑。`,
   },
   howToRead: {
     kicker: "圖例說明 · HOW TO READ",
@@ -513,13 +552,21 @@ const foldedMapZhHant: FoldedMapCopy = {
     caseStudySourcedTitle: "實戰案例 · 附原文來源",
     caseStudyTitle: "實戰案例",
     sourceLinkPrefix: "↗ 原文來源：",
-    checklistTitle: "發文避雷清單 · 可直接複製",
+    checklistTitle: "發文前檢查 · 可直接複製",
+    postTemplateTitle: "發文範本（範例）",
+    postTemplateNote: "這是範例，請改成你的產品內容。發文前再對照上方規則與檢查清單。",
     whoIsHerePrefix: "誰在這裡：",
     specAudience: "受眾",
     specFriendliness: "宣傳友善度",
     specPricing: "費用",
     specVerified: "最後驗證",
     nearbyTitle: "同一摺的鄰近通路",
+    nextStepsTitle: "這一頁不會幫你發文",
+    nextStepsLead: "這個網站只幫你準備。照下面的順序做完，最後按橘色按鈕，到那個通路自己發文。",
+    nextStepsRules: "看宣傳規則，確認這裡准不准宣傳",
+    nextStepsTips: "對照發文建議，準備你要發的內容",
+    nextStepsChecklist: "用避雷清單檢查一遍（可以複製）",
+    nextStepsVisit: (visitLabel) => `按下面的「${visitLabel}」，到那裡自己發文`,
   },
 };
 
@@ -556,6 +603,16 @@ const foldedMapEn: FoldedMapCopy = {
     legendBuild: "Fellow builders",
     legendMarker: (channelName) => `◎ marks ${channelName}`,
     legendCaseMark: "Small square at the right end = sourced case study",
+  },
+  firstVisit: {
+    title: "First time here? Follow these 3 steps",
+    steps: [
+      "Pick your market: Taiwan / Traditional Chinese is on fold 1, global English on folds 2 and 3",
+      "Open a plot to check whether its audience is your users and whether promotion is allowed",
+      "Prepare your post with the anti-removal checklist, then visit that channel",
+    ],
+    ctaHint: (featuredName, total) =>
+      `Not sure where to start? "Start with ${featuredName}" walks you through one full example. Already have a direction? "Browse all ${total} channels" lets you pick directly.`,
   },
   howToRead: {
     kicker: "HOW TO READ THE MAP",
@@ -656,13 +713,21 @@ const foldedMapEn: FoldedMapCopy = {
     caseStudySourcedTitle: "Case study · Sourced",
     caseStudyTitle: "Case study",
     sourceLinkPrefix: "↗ Source: ",
-    checklistTitle: "Posting checklist · Copy & go",
+    checklistTitle: "Pre-post checklist · Copy & go",
+    postTemplateTitle: "Example post template",
+    postTemplateNote: "This is an example. Rewrite it for your product, then check it against the rules and checklist above.",
     whoIsHerePrefix: "Who's here: ",
     specAudience: "Audience",
     specFriendliness: "Promo friendliness",
     specPricing: "Cost",
     specVerified: "Last verified",
     nearbyTitle: "Nearby on this fold",
+    nextStepsTitle: "This page won't post for you",
+    nextStepsLead: "This site only helps you prepare. Follow the steps below, then press the orange button and post on that channel yourself.",
+    nextStepsRules: "Read the promo rules to check whether promotion is allowed here",
+    nextStepsTips: "Use the posting tips to prepare what you'll post",
+    nextStepsChecklist: "Check your post against the checklist (you can copy it)",
+    nextStepsVisit: (visitLabel) => `Press "${visitLabel}" below and post there yourself`,
   },
 };
 
@@ -786,6 +851,7 @@ const zhHant: Dictionary = {
     hideFilters: "隱藏篩選",
     resultsCount: (count) => `共 ${count} 個通路`,
     activeFilters: "已套用的篩選",
+    removeFilter: (label) => `移除篩選：${label}`,
     all: "全部",
     clearSearch: "清除搜尋",
     resultSummary: (shown, total) => `顯示 ${shown} / ${total} 個通路`,
@@ -855,6 +921,15 @@ const zhHant: Dictionary = {
       dos: "建議這樣做",
       donts: "千萬別這樣做",
       attribution: "來源：FirstAtlas",
+      todos: "發文前檢查",
+      templateTitle: "範例標題",
+      templateBody: "範例內文",
+    },
+    postTemplate: {
+      heading: "發文範本（範例）",
+      note: "這是範例，請改成你的產品內容。發文前再對照上方規則與檢查清單。",
+      titleLabel: "範例標題",
+      bodyLabel: "範例內文",
     },
     faq: {
       whoIsItFor: (name) => `${name} 的主要受眾是誰？`,
@@ -1030,6 +1105,7 @@ const en: Dictionary = {
     hideFilters: "Hide filters",
     resultsCount: (count) => `${count} ${count === 1 ? "channel" : "channels"}`,
     activeFilters: "Active filters",
+    removeFilter: (label) => `Remove filter: ${label}`,
     all: "All",
     clearSearch: "Clear search",
     resultSummary: (shown, total) => `Showing ${shown} of ${total} ${total === 1 ? "channel" : "channels"}`,
@@ -1099,6 +1175,15 @@ const en: Dictionary = {
       dos: "Do",
       donts: "Don't",
       attribution: "Source: FirstAtlas",
+      todos: "Pre-post checklist",
+      templateTitle: "Example title",
+      templateBody: "Example body",
+    },
+    postTemplate: {
+      heading: "Example post template",
+      note: "This is an example. Rewrite it for your product, then check it against the rules and checklist above.",
+      titleLabel: "Example title",
+      bodyLabel: "Example body",
     },
     faq: {
       whoIsItFor: (name) => `Who is the main audience on ${name}?`,
